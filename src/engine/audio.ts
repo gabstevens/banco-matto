@@ -1,0 +1,483 @@
+import type { Gender } from '../types/game';
+
+class SoundEngine {
+  private ctx: AudioContext | null = null;
+  private activeVoiceSource: AudioBufferSourceNode | null = null;
+  private bufferCache = new Map<string, AudioBuffer>();
+  private pendingDecodes = new Map<string, Promise<AudioBuffer | null>>();
+  private visibilityBound = false;
+  private playSeq = 0;
+  private muted = false;
+
+  unlock(): void {
+    if (typeof window === 'undefined') return;
+
+    // Configure iOS Audio Session so game audio bypasses the hardware silent switch
+    // while avoiding HTMLMediaElement so Dynamic Island / Lock Screen Now Playing never triggers.
+    if (typeof navigator !== 'undefined') {
+      const nav = navigator as Navigator & {
+        audioSession?: { type: string };
+      };
+      if (nav.audioSession) {
+        try {
+          nav.audioSession.type = 'playback';
+        } catch {
+          // Ignore on browsers that restrict audioSession mutation
+        }
+      }
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = null;
+          navigator.mediaSession.playbackState = 'none';
+        } catch {
+          // Ignore
+        }
+      }
+    }
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    if (!this.visibilityBound && typeof document !== 'undefined') {
+      this.visibilityBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          this.stopActiveVoice();
+          if (this.ctx && this.ctx.state === 'running') {
+            void this.ctx.suspend();
+          }
+        }
+      });
+    }
+  }
+
+  setMuted(mute: boolean): void {
+    this.muted = mute;
+    if (mute) {
+      this.playSeq += 1;
+      this.stopActiveVoice();
+    }
+  }
+
+  isMuted(): boolean {
+    return this.muted;
+  }
+
+  private stopActiveVoice(): void {
+    if (this.activeVoiceSource) {
+      try {
+        this.activeVoiceSource.stop();
+        this.activeVoiceSource.disconnect();
+      } catch {
+        // Ignore if already stopped
+      }
+      this.activeVoiceSource = null;
+    }
+  }
+
+  private ensureCtx(): AudioContext | null {
+    if (this.muted || typeof window === 'undefined') return null;
+    if (!this.ctx) this.unlock();
+    if (this.ctx && this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+    return this.ctx;
+  }
+
+  private async loadAudioBuffer(src: string, ctx: AudioContext): Promise<AudioBuffer | null> {
+    const cached = this.bufferCache.get(src);
+    if (cached) return cached;
+
+    const existing = this.pendingDecodes.get(src);
+    if (existing) return existing;
+
+    const promise = (async () => {
+      try {
+        const res = await fetch(src);
+        if (!res.ok) return null;
+        const arrBuf = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+        this.bufferCache.set(src, decoded);
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        this.pendingDecodes.delete(src);
+      }
+    })();
+
+    this.pendingDecodes.set(src, promise);
+    return promise;
+  }
+
+  async playClip(
+    src: string,
+    rate = 1.0,
+    fallbackText?: string,
+  ): Promise<void> {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+
+    const seq = ++this.playSeq;
+    const buffer = await this.loadAudioBuffer(src, ctx);
+    if (seq !== this.playSeq || this.muted) return;
+
+    if (buffer) {
+      try {
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+        this.stopActiveVoice();
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.playbackRate.value = rate;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.95;
+        source.connect(gain).connect(ctx.destination);
+        source.onended = () => {
+          if (this.activeVoiceSource === source) {
+            this.activeVoiceSource = null;
+          }
+          source.disconnect();
+          gain.disconnect();
+        };
+        this.activeVoiceSource = source;
+        source.start(0);
+        return;
+      } catch {
+        // Fall through to speechSynthesis fallback
+      }
+    }
+
+    if (fallbackText && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(fallbackText);
+        utter.lang = 'it-IT';
+        utter.rate = rate;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        // Ignore fallback errors
+      }
+    }
+  }
+
+  playWordRequest(clipKey: string, rateOrSlow: number | boolean = 1.0, fallbackText?: string): void {
+    const isSlow = typeof rateOrSlow === 'boolean' ? rateOrSlow : rateOrSlow < 0.9;
+    const base = clipKey.includes('_') ? clipKey : `${clipKey}_req`;
+    const src = isSlow
+      ? `/audio/words/${base === `${clipKey}_req` ? `${clipKey}_slow` : `${base}_slow`}.mp3`
+      : `/audio/words/${base}.mp3`;
+    void this.playClip(src, 1.0, fallbackText);
+  }
+
+  playWordSolo(wordId: string, fallbackText?: string, slow = false): void {
+    const suffix = slow ? '_word_slow' : '_word';
+    void this.playClip(`/audio/words/${wordId}${suffix}.mp3`, 1.0, fallbackText);
+  }
+
+  playAdjectiveSolo(adjId: string, fallbackText?: string, slow = false): void {
+    const suffix = slow ? '_word_slow' : '_word';
+    void this.playClip(`/audio/words/adj_${adjId}${suffix}.mp3`, 1.0, fallbackText);
+  }
+
+  playExampleSentence(clipUrl: string, fallbackText?: string): void {
+    void this.playClip(clipUrl, 1.0, fallbackText);
+  }
+
+  playReaction(
+    key: 'grazie' | 'perfetto' | 'bravo' | 'matto' | 'wrong_1' | 'wrong_2' | 'walkoff',
+    gender: Gender,
+  ): void {
+    void this.playClip(`/audio/phrases/${key}_${gender}.mp3`, 1.0);
+  }
+
+  playTypeTick(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(680 + Math.random() * 110, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.025);
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
+  }
+
+  playConjure(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + i * 0.045;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.24);
+    });
+  }
+
+  playBell(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const partials = [
+      { f: 1180, a: 0.14, d: 0.55 },
+      { f: 2360, a: 0.06, d: 0.35 },
+      { f: 3540, a: 0.03, d: 0.22 },
+    ];
+    for (const p of partials) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(p.f, now);
+      gain.gain.setValueAtTime(p.a, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + p.d);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + p.d + 0.02);
+    }
+  }
+
+  playPickup(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  playMultiItemChime(step: number, total: number): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    const idx = Math.min(Math.max(step - 1, 0), notes.length - 1);
+    const freq = notes[idx];
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.23);
+
+    const shimmer = ctx.createOscillator();
+    const shimmerGain = ctx.createGain();
+    shimmer.type = 'triangle';
+    shimmer.frequency.setValueAtTime(freq * 2, now);
+    shimmerGain.gain.setValueAtTime(0.001, now);
+    shimmerGain.gain.linearRampToValueAtTime(step >= total ? 0.045 : 0.03, now + 0.015);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    shimmer.connect(shimmerGain).connect(ctx.destination);
+    shimmer.start(now);
+    shimmer.stop(now + 0.22);
+  }
+
+  playStampDuplicate(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const thump = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thump.type = 'triangle';
+    thump.frequency.setValueAtTime(210, now);
+    thump.frequency.exponentialRampToValueAtTime(95, now + 0.045);
+    thumpGain.gain.setValueAtTime(0.09, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    thump.connect(thumpGain).connect(ctx.destination);
+    thump.start(now);
+    thump.stop(now + 0.055);
+
+    const sparkleStart = now + 0.035;
+    const sparkle = ctx.createOscillator();
+    const sparkleGain = ctx.createGain();
+    sparkle.type = 'sine';
+    sparkle.frequency.setValueAtTime(660, sparkleStart);
+    sparkle.frequency.exponentialRampToValueAtTime(880, sparkleStart + 0.11);
+    sparkleGain.gain.setValueAtTime(0.001, sparkleStart);
+    sparkleGain.gain.linearRampToValueAtTime(0.06, sparkleStart + 0.015);
+    sparkleGain.gain.exponentialRampToValueAtTime(0.001, sparkleStart + 0.115);
+    sparkle.connect(sparkleGain).connect(ctx.destination);
+    sparkle.start(sparkleStart);
+    sparkle.stop(sparkleStart + 0.12);
+  }
+
+  playModifierStamp(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const thump = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thump.type = 'triangle';
+    thump.frequency.setValueAtTime(230, now);
+    thump.frequency.exponentialRampToValueAtTime(105, now + 0.045);
+    thumpGain.gain.setValueAtTime(0.09, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    thump.connect(thumpGain).connect(ctx.destination);
+    thump.start(now);
+    thump.stop(now + 0.055);
+
+    const chimeStart = now + 0.03;
+    const chime = ctx.createOscillator();
+    const chimeGain = ctx.createGain();
+    chime.type = 'sine';
+    chime.frequency.setValueAtTime(740, chimeStart);
+    chime.frequency.exponentialRampToValueAtTime(987.77, chimeStart + 0.11);
+    chimeGain.gain.setValueAtTime(0.001, chimeStart);
+    chimeGain.gain.linearRampToValueAtTime(0.06, chimeStart + 0.015);
+    chimeGain.gain.exponentialRampToValueAtTime(0.001, chimeStart + 0.115);
+    chime.connect(chimeGain).connect(ctx.destination);
+    chime.start(chimeStart);
+    chime.stop(chimeStart + 0.12);
+  }
+
+  playCounterThud(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(145, now);
+    osc.frequency.exponentialRampToValueAtTime(62, now + 0.075);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
+  }
+
+  playCoin(combo = 1): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const pitchBoost = Math.min(combo - 1, 6) * 45;
+    const tones = [987.77 + pitchBoost, 1318.51 + pitchBoost];
+    tones.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + idx * 0.065;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    });
+  }
+
+  playWrong(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [330, 260];
+    notes.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + i * 0.09;
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.85, t + 0.08);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.12);
+    });
+  }
+
+  playCustomerArrive(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [587.33, 783.99];
+    notes.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + i * 0.07;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.035, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.16);
+    });
+  }
+
+  playWalkOff(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [392.0, 293.66];
+    notes.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + i * 0.12;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.07, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.24);
+    });
+  }
+
+  playDayComplete(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const chord = [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + idx * 0.08;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.58);
+    });
+  }
+}
+
+export const soundEngine = new SoundEngine();

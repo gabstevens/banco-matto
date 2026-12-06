@@ -1,0 +1,2846 @@
+{
+  "pizza": {
+    "id": "pizza",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "PIT-tsa",
+    "pronunciationTip": "Double 'zz' is pronounced like 'ts' in 'cats', not like English 'z'.",
+    "enDefinition": "Baked flatbread topped with tomato sauce, melted mozzarella, and herbs.",
+    "itDefinition": "Un piatto rotondo con pomodoro e mozzarella.",
+    "exampleSentences": [
+      {
+        "it": "Prendo una pizza margherita, per favore.",
+        "en": "I'll take a margherita pizza, please.",
+        "audioClip": "/audio/examples/pizza_ex0.mp3"
+      },
+      {
+        "it": "La pizza è appena uscita dal forno!",
+        "en": "The pizza just came out of the oven!",
+        "audioClip": "/audio/examples/pizza_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Notice 'pizza' stays lowercase in Italian, and becomes 'pizze' in the plural.",
+    "photos": [
+      {
+        "url": "/photos/pizza_0.webp",
+        "attribution": "igorovsyannykov · CC0"
+      },
+      {
+        "url": "/photos/pizza_1.webp",
+        "attribution": "Petar Milošević · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "mela": {
+    "id": "mela",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "ME-la",
+    "pronunciationTip": "The stressed 'e' is closed and clean, like the 'ay' in 'say' without the glide.",
+    "enDefinition": "Crisp round fruit with red, green, or yellow skin from an apple tree.",
+    "itDefinition": "Un frutto rotondo, dolce e croccante.",
+    "exampleSentences": [
+      {
+        "it": "Vorrei due mele rosse per la torta.",
+        "en": "I'd like two red apples for the cake.",
+        "audioClip": "/audio/examples/mela_ex0.mp3"
+      },
+      {
+        "it": "Mangio una mela fresca ogni mattina.",
+        "en": "I eat a fresh apple every morning.",
+        "audioClip": "/audio/examples/mela_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'marmalade' or 'melon'—classic Italian feminine noun (-a -> -e).",
+    "photos": [
+      {
+        "url": "/photos/mela_0.webp",
+        "attribution": "fir0002 flagstaffotos [at] gmail.com Ca… · GFDL 1.2"
+      },
+      {
+        "url": "/photos/mela_1.webp",
+        "attribution": "Abhijit Tembhekar from Mumbai, India · CC BY 2.0"
+      }
+    ]
+  },
+  "pane": {
+    "id": "pane",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "PA-ne",
+    "pronunciationTip": "Every vowel is pronounced clearly, including the final '-e' (PAH-neh).",
+    "enDefinition": "Baked loaf made from flour and water, a staple on every Italian table.",
+    "itDefinition": "Un alimento morbido fatto con farina e forno.",
+    "exampleSentences": [
+      {
+        "it": "Avete del pane caldo stamattina?",
+        "en": "Do you have any warm bread this morning?",
+        "audioClip": "/audio/examples/pane_ex0.mp3"
+      },
+      {
+        "it": "Compro sempre un po' di pane dal fornaio.",
+        "en": "I always buy some bread from the baker.",
+        "audioClip": "/audio/examples/pane_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same root as English 'companion' (someone you share bread with) and 'panini'!",
+    "photos": [
+      {
+        "url": "/photos/pane_0.webp",
+        "attribution": "3268zauber · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/pane_1.webp",
+        "attribution": "Tomascastelazo · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "gatto": {
+    "id": "gatto",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "GAT-to",
+    "pronunciationTip": "Hold the double 'tt' briefly (gat-to) before releasing the 't'.",
+    "enDefinition": "Small furry pet with whiskers that purrs and chases mice.",
+    "itDefinition": "Un piccolo animale domestico con i baffi.",
+    "exampleSentences": [
+      {
+        "it": "Il gatto nero dorme sempre al sole.",
+        "en": "The black cat always sleeps in the sun.",
+        "audioClip": "/audio/examples/gatto_ex0.mp3"
+      },
+      {
+        "it": "Ho visto due gatti davanti al banco.",
+        "en": "I saw two cats in front of the stall.",
+        "audioClip": "/audio/examples/gatto_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Double consonants change meaning in Italian—always give both 't's a beat!",
+    "photos": [
+      {
+        "url": "/photos/gatto_0.webp",
+        "attribution": "Karin Langner-Bahmann , upload von Mart… · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/gatto_1.webp",
+        "attribution": "Von.grzanka · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "cane": {
+    "id": "cane",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "KA-ne",
+    "pronunciationTip": "'c' before 'a' makes a hard 'k' sound; finish clearly with '-ne'.",
+    "enDefinition": "Friendly loyal four-legged pet known as humanity's best friend.",
+    "itDefinition": "Un animale fedele che abbaia e gioca.",
+    "exampleSentences": [
+      {
+        "it": "Il mio cane ama correre in piazza.",
+        "en": "My dog loves running in the piazza.",
+        "audioClip": "/audio/examples/cane_ex0.mp3"
+      },
+      {
+        "it": "Quel cane piccolo è molto simpatico!",
+        "en": "That small dog is very friendly!",
+        "audioClip": "/audio/examples/cane_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Like 'canine' in English! Even though it ends in '-e', 'cane' is masculine ('il cane').",
+    "photos": [
+      {
+        "url": "/photos/cane_0.webp",
+        "attribution": "Tjukurpa ( talk ) · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/cane_1.webp",
+        "attribution": "Basile Morin · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "caffe": {
+    "id": "caffe",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "kaf-FÈ",
+    "pronunciationTip": "Double 'ff' plus a grave accent on the final 'è' shifts the stress right to the end.",
+    "enDefinition": "Rich dark roasted brew, usually served short as espresso at an Italian bar.",
+    "itDefinition": "Una bevanda scura e calda molto forte.",
+    "exampleSentences": [
+      {
+        "it": "Prendo un caffè caldo al bancone.",
+        "en": "I'll have a hot coffee at the counter.",
+        "audioClip": "/audio/examples/caffe_ex0.mp3"
+      },
+      {
+        "it": "Due caffè caldi, per favore!",
+        "en": "Two hot coffees, please!",
+        "audioClip": "/audio/examples/caffe_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Words ending in an accented vowel ('caffè') never change in the plural: 'due caffè'.",
+    "photos": [
+      {
+        "url": "/photos/caffe_0.webp",
+        "attribution": "Lemone · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/caffe_1.webp",
+        "attribution": "Julius Schorzman · CC BY-SA 2.0"
+      }
+    ]
+  },
+  "ombrello": {
+    "id": "ombrello",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "om-BREL-lo",
+    "pronunciationTip": "Drop the 'o' with definite article: \"l'ombrello\". Give double 'll' a clear pause.",
+    "enDefinition": "Folding fabric canopy held over your head to stay dry in rain or shade.",
+    "itDefinition": "Un oggetto che protegge dalla pioggia.",
+    "exampleSentences": [
+      {
+        "it": "Porto un ombrello blu perché piove.",
+        "en": "I'm bringing a blue umbrella because it's raining.",
+        "audioClip": "/audio/examples/ombrello_ex0.mp3"
+      },
+      {
+        "it": "Oh no, questo ombrello è rotto!",
+        "en": "Oh no, this umbrella is broken!",
+        "audioClip": "/audio/examples/ombrello_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Literally from Italian 'ombra' (shade)—originally for sun, just like 'parasol'!",
+    "photos": [
+      {
+        "url": "/photos/ombrello_0.webp",
+        "attribution": "MONNIN Jacques · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/ombrello_1.webp",
+        "attribution": "Sopyaylynn · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "chiave": {
+    "id": "chiave",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "KYA-ve",
+    "pronunciationTip": "'ch' is ALWAYS hard like 'k' (never 'ch' as in 'cheese'), blending 'kyah-veh'.",
+    "enDefinition": "Small cut metal tool used to unlock a door, lock, or suitcase.",
+    "itDefinition": "Un oggetto di metallo per aprire la porta.",
+    "exampleSentences": [
+      {
+        "it": "Dove ho messo la chiave di casa?",
+        "en": "Where did I put the house key?",
+        "audioClip": "/audio/examples/chiave_ex0.mp3"
+      },
+      {
+        "it": "Servono tre chiavi per questo portone.",
+        "en": "Three keys are needed for this gate.",
+        "audioClip": "/audio/examples/chiave_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Italian 'chi' = 'ky' (like musical 'key'). Also means musical clef/key!",
+    "photos": [
+      {
+        "url": "/photos/chiave_0.webp",
+        "attribution": "Trougnouf · CC BY 4.0"
+      },
+      {
+        "url": "/photos/chiave_1.webp",
+        "attribution": "Julian Lupyan · CC0"
+      }
+    ]
+  },
+  "libro": {
+    "id": "libro",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "LEE-bro",
+    "pronunciationTip": "Crisp rolled or tapped 'r' between 'b' and 'o'.",
+    "enDefinition": "Bound collection of printed or blank pages held between covers.",
+    "itDefinition": "Pagine scritte insieme per leggere o studiare.",
+    "exampleSentences": [
+      {
+        "it": "Leggo un libro vecchio prima di dormire.",
+        "en": "I read an old book before sleeping.",
+        "audioClip": "/audio/examples/libro_ex0.mp3"
+      },
+      {
+        "it": "Ho comprato due libri nuovi in centro.",
+        "en": "I bought two new books downtown.",
+        "audioClip": "/audio/examples/libro_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of English 'library'—both come from Latin 'liber'!",
+    "photos": [
+      {
+        "url": "/photos/libro_0.webp",
+        "attribution": "NYC Wanderer (Kevin Eng) · CC BY-SA 2.0"
+      },
+      {
+        "url": "/photos/libro_1.webp",
+        "attribution": "user:snowyowls · CC BY-SA 2.0"
+      }
+    ]
+  },
+  "fragola": {
+    "id": "fragola",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "FRA-go-la",
+    "pronunciationTip": "Stress falls on the FIRST syllable (FRA-go-la), not the middle.",
+    "enDefinition": "Sweet bright-red berry dotted with tiny golden seeds.",
+    "itDefinition": "Un frutto rosso, dolce e piccolo.",
+    "exampleSentences": [
+      {
+        "it": "Vorrei tre fragole mature, grazie!",
+        "en": "I'd like three ripe strawberries, thanks!",
+        "audioClip": "/audio/examples/fragola_ex0.mp3"
+      },
+      {
+        "it": "Il gelato alla fragola è il mio preferito.",
+        "en": "Strawberry gelato is my favorite.",
+        "audioClip": "/audio/examples/fragola_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Sounds like 'fragrant'—because ripe Italian strawberries smell amazing!",
+    "photos": [
+      {
+        "url": "/photos/fragola_0.webp",
+        "attribution": "Ivar Leidus · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/fragola_1.webp",
+        "attribution": "Ivar Leidus · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "banana": {
+    "id": "banana",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "ba-NA-na",
+    "pronunciationTip": "Unlike English, every 'a' stays bright and open: bah-NAH-nah.",
+    "enDefinition": "Curved yellow tropical fruit with a soft sweet inside.",
+    "itDefinition": "Un frutto giallo, lungo e dolce.",
+    "exampleSentences": [
+      {
+        "it": "Metto una banana fresca nello zaino.",
+        "en": "I put a fresh banana in my backpack.",
+        "audioClip": "/audio/examples/banana_ex0.mp3"
+      },
+      {
+        "it": "Compriamo due banane per la merenda.",
+        "en": "Let's buy two bananas for a snack.",
+        "audioClip": "/audio/examples/banana_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Spelled identically in English and Italian—just keep the vowels crisp!",
+    "photos": [
+      {
+        "url": "/photos/banana_0.webp",
+        "attribution": "TimothyPilgrim · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/banana_1.webp",
+        "attribution": "Wilfredo Rodríguez (Wilfredor) · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "chitarra": {
+    "id": "chitarra",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "ki-TAR-ra",
+    "pronunciationTip": "'ch' is hard 'k', and double 'rr' rolls slightly longer than a single 'r'.",
+    "enDefinition": "Six-stringed wooden musical instrument played by plucking or strumming.",
+    "itDefinition": "Uno strumento musicale con sei corde.",
+    "exampleSentences": [
+      {
+        "it": "Suona una vecchia chitarra in piazza.",
+        "en": "He plays an old guitar in the square.",
+        "audioClip": "/audio/examples/chitarra_ex0.mp3"
+      },
+      {
+        "it": "Mi piace molto il suono della chitarra.",
+        "en": "I really like the sound of the guitar.",
+        "audioClip": "/audio/examples/chitarra_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Remember: Italian swaps 'gu-' for 'ch-' ('ki-TAR-ra'), same family as 'guitar'.",
+    "photos": [
+      {
+        "url": "/photos/chitarra_0.webp",
+        "attribution": "Alvesgaspar ( talk ) · CC BY 3.0"
+      },
+      {
+        "url": "/photos/chitarra_1.webp",
+        "attribution": "Wilfredo Rodríguez (Wilfredor) · CC0"
+      }
+    ]
+  },
+  "torta": {
+    "id": "torta",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "TOR-ta",
+    "pronunciationTip": "Clear tapped 'r' and crisp 't' with an open 'o'.",
+    "enDefinition": "Sweet baked dessert for birthdays, breakfast, or afternoon tea.",
+    "itDefinition": "Un dolce al forno per feste e compleanni.",
+    "exampleSentences": [
+      {
+        "it": "Questa torta calda profuma di limone.",
+        "en": "This warm cake smells like lemon.",
+        "audioClip": "/audio/examples/torta_ex0.mp3"
+      },
+      {
+        "it": "Prepariamo una grande torta per domenica!",
+        "en": "Let's make a big cake for Sunday!",
+        "audioClip": "/audio/examples/torta_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Like a French 'tarte' or English 'torte'—any baked cake or tart in Italy!",
+    "photos": [
+      {
+        "url": "/photos/torta_0.webp",
+        "attribution": "Scheinwerfermann · Public domain"
+      },
+      {
+        "url": "/photos/torta_1.webp",
+        "attribution": "Daria Yakovleva Minor edits made by Sub… · CC0"
+      }
+    ]
+  },
+  "gelato": {
+    "id": "gelato",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "je-LA-to",
+    "pronunciationTip": "'ge-' makes a soft English 'j' sound (like 'gem'); never hard 'g'.",
+    "enDefinition": "Slow-churned Italian ice cream, denser and silkier than standard ice cream.",
+    "itDefinition": "Un dolce freddo e cremoso molto amato.",
+    "exampleSentences": [
+      {
+        "it": "Due gelati freddi al pistacchio, per favore.",
+        "en": "Two cold pistachio gelatos, please.",
+        "audioClip": "/audio/examples/gelato_ex0.mp3"
+      },
+      {
+        "it": "D'estate mangio il gelato quasi ogni giorno.",
+        "en": "In summer I eat gelato almost every day.",
+        "audioClip": "/audio/examples/gelato_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Literally means 'frozen'—same root as 'gelid' and English 'gelatin'!",
+    "photos": [
+      {
+        "url": "/photos/gelato_0.webp",
+        "attribution": "EquipmentAndConcepts · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/gelato_1.webp",
+        "attribution": "W.carter · CC0"
+      }
+    ]
+  },
+  "biscotto": {
+    "id": "biscotto",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "bee-SKOT-to",
+    "pronunciationTip": "'sc' before 'o' is hard ('sk'), followed by a crisp double 'tt'.",
+    "enDefinition": "Crunchy baked treat often dipped into morning espresso or milk.",
+    "itDefinition": "Un piccolo dolce croccante da forno.",
+    "exampleSentences": [
+      {
+        "it": "Vuoi un biscotto con il caffè?",
+        "en": "Do you want a cookie with your coffee?",
+        "audioClip": "/audio/examples/biscotto_ex0.mp3"
+      },
+      {
+        "it": "Ho preparato quattro biscotti al burro.",
+        "en": "I baked four butter cookies.",
+        "audioClip": "/audio/examples/biscotto_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Literally 'twice-baked' ('bis' + 'cotto')—where English got the word 'biscuit'!",
+    "photos": [
+      {
+        "url": "/photos/biscotto_0.webp",
+        "attribution": "Jonathunder · GFDL 1.2"
+      },
+      {
+        "url": "/photos/biscotto_1.webp",
+        "attribution": "Basile Morin · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "carota": {
+    "id": "carota",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "ka-RO-ta",
+    "pronunciationTip": "Hard 'c' like 'k'; stress sits squarely on 'RO'.",
+    "enDefinition": "Bright orange crunchy root vegetable.",
+    "itDefinition": "Una verdura arancione lunga e croccante.",
+    "exampleSentences": [
+      {
+        "it": "Il coniglio mangia subito la carota.",
+        "en": "The rabbit eats the carrot right away.",
+        "audioClip": "/audio/examples/carota_ex0.mp3"
+      },
+      {
+        "it": "Servono tre carote fresche per il sugo.",
+        "en": "Three fresh carrots are needed for the sauce.",
+        "audioClip": "/audio/examples/carota_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Nearly identical to 'carrot'—just swap one 'r' for a singing vowel ending '-a'!",
+    "photos": [
+      {
+        "url": "/photos/carota_0.webp",
+        "attribution": "Evan-Amos · Public domain"
+      },
+      {
+        "url": "/photos/carota_1.webp",
+        "attribution": "Stephen Ausmus · Public domain"
+      }
+    ]
+  },
+  "fungo": {
+    "id": "fungo",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "FOON-go",
+    "pronunciationTip": "Notice the plural adds an 'h': 'un fungo -> due funghi' to keep 'g' hard!",
+    "enDefinition": "Earthy forest mushroom or cap-shaped fungus used in sauces and risotto.",
+    "itDefinition": "Un prodotto del bosco con il cappello.",
+    "exampleSentences": [
+      {
+        "it": "Questo risotto ha un buon profumo di fungo.",
+        "en": "This risotto smells lovely of mushroom.",
+        "audioClip": "/audio/examples/fungo_ex0.mp3"
+      },
+      {
+        "it": "Ho trovato due funghi nel mercato.",
+        "en": "I found two mushrooms at the market.",
+        "audioClip": "/audio/examples/fungo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Easy cognate with 'fungus'—and watch that plural 'funghi' ('FOON-gee')!",
+    "photos": [
+      {
+        "url": "/photos/fungo_0.webp",
+        "attribution": "Holger Krisp · CC BY 3.0"
+      },
+      {
+        "url": "/photos/fungo_1.webp",
+        "attribution": "George Chernilevsky · Public domain"
+      }
+    ]
+  },
+  "uva": {
+    "id": "uva",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "OO-va",
+    "pronunciationTip": "Clean pure 'oo' sound; remember 'uva' stays singular in Italian even for a bunch!",
+    "enDefinition": "Sweet purple or green berries growing in clusters on a vine.",
+    "itDefinition": "Piccoli frutti dolci che crescono in grappoli.",
+    "exampleSentences": [
+      {
+        "it": "Assaggia un po' d'uva dolce!",
+        "en": "Taste some sweet grapes!",
+        "audioClip": "/audio/examples/uva_ex0.mp3"
+      },
+      {
+        "it": "Con l'uva si fa un ottimo vino.",
+        "en": "Great wine is made from grapes.",
+        "audioClip": "/audio/examples/uva_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Watch out! English says plural 'grapes', but Italian uses singular 'l'uva' for a bunch.",
+    "photos": [
+      {
+        "url": "/photos/uva_0.webp",
+        "attribution": "Vyacheslav Argenberg · CC BY 4.0"
+      },
+      {
+        "url": "/photos/uva_1.webp",
+        "attribution": "Fir0002 · GFDL 1.2"
+      }
+    ]
+  },
+  "pera": {
+    "id": "pera",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "PE-ra",
+    "pronunciationTip": "Softly tapped 'r' between vowels.",
+    "enDefinition": "Bell-shaped juicy orchard fruit with green or golden skin.",
+    "itDefinition": "Un frutto dolce con la forma a campana.",
+    "exampleSentences": [
+      {
+        "it": "Questa pera è matura e succosa.",
+        "en": "This pear is ripe and juicy.",
+        "audioClip": "/audio/examples/pera_ex0.mp3"
+      },
+      {
+        "it": "Metto due pere nel cestino della spesa.",
+        "en": "I put two pears in the shopping basket.",
+        "audioClip": "/audio/examples/pera_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Almost identical to 'pear'—just switch the last two letters!",
+    "photos": [
+      {
+        "url": "/photos/pera_0.webp",
+        "attribution": "Keith Weller · Public domain"
+      },
+      {
+        "url": "/photos/pera_1.webp",
+        "attribution": "Rhododendrites · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "ananas": {
+    "id": "ananas",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "A-na-nas",
+    "pronunciationTip": "Same spelling singular and plural! Stress lands on the first syllable (AH-nah-nas).",
+    "enDefinition": "Spiky golden tropical fruit with tangy sweet yellow flesh.",
+    "itDefinition": "Un frutto tropicale dolce con la corona verde.",
+    "exampleSentences": [
+      {
+        "it": "L'ananas è dolce e molto rinfrescante.",
+        "en": "The pineapple is sweet and very refreshing.",
+        "audioClip": "/audio/examples/ananas_ex0.mp3"
+      },
+      {
+        "it": "Quanto costa un ananas oggi?",
+        "en": "How much does a pineapple cost today?",
+        "audioClip": "/audio/examples/ananas_ex1.mp3"
+      }
+    ],
+    "memoryHook": "In most of Europe, pineapples are called 'ananas'—and it stays 'gli ananas' in plural!",
+    "photos": [
+      {
+        "url": "/photos/ananas_0.webp",
+        "attribution": "Suniltg at Malayalam Wikipedia · CC BY 3.0"
+      },
+      {
+        "url": "/photos/ananas_1.webp",
+        "attribution": "Markus Leupold-Löwenthal · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "cipolla": {
+    "id": "cipolla",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "chee-POL-la",
+    "pronunciationTip": "'ci-' makes a soft 'chee' sound; pause on double 'll'.",
+    "enDefinition": "Pungent layered bulb used to start almost every savory Italian sauce.",
+    "itDefinition": "Un ortaggio tondo che si usa in cucina.",
+    "exampleSentences": [
+      {
+        "it": "La zuppa inizia sempre con una cipolla.",
+        "en": "Soup always starts with an onion.",
+        "audioClip": "/audio/examples/cipolla_ex0.mp3"
+      },
+      {
+        "it": "Questa cipolla fa piangere gli occhi!",
+        "en": "This onion makes your eyes water!",
+        "audioClip": "/audio/examples/cipolla_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Famous red onions from Calabria ('cipolla di Tropea') are sweet enough to eat raw!",
+    "photos": [
+      {
+        "url": "/photos/cipolla_0.webp",
+        "attribution": "Colin · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/cipolla_1.webp",
+        "attribution": "Colin · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "patata": {
+    "id": "patata",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "pa-TA-ta",
+    "pronunciationTip": "Open bright 'a' sounds on every syllable: pah-TAH-tah.",
+    "enDefinition": "Starchy earthy tuber great roasted, mashed, or fried.",
+    "itDefinition": "Un tubero morbido ottimo al forno.",
+    "exampleSentences": [
+      {
+        "it": "Mi piacciono le patate al forno con rosmarino.",
+        "en": "I like roasted potatoes with rosemary.",
+        "audioClip": "/audio/examples/patata_ex0.mp3"
+      },
+      {
+        "it": "Prendo quattro patate grandi per cena.",
+        "en": "I'll take four big potatoes for dinner.",
+        "audioClip": "/audio/examples/patata_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Sounds playful and rhythmic: 'pa-ta-ta' = 'potato'!",
+    "photos": [
+      {
+        "url": "/photos/patata_0.webp",
+        "attribution": "Scott Bauer, USDA ARS · Public domain"
+      },
+      {
+        "url": "/photos/patata_1.webp",
+        "attribution": "George Chernilevsky · Public domain"
+      }
+    ]
+  },
+  "panino": {
+    "id": "panino",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "pa-NEE-no",
+    "pronunciationTip": "Stress is on 'NEE'. Remember: one sandwich = 'un panino', two = 'due panini'!",
+    "enDefinition": "Filled Italian bread roll made with cheese, prosciutto, or roasted vegetables.",
+    "itDefinition": "Un pezzo di pane imbottito per pranzo.",
+    "exampleSentences": [
+      {
+        "it": "Vorrei un panino caldo con mozzarella.",
+        "en": "I'd like a hot sandwich with mozzarella.",
+        "audioClip": "/audio/examples/panino_ex0.mp3"
+      },
+      {
+        "it": "Facciamo due panini per il viaggio in treno.",
+        "en": "Let's make two sandwiches for the train trip.",
+        "audioClip": "/audio/examples/panino_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Literally 'little bread' ('pane' + '-ino'). English borrowed its plural 'panini'!",
+    "photos": [
+      {
+        "url": "/photos/panino_0.webp",
+        "attribution": "Jami430 · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/panino_1.webp",
+        "attribution": "Revital Salomon · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "ciambella": {
+    "id": "ciambella",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "cham-BEL-la",
+    "pronunciationTip": "'cia-' sounds like 'cha' in 'charm' (silent 'i'); linger on double 'll'.",
+    "enDefinition": "Ring-shaped fried or baked sweet pastry dusted with sugar.",
+    "itDefinition": "Un dolce rotondo con un buco nel centro.",
+    "exampleSentences": [
+      {
+        "it": "Compro una ciambella fresca per colazione.",
+        "en": "I buy a fresh donut for breakfast.",
+        "audioClip": "/audio/examples/ciambella_ex0.mp3"
+      },
+      {
+        "it": "Queste ciambelle sono morbidissime!",
+        "en": "These donuts are super soft!",
+        "audioClip": "/audio/examples/ciambella_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Also describes inflatable pool rings in Italy because of the donut shape!",
+    "photos": [
+      {
+        "url": "/photos/ciambella_0.webp",
+        "attribution": "Evan-Amos · Public domain"
+      },
+      {
+        "url": "/photos/ciambella_1.webp",
+        "attribution": "Ivan Popov · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "anguria": {
+    "id": "anguria",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "an-GOO-rya",
+    "pronunciationTip": "'ng' blends smoothly like 'finger'; glide smoothly through '-ria'.",
+    "enDefinition": "Huge refreshing summer melon with green rind and juicy red flesh.",
+    "itDefinition": "Un grande frutto estivo verde fuori e rosso dentro.",
+    "exampleSentences": [
+      {
+        "it": "Che buona una fetta d'anguria fredda!",
+        "en": "How good is a slice of cold watermelon!",
+        "audioClip": "/audio/examples/anguria_ex0.mp3"
+      },
+      {
+        "it": "In agosto mangiamo l'anguria in giardino.",
+        "en": "In August we eat watermelon in the garden.",
+        "audioClip": "/audio/examples/anguria_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Northern/central Italy says 'anguria', while southern Italy also calls it 'cocomero'!",
+    "photos": [
+      {
+        "url": "/photos/anguria_0.webp",
+        "attribution": "Fred Hsu ( Wikipedia:User:Fred Hsu on e… · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/anguria_1.webp",
+        "attribution": "Prenn · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "vino": {
+    "id": "vino",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "VEE-no",
+    "pronunciationTip": "Pure clear 'ee' vowel on the first syllable, crisp 'oh' at the end.",
+    "enDefinition": "Fermented grape drink served with dinner across Italy's regions.",
+    "itDefinition": "Una bevanda fatta con l'uva.",
+    "exampleSentences": [
+      {
+        "it": "Beviamo un bicchiere di vino freddo!",
+        "en": "Let's drink a glass of chilled wine!",
+        "audioClip": "/audio/examples/vino_ex0.mp3"
+      },
+      {
+        "it": "Questa bottiglia viene dalla Toscana.",
+        "en": "This bottle comes from Tuscany.",
+        "audioClip": "/audio/examples/vino_ex1.mp3"
+      }
+    ],
+    "memoryHook": "As in the famous Latin phrase 'In vino veritas'—virtually identical to 'wine'!",
+    "photos": [
+      {
+        "url": "/photos/vino_0.webp",
+        "attribution": "André Karwath · CC BY-SA 2.5"
+      },
+      {
+        "url": "/photos/vino_1.webp",
+        "attribution": "Stefan Krause, Germany · CC BY 3.0 de"
+      }
+    ]
+  },
+  "pesce": {
+    "id": "pesce",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "PE-she",
+    "pronunciationTip": "'sce' ALWAYS makes a soft 'sheh' sound (like 'shell'), never 'sk'!",
+    "enDefinition": "Water-dwelling animal with fins and scales, or fresh seafood at market.",
+    "itDefinition": "Un animale che nuota nel mare o nei fiumi.",
+    "exampleSentences": [
+      {
+        "it": "Il pesce fresco arriva presto la mattina.",
+        "en": "Fresh fish arrives early in the morning.",
+        "audioClip": "/audio/examples/pesce_ex0.mp3"
+      },
+      {
+        "it": "C'è un pesce arancione nella fontana.",
+        "en": "There's an orange fish in the fountain.",
+        "audioClip": "/audio/examples/pesce_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Waiter note: 'pesce' ('PEH-sheh') is fish, while 'pesca' ('PES-ka') is peach!",
+    "photos": [
+      {
+        "url": "/photos/pesce_0.webp",
+        "attribution": "לינה אבוגוש · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/pesce_1.webp",
+        "attribution": "MichaelMaggs · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "tazza": {
+    "id": "tazza",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "TAT-tsa",
+    "pronunciationTip": "Double 'zz' sounds sharp like 'ts' in 'cats'.",
+    "enDefinition": "Handled ceramic cup for tea, hot chocolate, or cappuccino.",
+    "itDefinition": "Un recipiente con manico per bere bevande calde.",
+    "exampleSentences": [
+      {
+        "it": "Questa tazza bianca è per il cappuccino.",
+        "en": "This white mug is for cappuccino.",
+        "audioClip": "/audio/examples/tazza_ex0.mp3"
+      },
+      {
+        "it": "Attento, quella tazza piccola è caldissima!",
+        "en": "Careful, that small mug is very hot!",
+        "audioClip": "/audio/examples/tazza_ex1.mp3"
+      }
+    ],
+    "memoryHook": "A tiny espresso cup is a 'tazzina' (add '-ina' for cute/small)!",
+    "photos": [
+      {
+        "url": "/photos/tazza_0.webp",
+        "attribution": "Factorylad · Public domain"
+      },
+      {
+        "url": "/photos/tazza_1.webp",
+        "attribution": "Ranjithsiji · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "macchina": {
+    "id": "macchina",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "MAK-kee-na",
+    "pronunciationTip": "Remember: 'ch' before 'i' is ALWAYS hard 'k', plus stress on the FIRST syllable!",
+    "enDefinition": "Four-wheeled motor vehicle; also means any machine (even an espresso maker!).",
+    "itDefinition": "Un veicolo a quattro ruote per viaggiare.",
+    "exampleSentences": [
+      {
+        "it": "Arriva una macchina rossa in strada.",
+        "en": "A red car is arriving on the street.",
+        "audioClip": "/audio/examples/macchina_ex0.mp3"
+      },
+      {
+        "it": "La nostra macchina nuova è molto silenziosa.",
+        "en": "Our new car is very quiet.",
+        "audioClip": "/audio/examples/macchina_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Looks like English 'machine'—Italians call a car 'la macchina' ('the machine')!",
+    "photos": [
+      {
+        "url": "/photos/macchina_0.webp",
+        "attribution": "Daniel Lu ( User:dllu ) · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/macchina_1.webp",
+        "attribution": "ESO/T. Preibisch · CC BY 4.0"
+      }
+    ]
+  },
+  "treno": {
+    "id": "treno",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "TRE-no",
+    "pronunciationTip": "Clean rolled 'r' and crisp closed 'e'.",
+    "enDefinition": "Connected rail cars running along iron tracks between cities.",
+    "itDefinition": "Un mezzo di trasporto che viaggia sui binari.",
+    "exampleSentences": [
+      {
+        "it": "Il treno per Firenze parte alle nove.",
+        "en": "The train to Florence leaves at nine.",
+        "audioClip": "/audio/examples/treno_ex0.mp3"
+      },
+      {
+        "it": "Viaggiare in treno è molto comodo.",
+        "en": "Traveling by train is very comfortable.",
+        "audioClip": "/audio/examples/treno_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Identical root to 'train'—super easy to spot in train stations ('Stazione')!",
+    "photos": [
+      {
+        "url": "/photos/treno_0.webp",
+        "attribution": "Алексей Задонский · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/treno_1.webp",
+        "attribution": "Kabelleger / David Gubler · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "bicicletta": {
+    "id": "bicicletta",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "bee-chee-KLET-ta",
+    "pronunciationTip": "'ci' sounds like 'chee', followed by crisp double 'tt'.",
+    "enDefinition": "Two-wheeled pedal bike popular for cruising cobblestone streets.",
+    "itDefinition": "Un mezzo a due ruote con i pedali.",
+    "exampleSentences": [
+      {
+        "it": "Vado al mercato con la bicicletta verde.",
+        "en": "I go to the market on the green bicycle.",
+        "audioClip": "/audio/examples/bicicletta_ex0.mp3"
+      },
+      {
+        "it": "Ho comprato una bicicletta nuova!",
+        "en": "I bought a new bicycle!",
+        "audioClip": "/audio/examples/bicicletta_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Often shortened affectionately in spoken Italian to 'la bici' ('BEE-chee')!",
+    "photos": [
+      {
+        "url": "/photos/bicicletta_0.webp",
+        "attribution": "齐健 from Peking, People's Republic of China · CC BY 2.0"
+      },
+      {
+        "url": "/photos/bicicletta_1.webp",
+        "attribution": "Basile Morin · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "aereo": {
+    "id": "aereo",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "a-E-re-o",
+    "pronunciationTip": "Pronounce every vowel cleanly across the word: ah-EH-reh-oh.",
+    "enDefinition": "Powered flying aircraft carrying passengers across the sky.",
+    "itDefinition": "Un grande mezzo che vola nel cielo.",
+    "exampleSentences": [
+      {
+        "it": "L'aereo decolla sopra le nuvole.",
+        "en": "The airplane takes off above the clouds.",
+        "audioClip": "/audio/examples/aereo_ex0.mp3"
+      },
+      {
+        "it": "Prendo l'aereo per andare in Italia.",
+        "en": "I'm taking the airplane to go to Italy.",
+        "audioClip": "/audio/examples/aereo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of English 'aerial' or 'aeroplane'!",
+    "photos": [
+      {
+        "url": "/photos/aereo_0.webp",
+        "attribution": "Jules Meulemans · GFDL"
+      },
+      {
+        "url": "/photos/aereo_1.webp",
+        "attribution": "Łukasz Golowanow · Attribution"
+      }
+    ]
+  },
+  "casa": {
+    "id": "casa",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "KA-za",
+    "pronunciationTip": "Between two vowels, single 's' softens gently toward a 'z' sound (KAH-zah).",
+    "enDefinition": "Building where people live; conveys both 'house' and 'home'.",
+    "itDefinition": "Il luogo dove vive una famiglia.",
+    "exampleSentences": [
+      {
+        "it": "Questa casa gialla ha un bel giardino.",
+        "en": "This yellow house has a lovely garden.",
+        "audioClip": "/audio/examples/casa_ex0.mp3"
+      },
+      {
+        "it": "Torno a casa per cena.",
+        "en": "I'm heading back home for dinner.",
+        "audioClip": "/audio/examples/casa_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Spanish 'casa', Latin 'casa'—used both for the building and 'at home' ('a casa')!",
+    "photos": [
+      {
+        "url": "/photos/casa_0.webp",
+        "attribution": "John Chang · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/casa_1.webp",
+        "attribution": "Arild Vågen · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "sedia": {
+    "id": "sedia",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "SE-dya",
+    "pronunciationTip": "Say 'SEH-dyah' in two smooth beats.",
+    "enDefinition": "Piece of furniture with four legs and a backrest for one person to sit on.",
+    "itDefinition": "Un mobile su cui ci si siede.",
+    "exampleSentences": [
+      {
+        "it": "Questa sedia è rotta, non sederti lì!",
+        "en": "This chair is broken, don't sit there!",
+        "audioClip": "/audio/examples/sedia_ex0.mp3"
+      },
+      {
+        "it": "Mettiamo quattro sedie intorno al tavolo.",
+        "en": "Let's put four chairs around the table.",
+        "audioClip": "/audio/examples/sedia_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same Latin root as English 'sedentary' and 'seat'!",
+    "photos": [
+      {
+        "url": "/photos/sedia_0.webp",
+        "attribution": "Thomas Chippendale · CC0"
+      },
+      {
+        "url": "/photos/sedia_1.webp",
+        "attribution": "Dietmar Rabich · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "tavolo": {
+    "id": "tavolo",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "TA-vo-lo",
+    "pronunciationTip": "Stress is on the FIRST syllable (TAH-vo-lo).",
+    "enDefinition": "Flat piece of furniture on legs used for dining, working, or market displays.",
+    "itDefinition": "Un mobile con un piano per mangiare o lavorare.",
+    "exampleSentences": [
+      {
+        "it": "Pulisco questo tavolo sporco con un panno.",
+        "en": "I'm cleaning this dirty table with a cloth.",
+        "audioClip": "/audio/examples/tavolo_ex0.mp3"
+      },
+      {
+        "it": "C'è un tavolo libero fuori al sole.",
+        "en": "There's an open table outside in the sun.",
+        "audioClip": "/audio/examples/tavolo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "'Il tavolo' is a piece of furniture; 'la tavola' means the set dinner table!",
+    "photos": [
+      {
+        "url": "/photos/tavolo_0.webp",
+        "attribution": "Neoclassicism Enthusiast · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/tavolo_1.webp",
+        "attribution": "Photographer: Basile Morin Product desi… · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "letto": {
+    "id": "letto",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "LET-to",
+    "pronunciationTip": "Hold the double 'tt' briefly—single 't' doesn't exist here!",
+    "enDefinition": "Soft framed furniture where you sleep at night.",
+    "itDefinition": "Il mobile morbido dove si dorme.",
+    "exampleSentences": [
+      {
+        "it": "Il mio letto è molto comodo.",
+        "en": "My bed is very comfortable.",
+        "audioClip": "/audio/examples/letto_ex0.mp3"
+      },
+      {
+        "it": "Stasera vado a letto presto.",
+        "en": "Tonight I'm going to bed early.",
+        "audioClip": "/audio/examples/letto_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Also the past participle of 'leggere' (read), though context makes it obvious!",
+    "photos": [
+      {
+        "url": "/photos/letto_0.webp",
+        "attribution": "R-E-AL ( talk | contribs | Gallery ) (G… · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/letto_1.webp",
+        "attribution": "Arturo Michelena · Public domain"
+      }
+    ]
+  },
+  "divano": {
+    "id": "divano",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "dee-VA-no",
+    "pronunciationTip": "Stress falls smoothly in the middle: dee-VAH-no.",
+    "enDefinition": "Comfortable cushioned sofa seating several people in the living room.",
+    "itDefinition": "Un grande sedile morbido per il salotto.",
+    "exampleSentences": [
+      {
+        "it": "Il gatto dorme sul divano blu.",
+        "en": "The cat is sleeping on the blue couch.",
+        "audioClip": "/audio/examples/divano_ex0.mp3"
+      },
+      {
+        "it": "Questo divano è perfetto per leggere.",
+        "en": "This sofa is perfect for reading.",
+        "audioClip": "/audio/examples/divano_ex1.mp3"
+      }
+    ],
+    "memoryHook": "English got the literary word 'divan' directly from Italian 'divano'!",
+    "photos": [
+      {
+        "url": "/photos/divano_0.webp",
+        "attribution": "Ildar Sagdejev ( Specious ) · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/divano_1.webp",
+        "attribution": "Basile Morin · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "orologio": {
+    "id": "orologio",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "o-ro-LO-jo",
+    "pronunciationTip": "'gio' is a soft English 'jo' (the 'i' just softens the 'g' and isn't pronounced separately).",
+    "enDefinition": "Timepiece for the wall or your wrist ('clock' and 'watch' share one word!).",
+    "itDefinition": "Uno strumento che indica l'ora.",
+    "exampleSentences": [
+      {
+        "it": "Questo orologio vecchio apparteneva al nonno.",
+        "en": "This old clock belonged to Grandpa.",
+        "audioClip": "/audio/examples/orologio_ex0.mp3"
+      },
+      {
+        "it": "Il mio orologio è rotto e si è fermato.",
+        "en": "My watch is broken and stopped.",
+        "audioClip": "/audio/examples/orologio_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same root as English 'horology' (the study of timekeeping)!",
+    "photos": [
+      {
+        "url": "/photos/orologio_0.webp",
+        "attribution": "Christoph Braun · CC0"
+      },
+      {
+        "url": "/photos/orologio_1.webp",
+        "attribution": "Christoph Braun · CC0"
+      }
+    ]
+  },
+  "cappello": {
+    "id": "cappello",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "kap-PEL-lo",
+    "pronunciationTip": "Double BOTH 'pp' and 'll' cleanly—notice 'capello' with one 'p' means 'hair'!",
+    "enDefinition": "Headwear with a brim or crown worn for sun protection or style.",
+    "itDefinition": "Un accessorio che si porta sulla testa.",
+    "exampleSentences": [
+      {
+        "it": "Indossa un cappello giallo sotto il sole.",
+        "en": "He's wearing a yellow hat in the sun.",
+        "audioClip": "/audio/examples/cappello_ex0.mp3"
+      },
+      {
+        "it": "Hai visto il mio cappello nero?",
+        "en": "Have you seen my black hat?",
+        "audioClip": "/audio/examples/cappello_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Be careful: double-p 'caPPeLLo' = hat; single-p 'caPeLLo' = a single strand of hair!",
+    "photos": [
+      {
+        "url": "/photos/cappello_0.webp",
+        "attribution": "Londres, E. Stanford · Public domain"
+      },
+      {
+        "url": "/photos/cappello_1.webp",
+        "attribution": "Michael Evans · Public domain"
+      }
+    ]
+  },
+  "scarpa": {
+    "id": "scarpa",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "SKAR-pa",
+    "pronunciationTip": "'sc' before 'a' is hard like 'sk'; plural is 'scarpe'.",
+    "enDefinition": "Protective footwear worn outdoors for walking or running.",
+    "itDefinition": "Una calzatura che protegge il piede.",
+    "exampleSentences": [
+      {
+        "it": "Guarda quella scarpa sporca di fango!",
+        "en": "Look at that muddy dirty shoe!",
+        "audioClip": "/audio/examples/scarpa_ex0.mp3"
+      },
+      {
+        "it": "Ho comprato due scarpe nuove per camminare.",
+        "en": "I bought two new shoes for walking.",
+        "audioClip": "/audio/examples/scarpa_ex1.mp3"
+      }
+    ],
+    "memoryHook": "A shoe store in Italy is a 'negozio di scarpe'!",
+    "photos": [
+      {
+        "url": "/photos/scarpa_0.webp",
+        "attribution": "CC BY 3.0 no"
+      },
+      {
+        "url": "/photos/scarpa_1.webp",
+        "attribution": "Petar Milošević · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "occhiali": {
+    "id": "occhiali",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile plurale",
+    "partOfSpeechEn": "masculine plural noun",
+    "phoneticGuide": "ok-KYA-lee",
+    "pronunciationTip": "Double 'cc' + 'h' stays hard ('ok-KYAH-lee'), never 'och'.",
+    "enDefinition": "Pair of lenses in a frame worn on the nose to help you see or block sun.",
+    "itDefinition": "Lenti con montatura per vedere meglio.",
+    "exampleSentences": [
+      {
+        "it": "Ho dimenticato gli occhiali sul tavolo!",
+        "en": "I forgot my glasses on the table!",
+        "audioClip": "/audio/examples/occhiali_ex0.mp3"
+      },
+      {
+        "it": "Quei VIP portano sempre occhiali scuri.",
+        "en": "Those VIPs always wear dark sunglasses.",
+        "audioClip": "/audio/examples/occhiali_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'ocul-' (ocular / eye). Always masculine plural in Italian: 'gli occhiali'!",
+    "photos": [
+      {
+        "url": "/photos/occhiali_0.webp",
+        "attribution": "Jacek Halicki · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/occhiali_1.webp",
+        "attribution": "Andreas Kontokanis from Piraeus, Greece · CC BY-SA 2.0"
+      }
+    ]
+  },
+  "zaino": {
+    "id": "zaino",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "DZAY-no",
+    "pronunciationTip": "Initial 'z' vibrates like 'dz' in 'adze'. Takes masculine 'lo/uno' in singular: \"uno zaino\".",
+    "enDefinition": "Canvas or nylon bag carried on your back with two shoulder straps.",
+    "itDefinition": "Una borsa che si porta sulle spalle.",
+    "exampleSentences": [
+      {
+        "it": "Metto i libri nello zaino nuovo.",
+        "en": "I put the books in the new backpack.",
+        "audioClip": "/audio/examples/zaino_ex0.mp3"
+      },
+      {
+        "it": "Uno zaino leggero è ottimo per viaggiare.",
+        "en": "A light backpack is great for traveling.",
+        "audioClip": "/audio/examples/zaino_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Remember: words starting with 'z-' take 'lo' and 'uno' ('uno zaino', 'lo zaino')!",
+    "photos": [
+      {
+        "url": "/photos/zaino_0.webp",
+        "attribution": "de:Benutzer:sjr · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/zaino_1.webp",
+        "attribution": "SGrabarczuk (WMF) · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "candela": {
+    "id": "candela",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "kan-DE-la",
+    "pronunciationTip": "Stress lands clearly on 'DE': kan-DEH-la.",
+    "enDefinition": "Stick of wax with a wick that burns to give warm flickering light.",
+    "itDefinition": "Un cilindro di cera con una piccola fiamma.",
+    "exampleSentences": [
+      {
+        "it": "Accendiamo una candela sul tavolo.",
+        "en": "Let's light a candle on the table.",
+        "audioClip": "/audio/examples/candela_ex0.mp3"
+      },
+      {
+        "it": "Sulla torta ci sono quattro candele.",
+        "en": "There are four candles on the cake.",
+        "audioClip": "/audio/examples/candela_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Easy cognate with 'candle' and 'chandelier'!",
+    "photos": [
+      {
+        "url": "/photos/candela_0.webp",
+        "attribution": "LA2 · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/candela_1.webp",
+        "attribution": "W.carter · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "valigia": {
+    "id": "valigia",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "va-LEE-ja",
+    "pronunciationTip": "Note 'gia' sounds like 'jah' (the 'i' mainly softens the 'g').",
+    "enDefinition": "Structured travel bag packed with clothes for a trip.",
+    "itDefinition": "Una grande borsa per i viaggi.",
+    "exampleSentences": [
+      {
+        "it": "La valigia è già pronta vicino alla porta.",
+        "en": "The suitcase is already ready by the door.",
+        "audioClip": "/audio/examples/valigia_ex0.mp3"
+      },
+      {
+        "it": "Prendo una valigia piccola per il weekend.",
+        "en": "I'm taking a small suitcase for the weekend.",
+        "audioClip": "/audio/examples/valigia_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Looks like English 'valise'—a classic word for luggage!",
+    "photos": [
+      {
+        "url": "/photos/valigia_0.webp",
+        "attribution": "JEXP · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/valigia_1.webp",
+        "attribution": "Berthold Werner · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "telefono": {
+    "id": "telefono",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "te-LE-fo-no",
+    "pronunciationTip": "Stress stays on 'LE' (te-LEH-fo-no), earlier than English speakers expect!",
+    "enDefinition": "Handheld or desk device used to call or message someone far away.",
+    "itDefinition": "Un dispositivo per parlare con persone lontane.",
+    "exampleSentences": [
+      {
+        "it": "Il mio telefono nuovo fa belle foto.",
+        "en": "My new phone takes great photos.",
+        "audioClip": "/audio/examples/telefono_ex0.mp3"
+      },
+      {
+        "it": "Oops, lo schermo del telefono è rotto.",
+        "en": "Oops, the phone screen is broken.",
+        "audioClip": "/audio/examples/telefono_ex1.mp3"
+      }
+    ],
+    "memoryHook": "In Italy 'ph' is ALWAYS spelled 'f': 'telefono', 'foto', 'elefante'!",
+    "photos": [
+      {
+        "url": "/photos/telefono_0.webp",
+        "attribution": "Sage Ross · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/telefono_1.webp",
+        "attribution": "Cephas · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "cucchiaio": {
+    "id": "cucchiaio",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "kook-KYA-yo",
+    "pronunciationTip": "Triple vowel finish ('-aio') flows smoothly as 'yah-yo' after hard 'kky'!",
+    "enDefinition": "Curved oval utensil used for eating soup, gelato, or stirring coffee.",
+    "itDefinition": "Una posata per mangiare la zuppa o il gelato.",
+    "exampleSentences": [
+      {
+        "it": "Mi serve un cucchiaio per questo gelato.",
+        "en": "I need a spoon for this gelato.",
+        "audioClip": "/audio/examples/cucchiaio_ex0.mp3"
+      },
+      {
+        "it": "Mescola lo zucchero con il cucchiaino.",
+        "en": "Stir the sugar with the teaspoon.",
+        "audioClip": "/audio/examples/cucchiaio_ex1.mp3"
+      }
+    ],
+    "memoryHook": "It's a fun Italian tongue-twister to practice—say 'kook-KYAH-yo' slowly first!",
+    "photos": [
+      {
+        "url": "/photos/cucchiaio_0.webp",
+        "attribution": "Donovan Govan. · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/cucchiaio_1.webp",
+        "attribution": "Pierre André · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "forchetta": {
+    "id": "forchetta",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "for-KET-ta",
+    "pronunciationTip": "'ch' is hard 'k', plus a bouncy double 'tt'!",
+    "enDefinition": "Pronged table utensil used for twirling pasta or picking up bites.",
+    "itDefinition": "Una posata con le punte per mangiare.",
+    "exampleSentences": [
+      {
+        "it": "Metti una forchetta vicino a ogni piatto.",
+        "en": "Put a fork next to each plate.",
+        "audioClip": "/audio/examples/forchetta_ex0.mp3"
+      },
+      {
+        "it": "In Italia la pasta si mangia con la forchetta!",
+        "en": "In Italy pasta is eaten with a fork!",
+        "audioClip": "/audio/examples/forchetta_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of English 'fork' + '-etta' (a little fork)!",
+    "photos": [
+      {
+        "url": "/photos/forchetta_0.webp",
+        "attribution": "CC BY-SA 3.0 us"
+      },
+      {
+        "url": "/photos/forchetta_1.webp",
+        "attribution": "Jean-Baptiste Debret · Public domain"
+      }
+    ]
+  },
+  "matita": {
+    "id": "matita",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "ma-TEE-ta",
+    "pronunciationTip": "Clear 'ee' in the middle syllable: mah-TEE-tah.",
+    "enDefinition": "Wooden drawing or writing tool with a graphite or colored core.",
+    "itDefinition": "Uno strumento di legno per disegnare e scrivere.",
+    "exampleSentences": [
+      {
+        "it": "Disegno gli oggetti con una matita.",
+        "en": "I sketch the items with a pencil.",
+        "audioClip": "/audio/examples/matita_ex0.mp3"
+      },
+      {
+        "it": "Hai una matita per scrivere la lista?",
+        "en": "Do you have a pencil to write the list?",
+        "audioClip": "/audio/examples/matita_ex1.mp3"
+      }
+    ],
+    "memoryHook": "From 'amathita' (hematite mineral)—you'll see 'matite' in every 'cartoleria' (stationery shop)!",
+    "photos": [
+      {
+        "url": "/photos/matita_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/matita_1.webp",
+        "attribution": "Basile Morin · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "giacca": {
+    "id": "giacca",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "JAK-ka",
+    "pronunciationTip": "'gia-' sounds like 'jah', ending on a crisp double 'kk' (plural: 'giacche').",
+    "enDefinition": "Short outer garment worn over a shirt against cool breezes.",
+    "itDefinition": "Un capo leggero da mettere sopra la maglia.",
+    "exampleSentences": [
+      {
+        "it": "Metto la giacca nera perché fa fresco.",
+        "en": "I'm putting on my black jacket because it's chilly.",
+        "audioClip": "/audio/examples/giacca_ex0.mp3"
+      },
+      {
+        "it": "Questa giacca è sporca di farina.",
+        "en": "This jacket is dirty with flour.",
+        "audioClip": "/audio/examples/giacca_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Sounds right like 'jacket'—just ends in feminine '-a'!",
+    "photos": [
+      {
+        "url": "/photos/giacca_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/giacca_1.webp",
+        "attribution": "Original: Sven Mandel Derivative work:… · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "calzino": {
+    "id": "calzino",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "kal-TSEE-no",
+    "pronunciationTip": "Single 'z' here sounds sharp like 'ts' (kal-TSEE-no).",
+    "enDefinition": "Soft knitted covering worn on your foot inside a shoe.",
+    "itDefinition": "Un indumento morbido per coprire il piede.",
+    "exampleSentences": [
+      {
+        "it": "Questo calzino è sporco dopo la passeggiata.",
+        "en": "This sock is dirty after the walk.",
+        "audioClip": "/audio/examples/calzino_ex0.mp3"
+      },
+      {
+        "it": "Cerco sempre il secondo calzino!",
+        "en": "I'm always looking for the second sock!",
+        "audioClip": "/audio/examples/calzino_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same family as 'calzone' (which originally meant a big trouser leg / stocking)!",
+    "photos": [
+      {
+        "url": "/photos/calzino_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/calzino_1.webp",
+        "attribution": "Alexbrn · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "porta": {
+    "id": "porta",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "POR-ta",
+    "pronunciationTip": "Crisp open 'o' and clear tapped 'r'.",
+    "enDefinition": "Hinged wooden or glass barrier opened to enter a room or shop.",
+    "itDefinition": "L'ingresso di legno che si apre e si chiude.",
+    "exampleSentences": [
+      {
+        "it": "Chiudi la porta piano, per favore.",
+        "en": "Close the door softly, please.",
+        "audioClip": "/audio/examples/porta_ex0.mp3"
+      },
+      {
+        "it": "La nostra porta verde si vede dalla piazza.",
+        "en": "Our green door is visible from the piazza.",
+        "audioClip": "/audio/examples/porta_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of English 'portal' and 'porter' (a door keeper)!",
+    "photos": [
+      {
+        "url": "/photos/porta_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/porta_1.webp",
+        "attribution": "Basile Morin · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "cuscino": {
+    "id": "cuscino",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "koo-SHEE-no",
+    "pronunciationTip": "'sci' is ALWAYS soft 'shee' (like 'sheep'), never 'sk'!",
+    "enDefinition": "Soft stuffed cushion you rest your head on in bed or on a sofa.",
+    "itDefinition": "Un sacchetto morbido per appoggiare la testa.",
+    "exampleSentences": [
+      {
+        "it": "Questo cuscino sul letto è sofficissimo.",
+        "en": "This pillow on the bed is super soft.",
+        "audioClip": "/audio/examples/cuscino_ex0.mp3"
+      },
+      {
+        "it": "Metto due cuscini colorati sul divano.",
+        "en": "I put two colorful cushions on the couch.",
+        "audioClip": "/audio/examples/cuscino_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Where English got the word 'cushion'!",
+    "photos": [
+      {
+        "url": "/photos/cuscino_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/cuscino_1.webp",
+        "attribution": "Arturo Michelena · Public domain"
+      }
+    ]
+  },
+  "fiore": {
+    "id": "fiore",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "FYO-re",
+    "pronunciationTip": "Glide smoothly from 'f' through 'yo-reh'. Takes masculine articles ('il fiore').",
+    "enDefinition": "Colorful fragrant blossom on a plant or in a bouquet.",
+    "itDefinition": "La parte colorata e profumata di una pianta.",
+    "exampleSentences": [
+      {
+        "it": "Che bello questo fiore giallo sul balcone!",
+        "en": "How lovely this yellow flower on the balcony is!",
+        "audioClip": "/audio/examples/fiore_ex0.mp3"
+      },
+      {
+        "it": "Compro tre fiori gialli per la tavola.",
+        "en": "I'm buying three yellow flowers for the table.",
+        "audioClip": "/audio/examples/fiore_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'flora', 'florist', and 'Firenze' (Florence—the city of flowers)!",
+    "photos": [
+      {
+        "url": "/photos/fiore_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/fiore_1.webp",
+        "attribution": "Photo by and (c)2007 Derek Ramsey ( Ram… · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "albero": {
+    "id": "albero",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "AL-be-ro",
+    "pronunciationTip": "Stress lands on the VERY FIRST syllable (AL-be-ro); definite form drops 'o': \"l'albero\".",
+    "enDefinition": "Tall woody plant with roots, a trunk, and leafy branches.",
+    "itDefinition": "Una grande pianta alta con tronco e foglie.",
+    "exampleSentences": [
+      {
+        "it": "Un grande albero fa ombra nella piazza.",
+        "en": "A big tree makes shade in the square.",
+        "audioClip": "/audio/examples/albero_ex0.mp3"
+      },
+      {
+        "it": "Gli uccelli cantano tra i rami dell'albero.",
+        "en": "The birds sing among the tree branches.",
+        "audioClip": "/audio/examples/albero_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Like 'Arbor Day'—Latin 'arbor' shifted its 'r' to 'l' in Italian ('albero')!",
+    "photos": [
+      {
+        "url": "/photos/albero_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/albero_1.webp",
+        "attribution": "Arturo de Frias Marques · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "sole": {
+    "id": "sole",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "SO-le",
+    "pronunciationTip": "Sound out both syllables evenly: SOH-leh (not like English 'sole').",
+    "enDefinition": "Bright golden star at the center of our sky giving warmth and daylight.",
+    "itDefinition": "La stella luminosa che scalda il giorno.",
+    "exampleSentences": [
+      {
+        "it": "Oggi c'è un sole meraviglioso!",
+        "en": "Today there is wonderful sunshine!",
+        "audioClip": "/audio/examples/sole_ex0.mp3"
+      },
+      {
+        "it": "Prendiamo il caffè fuori al sole.",
+        "en": "Let's have coffee outside in the sun.",
+        "audioClip": "/audio/examples/sole_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'solar' and the famous song 'O Sole Mio'!",
+    "photos": [
+      {
+        "url": "/photos/sole_0.webp",
+        "attribution": "Wikipedia / Wikimedia Commons"
+      },
+      {
+        "url": "/photos/sole_1.webp",
+        "attribution": "European Space Agency · CC BY-SA 3.0 igo"
+      }
+    ]
+  },
+  "luna": {
+    "id": "luna",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "LOO-na",
+    "pronunciationTip": "Pure rounded 'oo' vowel on 'LOO'.",
+    "enDefinition": "Silver-white celestial body glowing across the night sky.",
+    "itDefinition": "Il corpo celeste che illumina la notte.",
+    "exampleSentences": [
+      {
+        "it": "Guarda quanto è luminosa la luna stanotte!",
+        "en": "Look how bright the moon is tonight!",
+        "audioClip": "/audio/examples/luna_ex0.mp3"
+      },
+      {
+        "it": "La luna piena brilla sopra i tetti.",
+        "en": "The full moon shines above the rooftops.",
+        "audioClip": "/audio/examples/luna_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same root as English 'lunar' and 'lunatic'!",
+    "photos": [
+      {
+        "url": "/photos/luna_0.webp",
+        "attribution": "Gregory H. Revera · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/luna_1.webp",
+        "attribution": "Gregory H. Revera · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "stella": {
+    "id": "stella",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "STEL-la",
+    "pronunciationTip": "Give the double 'll' a clear pause before ending cleanly with '-a'.",
+    "enDefinition": "Distant sparkling point of light shining in the night sky.",
+    "itDefinition": "Un punto luminoso che brilla nel cielo notturno.",
+    "exampleSentences": [
+      {
+        "it": "Vedi quella stella luminosa lassù?",
+        "en": "Do you see that bright star up there?",
+        "audioClip": "/audio/examples/stella_ex0.mp3"
+      },
+      {
+        "it": "Hai guadagnato tre stelle in questo turno!",
+        "en": "You earned three stars in this shift!",
+        "audioClip": "/audio/examples/stella_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'stellar' and 'constellation'!",
+    "photos": [
+      {
+        "url": "/photos/stella_0.webp",
+        "attribution": "Matúš Motlo · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/stella_1.webp",
+        "attribution": "NASA/SDO (AIA) · Public domain"
+      }
+    ]
+  },
+  "nuvola": {
+    "id": "nuvola",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "NOO-vo-la",
+    "pronunciationTip": "Stress is right at the start: NOO-vo-la.",
+    "enDefinition": "Fluffy white or grey mass of mist floating high in the sky.",
+    "itDefinition": "Una massa bianca e soffice nel cielo.",
+    "exampleSentences": [
+      {
+        "it": "C'è solo una piccola nuvola bianca in cielo.",
+        "en": "There's just one little white cloud in the sky.",
+        "audioClip": "/audio/examples/nuvola_ex0.mp3"
+      },
+      {
+        "it": "Le nuvole corrono veloci con il vento.",
+        "en": "The clouds race fast with the wind.",
+        "audioClip": "/audio/examples/nuvola_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Remember the cloud computing / 'nebula' image: light fluffy 'NOO-vo-la'!",
+    "photos": [
+      {
+        "url": "/photos/nuvola_0.webp",
+        "attribution": "NASA/Expedition 40 crew member · Public domain"
+      },
+      {
+        "url": "/photos/nuvola_1.webp",
+        "attribution": "ADARSHluck · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "uccello": {
+    "id": "uccello",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "oot-CHEL-lo",
+    "pronunciationTip": "Double 'cc' before 'e' sounds like 't-ch' (oot-CHEL-lo), plus crisp double 'll'!",
+    "enDefinition": "Feathered animal with wings and a beak that sings and flies.",
+    "itDefinition": "Un animale con le ali e le piume che vola.",
+    "exampleSentences": [
+      {
+        "it": "Un piccolo uccello canta sulla finestra.",
+        "en": "A small bird is singing on the window.",
+        "audioClip": "/audio/examples/uccello_ex0.mp3"
+      },
+      {
+        "it": "Gli uccelli volano sopra il mercato.",
+        "en": "The birds fly above the market.",
+        "audioClip": "/audio/examples/uccello_ex1.mp3"
+      }
+    ],
+    "memoryHook": "In the plural 'uccelli' ('oot-CHEL-lee'), keep both 'c' and 'ch' soft!",
+    "photos": [
+      {
+        "url": "/photos/uccello_0.webp",
+        "attribution": "C. Robiller / naturlichter.de ( Hyla me… · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/uccello_1.webp",
+        "attribution": "Prosthetic Head · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "coniglio": {
+    "id": "coniglio",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "ko-NEEL-yo",
+    "pronunciationTip": "'gli' is a signature Italian sound—press the middle of your tongue against the palate ('ll-y' in 'million')!",
+    "enDefinition": "Soft long-eared hopping mammal known for loving carrots.",
+    "itDefinition": "Un animale morbido con lunghe orecchie.",
+    "exampleSentences": [
+      {
+        "it": "Il coniglio bianco salta nel prato.",
+        "en": "The white rabbit hops in the meadow.",
+        "audioClip": "/audio/examples/coniglio_ex0.mp3"
+      },
+      {
+        "it": "Questo coniglio ha orecchie lunghissime!",
+        "en": "This rabbit has super long ears!",
+        "audioClip": "/audio/examples/coniglio_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Great word to master the Italian 'gli' sound: 'ko-NEEL-yo'!",
+    "photos": [
+      {
+        "url": "/photos/coniglio_0.webp",
+        "attribution": "JM Ligero Loarte · CC BY 3.0"
+      },
+      {
+        "url": "/photos/coniglio_1.webp",
+        "attribution": "Fabien1309 · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "farfalla": {
+    "id": "farfalla",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "far-FAL-la",
+    "pronunciationTip": "Both 'a's stay bright, followed by a smooth double 'll'.",
+    "enDefinition": "Delicate daytime insect with two colorful patterned wings.",
+    "itDefinition": "Un insetto leggero con ali colorate.",
+    "exampleSentences": [
+      {
+        "it": "Una farfalla si è posata sul fiore!",
+        "en": "A butterfly landed on the flower!",
+        "audioClip": "/audio/examples/farfalla_ex0.mp3"
+      },
+      {
+        "it": "I bambini rincorrono le farfalle gialle.",
+        "en": "The kids chase the yellow butterflies.",
+        "audioClip": "/audio/examples/farfalla_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Also the name of bowtie pasta: 'farfalle' literally means 'butterflies'!",
+    "photos": [
+      {
+        "url": "/photos/farfalla_0.webp",
+        "attribution": "fesoj · CC BY 2.0"
+      },
+      {
+        "url": "/photos/farfalla_1.webp",
+        "attribution": "Muhammad Mahdi Karim · GFDL 1.2"
+      }
+    ]
+  },
+  "rana": {
+    "id": "rana",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "RA-na",
+    "pronunciationTip": "Light tapped 'r' on 'RA-na'.",
+    "enDefinition": "Smooth green amphibian with long hind legs that leaps and croaks near ponds.",
+    "itDefinition": "Un piccolo anfibio verde che salta vicino all'acqua.",
+    "exampleSentences": [
+      {
+        "it": "Guarda quella rana piccola sulla foglia!",
+        "en": "Look at that small frog on the leaf!",
+        "audioClip": "/audio/examples/rana_ex0.mp3"
+      },
+      {
+        "it": "La rana salta subito nello stagno.",
+        "en": "The frog jumps straight into the pond.",
+        "audioClip": "/audio/examples/rana_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Used in Italian children's stories—'la rana' is short, punchy, and easy to remember!",
+    "photos": [
+      {
+        "url": "/photos/rana_0.webp",
+        "attribution": "Charlie Jackson · CC BY 2.0"
+      },
+      {
+        "url": "/photos/rana_1.webp",
+        "attribution": "Charles J. Sharp · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "gufo": {
+    "id": "gufo",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "GOO-fo",
+    "pronunciationTip": "Hard 'g' with pure rounded 'oo': GOO-fo.",
+    "enDefinition": "Nocturnal bird with huge round eyes that hunts silently at night.",
+    "itDefinition": "Un uccello notturno con grandi occhi rotondi.",
+    "exampleSentences": [
+      {
+        "it": "Un gufo saggio guarda dall'albero.",
+        "en": "A wise owl watches from the tree.",
+        "audioClip": "/audio/examples/gufo_ex0.mp3"
+      },
+      {
+        "it": "Di notte si sente cantare il gufo.",
+        "en": "At night you can hear the owl hooting.",
+        "audioClip": "/audio/examples/gufo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Sounds almost like 'goof-oh'—easy to remember with those big round owl eyes!",
+    "photos": [
+      {
+        "url": "/photos/gufo_0.webp",
+        "attribution": "Carlos Delgado · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/gufo_1.webp",
+        "attribution": "Rhododendrites · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "cavallo": {
+    "id": "cavallo",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "ka-VAL-lo",
+    "pronunciationTip": "Pause on double 'll' (ka-VAL-lo), just like the plural 'cavalli'.",
+    "enDefinition": "Strong graceful four-legged animal people ride, with a flowing mane.",
+    "itDefinition": "Un animale veloce e forte con la criniera.",
+    "exampleSentences": [
+      {
+        "it": "Il cavallo corre veloce lungo il sentiero.",
+        "en": "The horse runs fast along the trail.",
+        "audioClip": "/audio/examples/cavallo_ex0.mp3"
+      },
+      {
+        "it": "Ho visto un cavallo marrone in campagna.",
+        "en": "I saw a brown horse in the countryside.",
+        "audioClip": "/audio/examples/cavallo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same Latin root as English 'cavalry' and 'chivalry'!",
+    "photos": [
+      {
+        "url": "/photos/cavallo_0.webp",
+        "attribution": "Nokota_Horses.jpg : François Marchal de… · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/cavallo_1.webp",
+        "attribution": "Mikel Ortega from Errenteria, Basque Co… · CC BY-SA 2.0"
+      }
+    ]
+  },
+  "pinguino": {
+    "id": "pinguino",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "pin-GWEE-no",
+    "pronunciationTip": "'gui' sounds smoothly like 'gwee'—no hard pause after 'g'!",
+    "enDefinition": "Tuxedo-patterned flightless bird that waddles on land and swims fast.",
+    "itDefinition": "Un uccello bianco e nero che ama nuotare.",
+    "exampleSentences": [
+      {
+        "it": "Perché c'è un pinguino al mercato?!",
+        "en": "Why is there a penguin at the market?!",
+        "audioClip": "/audio/examples/pinguino_ex0.mp3"
+      },
+      {
+        "it": "Il pinguino nuota veloce nell'acqua fredda.",
+        "en": "The penguin swims fast in cold water.",
+        "audioClip": "/audio/examples/pinguino_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Total cognate with 'penguin'—and one of Banco Matto's favorite absurd guests!",
+    "photos": [
+      {
+        "url": "/photos/pinguino_0.webp",
+        "attribution": "Godot13 · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/pinguino_1.webp",
+        "attribution": "Sander Spek · Public domain"
+      }
+    ]
+  },
+  "astronave": {
+    "id": "astronave",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "a-stro-NA-ve",
+    "pronunciationTip": "Starts with vowel 'a-', so indefinite drops the 'a': \"un'astronave\"!",
+    "enDefinition": "Futuristic rocket or flying saucer built to travel beyond Earth.",
+    "itDefinition": "Un veicolo che vola nello spazio.",
+    "exampleSentences": [
+      {
+        "it": "Un'astronave è atterrata in piazza!",
+        "en": "A spaceship landed in the piazza!",
+        "audioClip": "/audio/examples/astronave_ex0.mp3"
+      },
+      {
+        "it": "Questa astronave va fino alle stelle.",
+        "en": "This spaceship travels all the way to the stars.",
+        "audioClip": "/audio/examples/astronave_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Literally 'star-ship': 'astro' (star) + 'nave' (ship)!",
+    "photos": [
+      {
+        "url": "/photos/astronave_0.webp",
+        "attribution": "The original uploader was Thegreenj at… · Public domain"
+      },
+      {
+        "url": "/photos/astronave_1.webp",
+        "attribution": "NASA/ Davis Paul Meltzer · Public domain"
+      }
+    ]
+  },
+  "polpo": {
+    "id": "polpo",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "POL-po",
+    "pronunciationTip": "Both syllables are crisp and bouncy: POHL-poh.",
+    "enDefinition": "Clever ocean creature with eight curling suction-cup arms.",
+    "itDefinition": "Un animale marino intelligente con otto tentacoli.",
+    "exampleSentences": [
+      {
+        "it": "Il polpo nuota tra gli scogli blu.",
+        "en": "The octopus swims among the blue rocks.",
+        "audioClip": "/audio/examples/polpo_ex0.mp3"
+      },
+      {
+        "it": "Un polpo curioso osserva dal mare.",
+        "en": "A curious octopus watches from the sea.",
+        "audioClip": "/audio/examples/polpo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Notice 'polpo' = octopus (8 arms), whereas 'polipo' is coral polyp!",
+    "photos": [
+      {
+        "url": "/photos/polpo_0.webp",
+        "attribution": "albert kok · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/polpo_1.webp",
+        "attribution": "Comingio Merculiano (1845-1915) in Jatt… · Public domain"
+      }
+    ]
+  },
+  "pipistrello": {
+    "id": "pipistrello",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "pee-pee-STREL-lo",
+    "pronunciationTip": "Four rhythmic syllables ending with a clear double 'll'!",
+    "enDefinition": "Winged night-flying mammal that navigates by sound.",
+    "itDefinition": "Un piccolo mammifero alato che vola di notte.",
+    "exampleSentences": [
+      {
+        "it": "Un pipistrello vola sotto la luna.",
+        "en": "A bat is flying under the moon.",
+        "audioClip": "/audio/examples/pipistrello_ex0.mp3"
+      },
+      {
+        "it": "I pipistrelli escono solo al tramonto.",
+        "en": "Bats only come out at sunset.",
+        "audioClip": "/audio/examples/pipistrello_ex1.mp3"
+      }
+    ],
+    "memoryHook": "One of the most joyful Italian words to say out loud: 'pee-pee-STREL-lo'!",
+    "photos": [
+      {
+        "url": "/photos/pipistrello_0.webp",
+        "attribution": "PD-USGov, exact author unknown · Public domain"
+      },
+      {
+        "url": "/photos/pipistrello_1.webp",
+        "attribution": "Ernst Haeckel · Public domain"
+      }
+    ]
+  },
+  "lumaca": {
+    "id": "lumaca",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "loo-MA-ka",
+    "pronunciationTip": "Hard 'k' at the end ('ca'), while plural becomes 'lumache' ('loo-MA-keh')!",
+    "enDefinition": "Slow little garden creature carrying a spiral shell on its back.",
+    "itDefinition": "Un piccolo animale lento con il guscio a spirale.",
+    "exampleSentences": [
+      {
+        "it": "La lumaca cammina piano dopo la pioggia.",
+        "en": "The snail walks slowly after the rain.",
+        "audioClip": "/audio/examples/lumaca_ex0.mp3"
+      },
+      {
+        "it": "Ho trovato una lumaca su una foglia verde.",
+        "en": "I found a snail on a green leaf.",
+        "audioClip": "/audio/examples/lumaca_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Watch the spelling rule: feminine words ending in '-ca' add an 'h' in plural ('lumache')!",
+    "photos": [
+      {
+        "url": "/photos/lumaca_0.webp",
+        "attribution": "Geierunited · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/lumaca_1.webp",
+        "attribution": "macrophile on Flickr · CC BY 2.0"
+      }
+    ]
+  },
+  "riccio": {
+    "id": "riccio",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "REET-cho",
+    "pronunciationTip": "Double 'cc' + 'i' makes a crisp 't-ch' ('REET-cho'), and plural drops the double 'i': 'ricci'.",
+    "enDefinition": "Spiny nocturnal little woodland mammal that curls into a protective ball.",
+    "itDefinition": "Un piccolo animale notturno coperto di spine.",
+    "exampleSentences": [
+      {
+        "it": "Un riccio simpatico dorme vicino all'albero.",
+        "en": "A cute hedgehog sleeps near the tree.",
+        "audioClip": "/audio/examples/riccio_ex0.mp3"
+      },
+      {
+        "it": "Attento, il riccio ha molte spine!",
+        "en": "Careful, the hedgehog has lots of spines!",
+        "audioClip": "/audio/examples/riccio_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Also means 'curly' or 'curl' ('capelli ricci' = curly hair)!",
+    "photos": [
+      {
+        "url": "/photos/riccio_0.webp",
+        "attribution": "Gibe · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/riccio_1.webp",
+        "attribution": "Hrald · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "fenicottero": {
+    "id": "fenicottero",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "fe-nee-KOT-te-ro",
+    "pronunciationTip": "Double 'tt' with main stress on 'KOT': fe-nee-KOT-teh-ro.",
+    "enDefinition": "Tall pink wading bird famous for balancing gracefully on one leg.",
+    "itDefinition": "Un alto uccello rosa che sta su una zampa.",
+    "exampleSentences": [
+      {
+        "it": "Un fenicottero rosa guarda il mercato!",
+        "en": "A pink flamingo is watching the market!",
+        "audioClip": "/audio/examples/fenicottero_ex0.mp3"
+      },
+      {
+        "it": "I fenicotteri vivono vicino alle lagune.",
+        "en": "Flamingos live near lagoons.",
+        "audioClip": "/audio/examples/fenicottero_ex1.mp3"
+      }
+    ],
+    "memoryHook": "From Greek 'phoinikopteros' ('red/crimson wing')—even spotted in Sardinia!",
+    "photos": [
+      {
+        "url": "/photos/fenicottero_0.webp",
+        "attribution": "Valdiney Pimenta · CC BY 2.0"
+      },
+      {
+        "url": "/photos/fenicottero_1.webp",
+        "attribution": "Julian Lupyan · CC0"
+      }
+    ]
+  },
+  "sirena": {
+    "id": "sirena",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "see-RE-na",
+    "pronunciationTip": "Even cadence with stress in the middle: see-REH-nah.",
+    "enDefinition": "Mythical sea creature with a human upper body and a fish tail.",
+    "itDefinition": "Una creatura fantastica metà donna e metà pesce.",
+    "exampleSentences": [
+      {
+        "it": "La sirena canta seduta sullo scoglio.",
+        "en": "The mermaid sings sitting on the rock.",
+        "audioClip": "/audio/examples/sirena_ex0.mp3"
+      },
+      {
+        "it": "Sembra uscita da una favola di sirene!",
+        "en": "It looks straight out of a mermaid fairy tale!",
+        "audioClip": "/audio/examples/sirena_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Like English 'siren'—in Italy 'sirena' means both mermaid and alarm siren!",
+    "photos": [
+      {
+        "url": "/photos/sirena_0.webp",
+        "attribution": "Wikimedia Commons"
+      },
+      {
+        "url": "/photos/sirena_1.webp",
+        "attribution": "H. Zell · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "drago": {
+    "id": "drago",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "DRA-go",
+    "pronunciationTip": "Hard 'g' (Drah-go); plural adds an 'h' to stay hard: 'draghi' ('DRA-gee').",
+    "enDefinition": "Legendary winged reptile that guards castles and breathes fire.",
+    "itDefinition": "Un animale fantastico con le ali che sputa fuoco.",
+    "exampleSentences": [
+      {
+        "it": "Un piccolo drago dorme sul castello!",
+        "en": "A little dragon is sleeping on the castle!",
+        "audioClip": "/audio/examples/drago_ex0.mp3"
+      },
+      {
+        "it": "Questo drago ama molto la pizza calda.",
+        "en": "This dragon really loves hot pizza.",
+        "audioClip": "/audio/examples/drago_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same root as English 'dragon'—remember the 'h' in plural 'draghi'!",
+    "photos": [
+      {
+        "url": "/photos/drago_0.webp",
+        "attribution": "沃德利成書畫院 · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/drago_1.webp",
+        "attribution": "Charles J. Sharp · CC BY-SA 4.0"
+      }
+    ]
+  },
+  "corona": {
+    "id": "corona",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "ko-RO-na",
+    "pronunciationTip": "Clean open vowels: ko-ROH-nah.",
+    "enDefinition": "Jeweled golden circlet worn by kings, queens, or festival winners.",
+    "itDefinition": "Un cerchio d'oro portato sulla testa da re e regine.",
+    "exampleSentences": [
+      {
+        "it": "Questa corona d'oro brilla al sole!",
+        "en": "This golden crown shines in the sun!",
+        "audioClip": "/audio/examples/corona_ex0.mp3"
+      },
+      {
+        "it": "Chi porta la corona guida la festa.",
+        "en": "Whoever wears the crown leads the festival.",
+        "audioClip": "/audio/examples/corona_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Direct cousin of English 'coronation'!",
+    "photos": [
+      {
+        "url": "/photos/corona_0.webp",
+        "attribution": "National Museum of Korea · KOGL Type 1"
+      },
+      {
+        "url": "/photos/corona_1.webp",
+        "attribution": "Unknown author Unknown author · CC0"
+      }
+    ]
+  },
+  "castello": {
+    "id": "castello",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo maschile",
+    "partOfSpeechEn": "masculine noun",
+    "phoneticGuide": "ka-STEL-lo",
+    "pronunciationTip": "Short crisp double 'll' before '-o'.",
+    "enDefinition": "Fortified stone fortress with towers, battlements, and arched gates.",
+    "itDefinition": "Un grande edificio antico con torri di pietra.",
+    "exampleSentences": [
+      {
+        "it": "C'è un castello antico sulla collina.",
+        "en": "There's an old castle on the hill.",
+        "audioClip": "/audio/examples/castello_ex0.mp3"
+      },
+      {
+        "it": "Visitiamo il castello prima di cena.",
+        "en": "Let's visit the castle before dinner.",
+        "audioClip": "/audio/examples/castello_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Every Italian hilltop town has one—and notice how 'castle' echoes 'castello'!",
+    "photos": [
+      {
+        "url": "/photos/castello_0.webp",
+        "attribution": "Ángel Sanz de Andrés · CC BY-SA 4.0"
+      },
+      {
+        "url": "/photos/castello_1.webp",
+        "attribution": "Thomas Wolf , www.foto-tw.de · CC BY-SA 3.0 de"
+      }
+    ]
+  },
+  "balena": {
+    "id": "balena",
+    "kind": "word",
+    "partOfSpeechIt": "sostantivo femminile",
+    "partOfSpeechEn": "feminine noun",
+    "phoneticGuide": "ba-LE-na",
+    "pronunciationTip": "Smooth syllable flow: bah-LEH-nah.",
+    "enDefinition": "Enormous marine mammal that swims across deep oceans and spouts mist.",
+    "itDefinition": "Un gigantesco mammifero che vive negli oceani.",
+    "exampleSentences": [
+      {
+        "it": "Una balena enorme salta fuori dall'acqua!",
+        "en": "A huge whale leaps out of the water!",
+        "audioClip": "/audio/examples/balena_ex0.mp3"
+      },
+      {
+        "it": "Le balene cantano sotto il mare blu.",
+        "en": "Whales sing beneath the blue sea.",
+        "audioClip": "/audio/examples/balena_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Cognate with English 'baleen' (whalebone)!",
+    "photos": [
+      {
+        "url": "/photos/balena_0.webp",
+        "attribution": "Michaël CATANZARITI · CC BY-SA 3.0"
+      },
+      {
+        "url": "/photos/balena_1.webp",
+        "attribution": "photo: Dr.Haus derivative work: an-d (… · CC BY-SA 3.0"
+      }
+    ]
+  },
+  "adj:rosso": {
+    "id": "adj:rosso",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "ROS-so",
+    "pronunciationTip": "Double 'ss' stays crisp and voiceless (never like 'z'); changes to -a / -i / -e.",
+    "enDefinition": "Warm bright color of ripe strawberries, tomatoes, and Ferrari cars.",
+    "itDefinition": "Il colore caldo delle fragole e dei pomodori.",
+    "exampleSentences": [
+      {
+        "it": "Vorrei una macchina rossa, per favore.",
+        "en": "I'd like a red car, please.",
+        "audioClip": "/audio/examples/adj_rosso_ex0.mp3"
+      },
+      {
+        "it": "Guarda queste due mele rosse!",
+        "en": "Look at these two red apples!",
+        "audioClip": "/audio/examples/adj_rosso_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'Rosso Corsa' (Italian racing red)! Ends in -o/-a/-i/-e.",
+    "photos": []
+  },
+  "adj:blu": {
+    "id": "adj:blu",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "BLOO",
+    "pronunciationTip": "Clean single syllable. Invariable—stays 'blu' for both masculine, feminine, and plural!",
+    "enDefinition": "Deep clear color of the summer sky and Mediterranean sea.",
+    "itDefinition": "Il colore del cielo sereno e del mare.",
+    "exampleSentences": [
+      {
+        "it": "Avete un ombrello blu per la pioggia?",
+        "en": "Do you have a blue umbrella for the rain?",
+        "audioClip": "/audio/examples/adj_blu_ex0.mp3"
+      },
+      {
+        "it": "Mi piacciono molto queste scarpe blu.",
+        "en": "I really like these blue shoes.",
+        "audioClip": "/audio/examples/adj_blu_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Super beginner-friendly: 'blu' NEVER changes endings ('due scarpe blu')!",
+    "photos": []
+  },
+  "adj:verde": {
+    "id": "adj:verde",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "VER-de",
+    "pronunciationTip": "Pronounce final '-e' cleanly (VEH-deh). Same form for m/f ('verde'), '-i' in plural ('verdi').",
+    "enDefinition": "Fresh natural color of basil leaves, frogs, and crisp green apples.",
+    "itDefinition": "Il colore dell'erba fresca e del basilico.",
+    "exampleSentences": [
+      {
+        "it": "Prendo una bicicletta verde per la città.",
+        "en": "I'm taking a green bicycle for the city.",
+        "audioClip": "/audio/examples/adj_verde_ex0.mp3"
+      },
+      {
+        "it": "Vorrei tre mele verdi, per favore.",
+        "en": "I'd like three green apples, please.",
+        "audioClip": "/audio/examples/adj_verde_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Like 'verdant' and 'Salsa Verde'! Only 2 endings: '-e' (singular) and '-i' (plural).",
+    "photos": []
+  },
+  "adj:giallo": {
+    "id": "adj:giallo",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "JAL-lo",
+    "pronunciationTip": "'gia-' sounds like 'jah', followed by a crisp double 'll' (JAHL-lo).",
+    "enDefinition": "Sunny golden color of lemons, bananas, and sunflowers.",
+    "itDefinition": "Il colore luminoso del sole e dei limoni.",
+    "exampleSentences": [
+      {
+        "it": "Quella casa gialla è bellissima!",
+        "en": "That yellow house is gorgeous!",
+        "audioClip": "/audio/examples/adj_giallo_ex0.mp3"
+      },
+      {
+        "it": "Ho raccolto tre fiori gialli stamattina.",
+        "en": "I picked three yellow flowers this morning.",
+        "audioClip": "/audio/examples/adj_giallo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "In Italy, mystery novels are called 'libri gialli' because their classic covers were yellow!",
+    "photos": []
+  },
+  "adj:nero": {
+    "id": "adj:nero",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "NE-ro",
+    "pronunciationTip": "Closed clear 'e' and lightly tapped 'r': NEH-roh.",
+    "enDefinition": "Deepest dark shade of night skies, espresso, and sleek black cats.",
+    "itDefinition": "Il colore scuro della notte e del carbone.",
+    "exampleSentences": [
+      {
+        "it": "Il mio gatto nero ama il cuscino caldo.",
+        "en": "My black cat loves the warm pillow.",
+        "audioClip": "/audio/examples/adj_nero_ex0.mp3"
+      },
+      {
+        "it": "Vedi quei due gatti neri sul muro?",
+        "en": "Do you see those two black cats on the wall?",
+        "audioClip": "/audio/examples/adj_nero_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'caffè nero' or 'pinot nero'—regular 4-ending adjective (-o/-a/-i/-e)!",
+    "photos": []
+  },
+  "adj:bianco": {
+    "id": "adj:bianco",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "BYAN-ko",
+    "pronunciationTip": "Add 'h' in the plural ('bianchi / bianche') to keep the 'k' sound hard!",
+    "enDefinition": "Pure bright shade of clouds, snow, porcelain mugs, and milk.",
+    "itDefinition": "Il colore luminoso della neve e delle nuvole.",
+    "exampleSentences": [
+      {
+        "it": "Vorrei due tazze bianche per il caffè.",
+        "en": "I'd like two white mugs for coffee.",
+        "audioClip": "/audio/examples/adj_bianco_ex0.mp3"
+      },
+      {
+        "it": "Il coniglio bianco salta nel giardino.",
+        "en": "The white rabbit hops in the garden.",
+        "audioClip": "/audio/examples/adj_bianco_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Same root as English 'blank' and 'blanch'—and watch that plural 'h': 'bianchi'!",
+    "photos": []
+  },
+  "adj:grande": {
+    "id": "adj:grande",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "GRAN-de",
+    "pronunciationTip": "Uses 'grande' for both masculine and feminine singular, switching to 'grandi' in plural.",
+    "enDefinition": "Large in size, tall, or generous compared to normal.",
+    "itDefinition": "Di dimensioni molto ampie o alte.",
+    "exampleSentences": [
+      {
+        "it": "Dividiamo una pizza grande in piazza!",
+        "en": "Let's share a big pizza in the square!",
+        "audioClip": "/audio/examples/adj_grande_ex0.mp3"
+      },
+      {
+        "it": "Quel castello ha delle porte grandi.",
+        "en": "That castle has large doors.",
+        "audioClip": "/audio/examples/adj_grande_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Familiar from coffee menus! Just like 'verde', only changes '-e' -> '-i'!",
+    "photos": []
+  },
+  "adj:piccolo": {
+    "id": "adj:piccolo",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "PEEK-ko-lo",
+    "pronunciationTip": "Stress sits on the FIRST syllable (PEEK-ko-lo), with crisp double 'kk'.",
+    "enDefinition": "Tiny, compact, or miniature in size.",
+    "itDefinition": "Di dimensioni ridotte o minute.",
+    "exampleSentences": [
+      {
+        "it": "Una rana piccola salta sulla foglia.",
+        "en": "A small frog jumps on the leaf.",
+        "audioClip": "/audio/examples/adj_piccolo_ex0.mp3"
+      },
+      {
+        "it": "Preferisco una tazza piccola per l'espresso.",
+        "en": "I prefer a small mug for espresso.",
+        "audioClip": "/audio/examples/adj_piccolo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Like a 'piccolo' flute—the smallest flute in the orchestra!",
+    "photos": []
+  },
+  "adj:caldo": {
+    "id": "adj:caldo",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "KAL-do",
+    "pronunciationTip": "Notice this false friend! 'Caldo' means HOT/warm—'freddo' means cold.",
+    "enDefinition": "Piping warm or freshly heated, like espresso or bread out of the oven.",
+    "itDefinition": "Con temperatura alta, appena scaldato o cotto.",
+    "exampleSentences": [
+      {
+        "it": "Vorrei due caffè caldi al banco!",
+        "en": "I'd like two hot coffees at the counter!",
+        "audioClip": "/audio/examples/adj_caldo_ex0.mp3"
+      },
+      {
+        "it": "La pizza calda profuma tantissimo.",
+        "en": "The hot pizza smells amazing.",
+        "audioClip": "/audio/examples/adj_caldo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Careful false friend! 'Caldo' = HOT (like 'cauldron' / 'scald'), NOT 'cold'!",
+    "photos": []
+  },
+  "adj:freddo": {
+    "id": "adj:freddo",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "FRED-do",
+    "pronunciationTip": "Short crisp double 'dd' between 'e' and 'o'.",
+    "enDefinition": "Chilled, icy, or refreshingly cool straight from the freezer.",
+    "itDefinition": "Con temperatura bassa o ghiacciata.",
+    "exampleSentences": [
+      {
+        "it": "Con questo sole prendo due gelati freddi!",
+        "en": "In this sun I'm getting two cold gelatos!",
+        "audioClip": "/audio/examples/adj_freddo_ex0.mp3"
+      },
+      {
+        "it": "Un bicchiere di vino freddo, grazie.",
+        "en": "A glass of cold wine, thanks.",
+        "audioClip": "/audio/examples/adj_freddo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Compare 'freddo' with 'affogato al freddo'—cold treats vs. 'caldo' (hot)!",
+    "photos": []
+  },
+  "adj:rotto": {
+    "id": "adj:rotto",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "ROT-to",
+    "pronunciationTip": "Hold the double 'tt' cleanly: ROHT-toh.",
+    "enDefinition": "Cracked, snapped, or no longer working properly.",
+    "itDefinition": "Che ha una crepa o non funziona più.",
+    "exampleSentences": [
+      {
+        "it": "Oh no, questo ombrello è rotto!",
+        "en": "Oh no, this umbrella is broken!",
+        "audioClip": "/audio/examples/adj_rotto_ex0.mp3"
+      },
+      {
+        "it": "Hai un orologio rotto sullo scaffale?",
+        "en": "Do you have a broken clock on the shelf?",
+        "audioClip": "/audio/examples/adj_rotto_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Comes from past participle of 'rompere' (break)—cognate with English 'rupture'!",
+    "photos": []
+  },
+  "adj:sporco": {
+    "id": "adj:sporco",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "SPOR-ko",
+    "pronunciationTip": "Notice plural adds 'h' to stay hard: 'sporchi' (m) / 'sporche' (f)!",
+    "enDefinition": "Covered in mud, dust, crumbs, or stains needing a wipe.",
+    "itDefinition": "Che ha macchie, polvere o fango.",
+    "exampleSentences": [
+      {
+        "it": "Ho due scarpe sporche dopo il temporale!",
+        "en": "I have two dirty shoes after the storm!",
+        "audioClip": "/audio/examples/adj_sporco_ex0.mp3"
+      },
+      {
+        "it": "Pulisci quel tavolo sporco, per favore.",
+        "en": "Wipe that dirty table, please.",
+        "audioClip": "/audio/examples/adj_sporco_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Just like 'bianco', plural adds an 'h' ('sporche') before '-e' or '-i'!",
+    "photos": []
+  },
+  "adj:nuovo": {
+    "id": "adj:nuovo",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "NWO-vo",
+    "pronunciationTip": "'uo' glides together swiftly like 'nwo': NWOH-vo.",
+    "enDefinition": "Brand-new, freshly made, or unused, still sparkling clean.",
+    "itDefinition": "Appena fatto, mai usato prima.",
+    "exampleSentences": [
+      {
+        "it": "Guarda che bella la mia bici nuova!",
+        "en": "Look how nice my new bike is!",
+        "audioClip": "/audio/examples/adj_nuovo_ex0.mp3"
+      },
+      {
+        "it": "Ho comprato uno zaino nuovo per il viaggio.",
+        "en": "I bought a new backpack for the trip.",
+        "audioClip": "/audio/examples/adj_nuovo_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'nova' / 'novità' (what's new)!",
+    "photos": []
+  },
+  "adj:vecchio": {
+    "id": "adj:vecchio",
+    "kind": "adjective",
+    "partOfSpeechIt": "aggettivo",
+    "partOfSpeechEn": "adjective",
+    "phoneticGuide": "VEK-kyo",
+    "pronunciationTip": "'cch' keeps the 'k' sound hard before 'io': VEK-kyoh ('vecchi' in m.pl!).",
+    "enDefinition": "Aged, vintage, or worn gracefully over many years.",
+    "itDefinition": "Che ha molti anni, antico o usato a lungo.",
+    "exampleSentences": [
+      {
+        "it": "Ho trovato due libri vecchi al mercatino.",
+        "en": "I found two old books at the flea market.",
+        "audioClip": "/audio/examples/adj_vecchio_ex0.mp3"
+      },
+      {
+        "it": "Questa vecchia chitarra suona ancora bene!",
+        "en": "This old guitar still sounds great!",
+        "audioClip": "/audio/examples/adj_vecchio_ex1.mp3"
+      }
+    ],
+    "memoryHook": "Think of 'Ponte Vecchio' (Old Bridge) in Florence—classic Italian landmark word!",
+    "photos": []
+  }
+}

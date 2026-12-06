@@ -1,0 +1,196 @@
+export type Gender = 'm' | 'f';
+export type MasteryLevel = 0 | 1 | 2 | 3;
+export type OrderQuantity = 1 | 2 | 3 | 4;
+
+export interface VocabWord {
+  id: string;
+  it: string;
+  pluralIt: string;
+  gender: Gender;
+  articleIndef: string;
+  articleDef: string;
+  articleDefPl: string;
+  en: string;
+  synonyms: string[];
+  quickdraw: string;
+  category: string;
+  tier: number;
+  stage: number;
+  matto: boolean;
+  requestCarrier: string;
+  voiceGender: Gender;
+  viewBox?: string;
+  strokeWidth?: number;
+  variantViewBoxes?: string[];
+  variantStrokeWidths?: number[];
+  stencils?: string[];
+  variants: string[][];
+}
+
+export interface ExampleSentence {
+  it: string;
+  en: string;
+  audioClip?: string;
+}
+
+export interface WordPhotoRef {
+  url: string;
+  attribution: string;
+}
+
+export interface WordDetailEntry {
+  id: string;
+  kind: 'word' | 'adjective';
+  partOfSpeechIt: string;
+  partOfSpeechEn: string;
+  phoneticGuide: string;
+  pronunciationTip?: string;
+  enDefinition: string;
+  itDefinition: string;
+  exampleSentences: ExampleSentence[];
+  memoryHook: string;
+  photos: WordPhotoRef[];
+}
+
+export interface WordProgress {
+  wordId: string;
+  level: MasteryLevel;
+  cleanStreak: number;
+  timesCorrect: number;
+  timesWrong: number;
+  timesPeeked: number;
+  lastSeenAt: number;
+  nextReviewAt: number;
+}
+
+export interface PlayerProfile {
+  id: string;
+  coins: number;
+  dayNumber: number;
+  bestCombo: number;
+  totalServed: number;
+  unlockedUpgrades: string[];
+  equippedAwning: string;
+  equippedTiles: string;
+  equippedWood: string;
+  equippedTrinket: string;
+  lastMattoClaimedDate: string | null;
+  shiftStars: Record<number, 1 | 2 | 3>;
+  highestUnlockedShift: number;
+}
+
+export interface CustomWordRecord {
+  id: string;
+  it: string;
+  pluralIt: string;
+  gender: Gender;
+  articleIndef: string;
+  articleDef: string;
+  en: string;
+  synonyms: string[];
+  variants: string[][];
+  createdAt: number;
+}
+
+export interface CustomAudioRecord {
+  id: string;
+  wordId: string;
+  kind: 'req' | 'word';
+  blob: Blob;
+  updatedAt: number;
+}
+
+export interface CounterItem {
+  slotId: string;
+  wordId: string;
+  variantIndex: number;
+  adjectiveId?: string;
+  addedAt: number;
+  lastUsedAt: number;
+  isNewConjure: boolean;
+  isUnexpected?: boolean;
+}
+
+export interface CustomerAppearance {
+  skin: string;
+  hairStyle: number;
+  hairColor: string;
+  outfitStyle: number;
+  outfitColor: string;
+  hatStyle: number;
+  facialHair: 'none' | 'moustache';
+  eyewear: 'none' | 'vip-shades';
+  voiceGender: Gender;
+}
+
+export interface CustomerOrder {
+  orderId: string;
+  wordId: string;
+  quantity: OrderQuantity;
+  adjectiveId?: string;
+  levelAtArrival: MasteryLevel;
+  adjectiveLevelAtArrival?: MasteryLevel;
+  isVipAudioOnly: boolean;
+  isMattoDaily: boolean;
+  appearance: CustomerAppearance;
+}
+
+export type ActiveCustomerStatus = 'waiting' | 'served' | 'wrong' | 'walked-off';
+
+export interface ActiveCustomer {
+  order: CustomerOrder;
+  lane: 0 | 1 | 2;
+  patienceMs: number;
+  maxPatienceMs: number;
+  deliveredQty: number;
+  status: ActiveCustomerStatus;
+  peekedPicture: boolean;
+  revealedVipText: boolean;
+  usedBubbleHint: boolean;
+  wrongAttempts: number;
+  reactionMessage: string | null;
+  reactionSubtext: string | null;
+  lastCoinDelta: number | null;
+}
+
+export interface MatchSuggestion {
+  wordId: string;
+  matchedTerm: string;
+  canonicalEn: string;
+  score: number;
+  matchType: 'exact' | 'prefix' | 'word' | 'fuzzy';
+}
+
+export type UpgradeSlot = 'awning' | 'tiles' | 'wood' | 'trinket';
+
+export interface StallUpgrade {
+  id: string;
+  slot: UpgradeSlot;
+  nameIt: string;
+  nameEn: string;
+  cost: number;
+  description: string;
+  swatch: string;
+  accentSwatch?: string;
+}
+
+export interface DayWordResult {
+  wordId: string;
+  coinsEarned: number;
+  newLevel: MasteryLevel;
+  leveledUp: boolean;
+  wasNew: boolean;
+  wasMattoDaily: boolean;
+}
+
+export interface DaySummary {
+  dayNumber: number;
+  shiftNumber: number;
+  starsEarned: 1 | 2 | 3;
+  customersServed: number;
+  walkedOffCount: number;
+  totalCustomers: number;
+  coinsEarned: number;
+  bestComboToday: number;
+  results: DayWordResult[];
+}

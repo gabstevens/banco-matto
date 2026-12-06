@@ -1,0 +1,41 @@
+{
+  "name": "banco-matto",
+  "private": true,
+  "version": "1.0.0",
+  "releaseNotes": "Visual adjectives, tap-to-duplicate plurals, and manual PWA updates.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "release:patch": "bun scripts/release.mjs patch",
+    "release:minor": "bun scripts/release.mjs minor",
+    "release:major": "bun scripts/release.mjs major",
+    "assets:quickdraw": "python3 scripts/fetch-quickdraw.py",
+    "assets:autodraw": "python3 scripts/fetch-autodraw.py",
+    "assets:photos": "python3 scripts/fetch-photos.py",
+    "assets:dictionary": "python3 scripts/build-dictionary.py",
+    "assets:tts": ".venv/bin/python scripts/generate-tts.py",
+    "assets:preview": "python3 scripts/preview-sketches.py"
+  },
+  "dependencies": {
+    "dexie": "^4.0.11",
+    "lucide-react": "^0.475.0",
+    "motion": "^12.4.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}

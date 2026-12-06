@@ -1,0 +1,24 @@
+{
+  "name": "Banco Matto",
+  "short_name": "Banco Matto",
+  "description": "Cozy Italian market stall vocabulary game with tactile sketches and audio.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#C45D3E",
+  "theme_color": "#C45D3E",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
