@@ -1,6 +1,13 @@
 export type Gender = 'm' | 'f';
 export type MasteryLevel = 0 | 1 | 2 | 3;
-export type OrderQuantity = 1 | 2 | 3 | 4;
+export type OrderQuantity = 1 | 2 | 3 | 4 | 5;
+export type StampQuantity = 2 | 3 | 4 | 5;
+
+export type ArmedTool =
+  | { kind: 'quantity'; quantity: StampQuantity }
+  | { kind: 'adjective'; adjectiveId: string }
+  | { kind: 'wrap' }
+  | { kind: 'discard' };
 
 export interface VocabWord {
   id: string;
@@ -100,16 +107,21 @@ export interface CustomAudioRecord {
   updatedAt: number;
 }
 
-export interface CounterItem {
+export interface PrepSlotItem {
   slotId: string;
+  slotIndex: 0 | 1;
   wordId: string;
   variantIndex: number;
+  quantity: OrderQuantity;
   adjectiveId?: string;
+  isBoxed: boolean;
   addedAt: number;
   lastUsedAt: number;
   isNewConjure: boolean;
   isUnexpected?: boolean;
 }
+
+export type CounterItem = PrepSlotItem;
 
 export interface CustomerAppearance {
   skin: string;

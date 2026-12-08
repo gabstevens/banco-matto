@@ -10,11 +10,24 @@ export function useVisualViewport(): { isKeyboardOpen: boolean } {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
-    const update = () => {
+    let lastVvh = '';
+    let lastTop = '';
+
+    const applyViewportProps = (nextVvh: string, nextTop: string) => {
+      if (nextVvh !== lastVvh) {
+        lastVvh = nextVvh;
+        document.documentElement.style.setProperty('--vvh', nextVvh);
+      }
+      if (nextTop !== lastTop) {
+        lastTop = nextTop;
+        document.documentElement.style.setProperty('--vv-top', nextTop);
+      }
+    };
+
+    const syncMetrics = (resetWindowScroll: boolean) => {
       const vv = window.visualViewport;
       if (!vv) {
-        document.documentElement.style.setProperty('--vvh', '100%');
-        document.documentElement.style.setProperty('--vv-top', '0px');
+        applyViewportProps('100%', '0px');
         setIsKeyboardOpen(false);
         return;
       }
@@ -25,35 +38,36 @@ export function useVisualViewport(): { isKeyboardOpen: boolean } {
       setIsKeyboardOpen(kbOpen);
 
       if (kbOpen) {
-        document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
-        document.documentElement.style.setProperty(
-          '--vv-top',
+        applyViewportProps(
+          `${Math.round(vv.height)}px`,
           `${Math.round(Math.max(0, vv.offsetTop))}px`,
         );
       } else {
-        document.documentElement.style.setProperty('--vvh', '100%');
-        document.documentElement.style.setProperty('--vv-top', '0px');
+        applyViewportProps('100%', '0px');
       }
 
-      if (window.scrollY !== 0 || window.scrollX !== 0) {
+      if (resetWindowScroll && (window.scrollY !== 0 || window.scrollX !== 0)) {
         window.scrollTo(0, 0);
       }
     };
 
-    update();
+    const handleResize = () => syncMetrics(true);
+    const handleScroll = () => syncMetrics(false);
+
+    handleResize();
     const vv = window.visualViewport;
     if (vv) {
-      vv.addEventListener('resize', update);
-      vv.addEventListener('scroll', update);
+      vv.addEventListener('resize', handleResize);
+      vv.addEventListener('scroll', handleScroll);
     }
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', handleResize);
 
     return () => {
       if (vv) {
-        vv.removeEventListener('resize', update);
-        vv.removeEventListener('scroll', update);
+        vv.removeEventListener('resize', handleResize);
+        vv.removeEventListener('scroll', handleScroll);
       }
-      window.removeEventListener('resize', update);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 

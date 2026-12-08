@@ -7,11 +7,21 @@ import {
   formatAdjectiveWrongPrefix,
   formatOrderFullItalian,
   formatOrderShortItalian,
+  formatPrepSlotBilingual,
+  formatQuantityWrongReaction,
+  formatStampTooltip,
+  formatUnwantedAdjectiveReaction,
   getOrderAudioClipId,
   inflectAdjective,
+  pluralizeEnglish,
+  QUANTITY_STAMPS,
 } from '../../data/adjectives';
+import { computeShiftAdjectives, getPrepSlotCapacity } from '../../data/shifts';
 import { formatWrongReaction, withDefinite, withIndefinite } from '../italian';
 import {
+  filterRegisterWords,
+  getAvailableRegisterCategories,
+  getRegisterDisplayWords,
   getSuggestions,
   normalizeEnglish,
   parseQuantityAndQuery,
@@ -124,6 +134,34 @@ describe('italian grammar & Stage 2/3 helpers', () => {
     expect(getOrderAudioClipId('fragola', 4)).toBe('fragola_pl4');
     expect(getOrderAudioClipId('caffe', 1, 'caldo')).toBe('caffe_adj_caldo');
     expect(getOrderAudioClipId('caffe', 2, 'caldo')).toBe('caffe_pl2_adj_caldo');
+    expect(getOrderAudioClipId('fragola', 5)).toBe('fragola_pl5');
+
+    expect(QUANTITY_STAMPS.map((q) => q.it)).toEqual(['due', 'tre', 'quattro', 'cinque']);
+    expect(pluralizeEnglish('apple')).toBe('apples');
+    expect(pluralizeEnglish('strawberry')).toBe('strawberries');
+    expect(pluralizeEnglish('sandwich')).toBe('sandwiches');
+    expect(pluralizeEnglish('potato')).toBe('potatoes');
+    expect(pluralizeEnglish('glasses')).toBe('glasses');
+
+    expect(formatPrepSlotBilingual(byId['mela'], 1, 'rosso').combined).toBe(
+      'la mela rossa • red apple',
+    );
+    expect(formatPrepSlotBilingual(byId['mela'], 2, 'rosso').combined).toBe(
+      'due mele rosse • 2 red apples',
+    );
+    expect(formatPrepSlotBilingual(byId['ombrello'], 1).combined).toBe(
+      "l'ombrello • umbrella",
+    );
+    expect(formatQuantityWrongReaction(1, 'f')).toBe('Ne vorrei solo una!');
+    expect(formatQuantityWrongReaction(5, 'm')).toBe('Ne vorrei cinque!');
+    expect(formatUnwantedAdjectiveReaction('f', false)).toBe('La vorrei normale!');
+    expect(formatStampTooltip({ kind: 'quantity', quantity: 4 })).toBe('quattro • four');
+    expect(formatStampTooltip({ kind: 'adjective', adjectiveId: 'rosso' })).toBe(
+      'rosso / rossa • red',
+    );
+    expect(formatStampTooltip({ kind: 'adjective', adjectiveId: 'grande' })).toBe(
+      'grande • big',
+    );
   });
 });
 
@@ -254,6 +292,77 @@ describe('matcher (Magic Register)', () => {
   test('forgives minor mobile typos', () => {
     expect(resolveExactOrBest('umbrlela', catalog)?.wordId).toBe('ombrello');
     expect(resolveExactOrBest('pengiun', catalog)?.wordId).toBe('pinguino');
+  });
+
+  test('supports quantity 5 and live English register filtering without Italian spoilers', () => {
+    expect(parseQuantityAndQuery('5 apples')).toMatchObject({
+      quantity: 5,
+      hasExplicitQty: true,
+      term: 'apples',
+    });
+    expect(parseQuantityAndQuery('five books')).toMatchObject({
+      quantity: 5,
+      hasExplicitQty: true,
+      term: 'books',
+    });
+
+    const all = filterRegisterWords('', catalog);
+    expect(all.length).toBe(catalog.length);
+    const appleFiltered = filterRegisterWords('apple', catalog);
+    expect(appleFiltered[0]?.id).toBe('mela');
+    const bunnyFiltered = filterRegisterWords('bunny', catalog);
+    expect(bunnyFiltered[0]?.id).toBe('coniglio');
+  });
+
+  test('defaults Magic Register to unlocked words with category pills, while searching full catalog', () => {
+    expect(getAvailableRegisterCategories(catalog, {})).toEqual([]);
+    expect(
+      getRegisterDisplayWords({
+        query: '',
+        category: 'all',
+        catalog,
+        progressMap: {},
+      }),
+    ).toEqual({ mode: 'unlocked', words: [] });
+
+    // Non-empty search still discovers still-locked words across the full catalog
+    const searchWhenEmpty = getRegisterDisplayWords({
+      query: 'umbrella',
+      category: 'all',
+      catalog,
+      progressMap: {},
+    });
+    expect(searchWhenEmpty.mode).toBe('search');
+    expect(searchWhenEmpty.words[0]?.id).toBe('ombrello');
+
+    const progressMap: Record<string, WordProgress> = {
+      mela: createInitialProgress('mela'),
+      pizza: createInitialProgress('pizza'),
+      gatto: createInitialProgress('gatto'),
+    };
+    const cats = getAvailableRegisterCategories(catalog, progressMap);
+    expect(cats).toEqual([
+      { id: 'all', label: 'All', count: 3 },
+      { id: 'food', label: 'Food', count: 2 },
+      { id: 'animal', label: 'Animals', count: 1 },
+    ]);
+
+    const unlockedAll = getRegisterDisplayWords({
+      query: '',
+      category: 'all',
+      catalog,
+      progressMap,
+    });
+    expect(unlockedAll.mode).toBe('unlocked');
+    expect(unlockedAll.words.map((w) => w.id)).toEqual(['mela', 'gatto', 'pizza']);
+
+    const unlockedFood = getRegisterDisplayWords({
+      query: '',
+      category: 'food',
+      catalog,
+      progressMap,
+    });
+    expect(unlockedFood.words.map((w) => w.id)).toEqual(['mela', 'pizza']);
   });
 });
 
@@ -390,6 +499,42 @@ describe('scheduler, stages & shift stars', () => {
   test('normalizeEnglish strips punctuation and articles', () => {
     expect(normalizeEnglish(' The  Coffee-Cup ')).toBe('coffee cup');
   });
+
+  test('scales prep slot capacity and guarantees shift adjective coverage (4-6 stamps)', () => {
+    expect(getPrepSlotCapacity(1)).toBe(1);
+    expect(getPrepSlotCapacity(2)).toBe(1);
+    expect(getPrepSlotCapacity(3)).toBe(2);
+    expect(getPrepSlotCapacity(8)).toBe(2);
+
+    const adjs = computeShiftAdjectives(
+      [
+        {
+          orderId: 'o1',
+          wordId: 'mela',
+          quantity: 1,
+          adjectiveId: 'sporco',
+          levelAtArrival: 0,
+          isVipAudioOnly: false,
+          isMattoDaily: false,
+          appearance: {
+            skin: '#EAC09E',
+            hairStyle: 0,
+            hairColor: '#2A1B14',
+            outfitStyle: 0,
+            outfitColor: '#C45D3E',
+            hatStyle: 0,
+            facialHair: 'none',
+            eyewear: 'none',
+            voiceGender: 'f',
+          },
+        },
+      ],
+      6,
+    );
+    expect(adjs.length).toBeGreaterThanOrEqual(4);
+    expect(adjs.length).toBeLessThanOrEqual(6);
+    expect(adjs).toContain('sporco');
+  });
 });
 
 describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
@@ -474,78 +619,108 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     expect(after[1].patienceMs).toBe(10000 - 250 * 0.16);
   });
 
-  test('supports tap-to-duplicate, multi-conjure, one-by-one plural delivery & Stage 3 brush modifiers', () => {
+  test('scales prep slots (1 in Shifts 1-2, 2 from Shift 3+), auto-routes conjures & enforces lockout', () => {
+    useGameStore.getState().startShift(1);
+    let st = useGameStore.getState();
+    expect(st.prepSlots).toEqual([null]);
+    expect(st.shiftAdjectiveIds.length).toBeGreaterThanOrEqual(4);
+    expect(st.shiftAdjectiveIds.length).toBeLessThanOrEqual(6);
+
+    // First conjure auto-routes into Slot 1 (index 0)
+    expect(useGameStore.getState().conjureWord('pizza')).toBe(true);
+    st = useGameStore.getState();
+    expect(st.prepSlots[0]?.wordId).toBe('pizza');
+    expect(st.prepSlots[0]?.slotIndex).toBe(0);
+    expect(st.prepSlots[0]?.isBoxed).toBe(false);
+    expect(st.registerOpen).toBe(false);
+
+    // Full-counter lockout on 1-slot tutorial shift
+    useGameStore.getState().setRegisterOpen(true);
+    expect(useGameStore.getState().conjureWord('mela')).toBe(false);
+    st = useGameStore.getState();
+    expect(st.prepSlots.length).toBe(1);
+    expect(st.prepSlots[0]?.wordId).toBe('pizza');
+    expect(st.liveAnnouncement).toContain('Banco pieno!');
+    expect(st.registerOpen).toBe(true);
+
+    // Shift 3+ unlocks 2 prep slots
+    useGameStore.getState().startShift(3);
+    st = useGameStore.getState();
+    expect(st.prepSlots).toEqual([null, null]);
+
+    expect(useGameStore.getState().conjureWord('mela')).toBe(true);
+    expect(useGameStore.getState().conjureWord('gatto')).toBe(true);
+    st = useGameStore.getState();
+    expect(st.prepSlots[0]?.wordId).toBe('mela');
+    expect(st.prepSlots[1]?.wordId).toBe('gatto');
+
+    // Full-counter lockout on 2-slot shift
+    expect(useGameStore.getState().conjureWord('caffe')).toBe(false);
+    expect(useGameStore.getState().liveAnnouncement).toContain('Banco pieno!');
+
+    // Discarding Slot 1 preserves Slot 2 in place and routes next conjure back into Slot 1
+    useGameStore.getState().discardPrepSlot(st.prepSlots[0]!.slotId);
+    st = useGameStore.getState();
+    expect(st.prepSlots[0]).toBeNull();
+    expect(st.prepSlots[1]?.wordId).toBe('gatto');
+
+    expect(useGameStore.getState().conjureWord('caffe')).toBe(true);
+    st = useGameStore.getState();
+    expect(st.prepSlots[0]?.wordId).toBe('caffe');
+    expect(st.prepSlots[1]?.wordId).toBe('gatto');
+  });
+
+  test('stamps quantity & adjectives with agreement, wraps into kraft box, serves or discards', () => {
     useGameStore.setState({
       stallOpened: true,
       isPlayingShift: true,
       activeView: 'map',
-      activeShiftNumber: 6,
+      activeShiftNumber: 7,
       modalPaused: false,
       daySummary: null,
       registerOpen: false,
-      selectedBrushAdjectiveId: 'rosso',
+      armedTool: null,
+      progressMap: {},
       combo: 0,
       servedCountToday: 0,
       walkedOffCountToday: 0,
       totalOrdersToday: 2,
       pendingQueue: [],
-      focusedOrderId: 'ord-pl',
-      counterItems: [
+      focusedOrderId: 'ord-mela',
+      prepSlots: [
         {
-          slotId: 'slot-fragola-1',
-          wordId: 'fragola',
+          slotId: 'slot-mela-1',
+          slotIndex: 0,
+          wordId: 'mela',
           variantIndex: 0,
+          quantity: 1,
+          isBoxed: false,
           addedAt: 1,
           lastUsedAt: 1,
           isNewConjure: false,
         },
         {
-          slotId: 'slot-macchina',
-          wordId: 'macchina',
+          slotId: 'slot-caffe-2',
+          slotIndex: 1,
+          wordId: 'caffe',
           variantIndex: 0,
-          addedAt: 1,
-          lastUsedAt: 1,
-          isNewConjure: false,
-        },
-        {
-          slotId: 'slot-gatto',
-          wordId: 'gatto',
-          variantIndex: 0,
+          quantity: 2,
+          adjectiveId: 'caldo',
+          isBoxed: true,
           addedAt: 2,
           lastUsedAt: 2,
-          isNewConjure: false,
-        },
-        {
-          slotId: 'slot-cane',
-          wordId: 'cane',
-          variantIndex: 0,
-          addedAt: 3,
-          lastUsedAt: 3,
-          isNewConjure: false,
-        },
-        {
-          slotId: 'slot-pane',
-          wordId: 'pane',
-          variantIndex: 0,
-          addedAt: 4,
-          lastUsedAt: 4,
-          isNewConjure: false,
-        },
-        {
-          slotId: 'slot-pizza',
-          wordId: 'pizza',
-          variantIndex: 0,
-          addedAt: 5,
-          lastUsedAt: 5,
           isNewConjure: false,
         },
       ],
       activeCustomers: [
         {
-          order: mkOrder('ord-pl', 'fragola', 0, 3),
+          order: {
+            ...mkOrder('ord-mela', 'mela', 0, 2, 'rosso'),
+            adjectiveLevelAtArrival: 0,
+          },
           lane: 1,
-          patienceMs: 15000,
-          maxPatienceMs: 15000,
+          patienceMs: 20000,
+          maxPatienceMs: 20000,
           deliveredQty: 0,
           status: 'waiting',
           peekedPicture: false,
@@ -557,10 +732,13 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
           lastCoinDelta: null,
         },
         {
-          order: mkOrder('ord-adj', 'macchina', 0, 1, 'rosso'),
+          order: {
+            ...mkOrder('ord-caffe', 'caffe', 1, 2, 'caldo'),
+            adjectiveLevelAtArrival: 0,
+          },
           lane: 0,
-          patienceMs: 15000,
-          maxPatienceMs: 15000,
+          patienceMs: 20000,
+          maxPatienceMs: 20000,
           deliveredQty: 0,
           status: 'waiting',
           peekedPicture: false,
@@ -574,67 +752,76 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
       ],
     });
 
-    // Tapping counter slip with brush armed paints macchina rosso (does not duplicate)
-    useGameStore.getState().tapCounterItem('slot-macchina');
-    expect(
-      useGameStore.getState().counterItems.find((c) => c.slotId === 'slot-macchina')
-        ?.adjectiveId,
-    ).toBe('rosso');
-    expect(useGameStore.getState().selectedBrushAdjectiveId).toBeNull();
-
-    // Deliver painted red car directly to ord-adj
-    useGameStore.getState().deliverItem('slot-macchina', 'ord-adj');
-    expect(
-      useGameStore.getState().activeCustomers.find((c) => c.order.orderId === 'ord-adj')
-        ?.status,
-    ).toBe('served');
-
-    // Tapping fragola slip without brush duplicates it (evicting an unneeded slip at 6 slots), up to 4 max
-    useGameStore.getState().tapCounterItem('slot-fragola-1');
-    expect(
-      useGameStore.getState().counterItems.filter((c) => c.wordId === 'fragola').length,
-    ).toBe(2);
-    expect(useGameStore.getState().counterItems.length).toBe(6);
-
-    // Conjuring 3 strawberries guarantees 3 separate fragola slips on the counter
-    useGameStore.getState().conjureWord('fragola', 3);
-    const fragSlots = useGameStore
+    // Serving an unboxed slip triggers "Manca la scatola!"
+    useGameStore.getState().deliverItem('slot-mela-1', 'ord-mela');
+    let ordMela = useGameStore
       .getState()
-      .counterItems.filter((c) => c.wordId === 'fragola');
-    expect(fragSlots.length).toBe(3);
+      .activeCustomers.find((c) => c.order.orderId === 'ord-mela');
+    expect(ordMela?.status).toBe('wrong');
+    expect(ordMela?.reactionMessage).toBe('Manca la scatola!');
+    expect(useGameStore.getState().prepSlots[0]?.slotId).toBe('slot-mela-1');
 
-    // Also test max 4 duplicate cap
-    useGameStore.getState().tapCounterItem('slot-fragola-1');
-    useGameStore.getState().tapCounterItem('slot-fragola-1');
-    expect(
-      useGameStore.getState().counterItems.filter((c) => c.wordId === 'fragola').length,
-    ).toBe(4);
+    // Arm quantity stamp (2), toggle cancel, re-arm, then stamp Slot 1 and auto-disarm
+    useGameStore.getState().selectQuantityStamp(2);
+    expect(useGameStore.getState().armedTool).toEqual({ kind: 'quantity', quantity: 2 });
+    useGameStore.getState().selectQuantityStamp(2);
+    expect(useGameStore.getState().armedTool).toBeNull();
 
-    // One-by-one delivery: 0/3 -> 1/3 -> 2/3 -> 3/3 consumes duplicates and keeps last copy
-    const initialFragIds = useGameStore
+    useGameStore.getState().selectQuantityStamp(3);
+    useGameStore.getState().tapPrepSlot('slot-mela-1');
+    expect(useGameStore.getState().prepSlots[0]?.quantity).toBe(3);
+    expect(useGameStore.getState().armedTool).toBeNull();
+
+    // Wrap slip into kraft box
+    useGameStore.getState().wrapPrepSlot('slot-mela-1');
+    expect(useGameStore.getState().prepSlots[0]?.isBoxed).toBe(true);
+
+    // Wrong quantity check ("Ne vorrei due!")
+    useGameStore.getState().deliverItem('slot-mela-1', 'ord-mela');
+    ordMela = useGameStore
       .getState()
-      .counterItems.filter((c) => c.wordId === 'fragola')
-      .map((c) => c.slotId);
-    useGameStore.getState().deliverItem(initialFragIds[0], 'ord-pl');
-    expect(
-      useGameStore.getState().activeCustomers.find((c) => c.order.orderId === 'ord-pl')
-        ?.deliveredQty,
-    ).toBe(1);
-    expect(
-      useGameStore.getState().counterItems.filter((c) => c.wordId === 'fragola').length,
-    ).toBe(3);
+      .activeCustomers.find((c) => c.order.orderId === 'ord-mela');
+    expect(ordMela?.reactionMessage).toBe('Ne vorrei due!');
 
-    useGameStore.getState().deliverItem(initialFragIds[1], 'ord-pl');
-    expect(
-      useGameStore.getState().activeCustomers.find((c) => c.order.orderId === 'ord-pl')
-        ?.deliveredQty,
-    ).toBe(2);
+    // Fix quantity to 2 -> still missing adjective ("Le vorrei rosse!")
+    useGameStore.getState().selectQuantityStamp(2);
+    useGameStore.getState().tapPrepSlot('slot-mela-1');
+    useGameStore.getState().deliverItem('slot-mela-1', 'ord-mela');
+    ordMela = useGameStore
+      .getState()
+      .activeCustomers.find((c) => c.order.orderId === 'ord-mela');
+    expect(ordMela?.reactionMessage).toBe('Le vorrei rosse!');
 
-    useGameStore.getState().deliverItem(initialFragIds[2], 'ord-pl');
+    // Stamp adjective rosso -> auto-inflects in bilingual helper and disarms
+    useGameStore.getState().selectAdjectiveStamp('rosso');
+    useGameStore.getState().tapPrepSlot('slot-mela-1');
+    expect(useGameStore.getState().prepSlots[0]?.adjectiveId).toBe('rosso');
+    expect(useGameStore.getState().armedTool).toBeNull();
+
+    // Serve complete sealed kraft box -> frees Slot 1 and updates noun + adj:* progress
+    useGameStore.getState().deliverItem('slot-mela-1', 'ord-mela');
+    let st = useGameStore.getState();
+    expect(st.prepSlots[0]).toBeNull();
     expect(
-      useGameStore.getState().activeCustomers.find((c) => c.order.orderId === 'ord-pl')
-        ?.status,
+      st.activeCustomers.find((c) => c.order.orderId === 'ord-mela')?.status,
     ).toBe('served');
+    expect(st.progressMap['mela']?.timesCorrect).toBe(1);
+    expect(st.progressMap[adjProgressKey('rosso')]?.timesCorrect).toBe(1);
+
+    // Direct drag-and-drop stamp actions on Slot 2 toggle quantity & adjective modifiers
+    useGameStore.getState().applyQuantityStampToSlot('slot-caffe-2', 4);
+    expect(useGameStore.getState().prepSlots[1]?.quantity).toBe(4);
+    useGameStore.getState().applyQuantityStampToSlot('slot-caffe-2', 4);
+    expect(useGameStore.getState().prepSlots[1]?.quantity).toBe(1);
+
+    useGameStore.getState().applyAdjectiveStampToSlot('slot-caffe-2', 'freddo');
+    expect(useGameStore.getState().prepSlots[1]?.adjectiveId).toBe('freddo');
+    useGameStore.getState().applyAdjectiveStampToSlot('slot-caffe-2', 'freddo');
+    expect(useGameStore.getState().prepSlots[1]?.adjectiveId).toBeUndefined();
+
+    // Discard boxed parcel in Slot 2 into Trash
+    useGameStore.getState().discardPrepSlot('slot-caffe-2');
+    expect(useGameStore.getState().prepSlots[1]).toBeNull();
   });
 
   test('allows delivering directly to a non-focused customer and handles walk-offs', () => {
@@ -646,18 +833,21 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
       modalPaused: false,
       daySummary: null,
       registerOpen: false,
-      selectedBrushAdjectiveId: null,
+      armedTool: null,
       combo: 3,
       servedCountToday: 0,
       walkedOffCountToday: 0,
       totalOrdersToday: 2,
       pendingQueue: [],
       focusedOrderId: 'ord-1',
-      counterItems: [
+      prepSlots: [
         {
           slotId: 'slot-gatto',
+          slotIndex: 0,
           wordId: 'gatto',
           variantIndex: 0,
+          quantity: 1,
+          isBoxed: true,
           addedAt: 1,
           lastUsedAt: 1,
           isNewConjure: false,
@@ -701,6 +891,7 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     let st = useGameStore.getState();
     const ord2 = st.activeCustomers.find((c) => c.order.orderId === 'ord-2');
     expect(ord2?.status).toBe('served');
+    expect(st.prepSlots[0]).toBeNull();
     expect(st.combo).toBe(4);
     expect(st.servedCountToday).toBe(1);
 
@@ -713,125 +904,6 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     expect(st.walkedOffCountToday).toBe(1);
   });
 
-  test('conjures slips with adjectives applied, enforces plural adjective agreements, and persists adj:* progress', () => {
-    useGameStore.setState({
-      stallOpened: true,
-      isPlayingShift: true,
-      activeView: 'map',
-      activeShiftNumber: 7,
-      modalPaused: false,
-      daySummary: null,
-      registerOpen: true,
-      selectedBrushAdjectiveId: null,
-      progressMap: {},
-      combo: 0,
-      servedCountToday: 0,
-      walkedOffCountToday: 0,
-      totalOrdersToday: 2,
-      pendingQueue: [],
-      focusedOrderId: 'ord-3a',
-      counterItems: [
-        {
-          slotId: 'slot-plain-mela',
-          wordId: 'mela',
-          variantIndex: 0,
-          addedAt: 1,
-          lastUsedAt: 1,
-          isNewConjure: false,
-        },
-        {
-          slotId: 'slot-plain-caffe',
-          wordId: 'caffe',
-          variantIndex: 0,
-          addedAt: 2,
-          lastUsedAt: 2,
-          isNewConjure: false,
-        },
-      ],
-      activeCustomers: [
-        {
-          order: {
-            ...mkOrder('ord-3a', 'mela', 0, 1, 'rosso'),
-            adjectiveLevelAtArrival: 0,
-          },
-          lane: 1,
-          patienceMs: 20000,
-          maxPatienceMs: 20000,
-          deliveredQty: 0,
-          status: 'waiting',
-          peekedPicture: false,
-          revealedVipText: false,
-          usedBubbleHint: false,
-          wrongAttempts: 0,
-          reactionMessage: null,
-          reactionSubtext: null,
-          lastCoinDelta: null,
-        },
-        {
-          order: {
-            ...mkOrder('ord-3b', 'caffe', 1, 2, 'caldo'),
-            adjectiveLevelAtArrival: 0,
-          },
-          lane: 0,
-          patienceMs: 20000,
-          maxPatienceMs: 20000,
-          deliveredQty: 0,
-          status: 'waiting',
-          peekedPicture: false,
-          revealedVipText: false,
-          usedBubbleHint: false,
-          wrongAttempts: 0,
-          reactionMessage: null,
-          reactionSubtext: null,
-          lastCoinDelta: null,
-        },
-      ],
-    });
-
-    // Conjuring "red apple" applies rosso modifier immediately onto mela slip
-    useGameStore.getState().conjureWord('mela', 1, 'rosso');
-    const redApple = useGameStore
-      .getState()
-      .counterItems.find((c) => c.wordId === 'mela');
-    expect(redApple?.adjectiveId).toBe('rosso');
-
-    // Deliver red apple -> persists BOTH mela and adj:rosso in progressMap
-    useGameStore.getState().deliverItem(redApple!.slotId, 'ord-3a');
-    const afterApple = useGameStore.getState();
-    expect(afterApple.progressMap['mela']?.timesCorrect).toBe(1);
-    expect(afterApple.progressMap[adjProgressKey('rosso')]?.timesCorrect).toBe(1);
-
-    // Wrong modifier on plural coffee order ("Due caffè caldi!") uses plural prefix "Li vorrei caldi!"
-    useGameStore.getState().deliverItem('slot-plain-caffe', 'ord-3b');
-    const wrongCaffe = useGameStore
-      .getState()
-      .activeCustomers.find((c) => c.order.orderId === 'ord-3b');
-    expect(wrongCaffe?.status).toBe('wrong');
-    expect(wrongCaffe?.reactionMessage).toBe('Li vorrei caldi!');
-
-    // Conjure "2 hot coffees" -> spawns 2 caffe slips both marked caldo
-    useGameStore.getState().conjureWord('caffe', 2, 'caldo');
-    const hotCaffes = useGameStore
-      .getState()
-      .counterItems.filter((c) => c.wordId === 'caffe');
-    expect(hotCaffes.length).toBe(2);
-    expect(hotCaffes.every((c) => c.adjectiveId === 'caldo')).toBe(true);
-
-    // Deliver 1/2 then 2/2 -> serves order and persists adj:caldo
-    useGameStore.getState().deliverItem(hotCaffes[0].slotId, 'ord-3b');
-    expect(
-      useGameStore
-        .getState()
-        .activeCustomers.find((c) => c.order.orderId === 'ord-3b')?.deliveredQty,
-    ).toBe(1);
-    useGameStore.getState().deliverItem(hotCaffes[1].slotId, 'ord-3b');
-    const finalState = useGameStore.getState();
-    expect(
-      finalState.activeCustomers.find((c) => c.order.orderId === 'ord-3b')?.status,
-    ).toBe('served');
-    expect(finalState.progressMap[adjProgressKey('caldo')]?.timesCorrect).toBe(1);
-  });
-
   test('separates full-screen Play Mode from 3-tab Hub and equips wood countertop finishes', async () => {
     useGameStore.setState({
       stallOpened: false,
@@ -842,16 +914,7 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
         ...DEFAULT_PROFILE,
         coins: 200,
       },
-      counterItems: [
-        {
-          slotId: 'slot-hub-pizza',
-          wordId: 'pizza',
-          variantIndex: 0,
-          addedAt: 1,
-          lastUsedAt: 1,
-          isNewConjure: false,
-        },
-      ],
+      prepSlots: [null],
     });
 
     // Opening stall enters Map Hub (never auto-starts customer timer)

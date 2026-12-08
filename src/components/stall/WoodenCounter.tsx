@@ -1,61 +1,183 @@
-import { Pause, X } from 'lucide-react';
-import { ADJECTIVES, ADJECTIVES_BY_ID } from '../../data/adjectives';
+import { Pause, Plus, Trash2, X } from 'lucide-react';
+import {
+  ADJECTIVES_BY_ID,
+  type AdjectiveId,
+  formatPrepSlotBilingual,
+  formatStampTooltip,
+  QUANTITY_STAMPS,
+} from '../../data/adjectives';
 import { getWoodTheme } from '../../data/upgrades';
-import type { ActiveCustomer, CounterItem } from '../../types/game';
+import type { ActiveTooltip } from '../../hooks/usePointerDrag';
+import { CATALOG_BY_ID } from '../../store/useGameStore';
+import type {
+  ActiveCustomer,
+  ArmedTool,
+  PrepSlotItem,
+  StampQuantity,
+} from '../../types/game';
 import { AdjectiveBadge } from '../sketch/AdjectiveBadge';
 import { ComeBell } from './ComeBell';
 import { CounterTrinket } from './CounterTrinket';
 import { MajolicaFrieze } from './MajolicaFrieze';
 import { PaperSlipItem } from './PaperSlipItem';
 
+export function BoxStationIcon({ className = 'w-7 h-6 shrink-0' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 28" className={className} aria-hidden="true">
+      {/* Open/folded cardboard shipping box */}
+      <path
+        d="M5 10 L16 5 L27 10 L27 22 L16 26.5 L5 22 Z"
+        fill="#D6A46D"
+        stroke="#3B2316"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 10 L16 14.5 L27 10"
+        fill="none"
+        stroke="#3B2316"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <line x1="16" y1="14.5" x2="16" y2="26.5" stroke="#3B2316" strokeWidth="1.6" />
+      <path
+        d="M11 7.2 L22 12.2"
+        stroke="#FFF6E5"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+    </svg>
+  );
+}
+
 interface WoodenCounterProps {
   activeCustomers: ActiveCustomer[];
   focusedOrderId: string | null;
-  items: CounterItem[];
+  prepSlots: (PrepSlotItem | null)[];
+  shiftAdjectiveIds: AdjectiveId[];
+  armedTool: ArmedTool | null;
   activeDragSlotId: string | null;
+  isDraggingBox?: boolean;
+  isDraggingStamp?: boolean;
+  hoveredTrash: boolean;
+  hoveredPrepSlotId: string | null;
+  activeTooltip: ActiveTooltip | null;
   equippedTiles: string;
   equippedWood: string;
   equippedTrinket: string;
   bellRinging: boolean;
   registerOpen: boolean;
-  stage: 1 | 2 | 3;
-  selectedBrushAdjectiveId: string | null;
-  onSelectBrush: (adjId: string | null) => void;
+  onSelectQuantityStamp: (qty: StampQuantity) => void;
+  onSelectAdjectiveStamp: (adjId: AdjectiveId) => void;
+  onToggleWrapTool: () => void;
+  onToggleDiscardTool: () => void;
+  onClearArmedTool: () => void;
   onFocusCustomer: (orderId: string) => void;
   onRingSlowBell: () => void;
-  onStartDrag: (
+  onOpenRegister: () => void;
+  onStartPrepSlotDrag: (
     e: React.PointerEvent<HTMLButtonElement>,
-    item: { slotId: string; wordId: string; variantIndex: number },
+    item: PrepSlotItem,
   ) => void;
+  onStartBoxDrag: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onStartQuantityStampDrag: (
+    e: React.PointerEvent<HTMLButtonElement>,
+    qty: StampQuantity,
+  ) => void;
+  onStartAdjectiveStampDrag: (
+    e: React.PointerEvent<HTMLButtonElement>,
+    adjId: AdjectiveId,
+  ) => void;
+  onKeyboardActivateSlot: (item: PrepSlotItem) => void;
+  onKeyboardDiscardSlot: (slotId: string) => void;
+  onClearTooltip: () => void;
+  registerPrepSlotDropRef: (slotId: string, el: HTMLElement | null) => void;
+  registerTrashDropRef: (el: HTMLElement | null) => void;
+}
+
+function getArmedToolPrompt(armedTool: ArmedTool): string {
+  if (armedTool.kind === 'quantity') {
+    const qtyEntry = QUANTITY_STAMPS.find((q) => q.quantity === armedTool.quantity);
+    return `Stamp ${qtyEntry?.badge ?? `×${armedTool.quantity}`} — tap a slip`;
+  }
+  if (armedTool.kind === 'adjective') {
+    const spec = ADJECTIVES_BY_ID[armedTool.adjectiveId];
+    return `Stamp ${spec ? spec.en : armedTool.adjectiveId} — tap a slip`;
+  }
+  if (armedTool.kind === 'wrap') {
+    return 'Box — tap a slip';
+  }
+  return 'Trash — tap a slip';
 }
 
 export function WoodenCounter({
   activeCustomers,
   focusedOrderId,
-  items,
+  prepSlots,
+  shiftAdjectiveIds,
+  armedTool,
   activeDragSlotId,
+  isDraggingBox = false,
+  isDraggingStamp = false,
+  hoveredTrash,
+  hoveredPrepSlotId,
+  activeTooltip,
   equippedTiles,
   equippedWood,
   equippedTrinket,
   bellRinging,
   registerOpen,
-  stage,
-  selectedBrushAdjectiveId,
-  onSelectBrush,
+  onSelectQuantityStamp,
+  onSelectAdjectiveStamp,
+  onToggleWrapTool,
+  onToggleDiscardTool,
+  onClearArmedTool,
   onFocusCustomer,
   onRingSlowBell,
-  onStartDrag,
+  onOpenRegister,
+  onStartPrepSlotDrag,
+  onStartBoxDrag,
+  onStartQuantityStampDrag,
+  onStartAdjectiveStampDrag,
+  onKeyboardActivateSlot,
+  onKeyboardDiscardSlot,
+  onClearTooltip,
+  registerPrepSlotDropRef,
+  registerTrashDropRef,
 }: WoodenCounterProps) {
   const ordered = [...activeCustomers].sort((a, b) => a.lane - b.lane);
-  const hasPluralOrder = activeCustomers.some(
-    (c) => (c.status === 'waiting' || c.status === 'wrong') && c.order.quantity > 1,
-  );
-
   const woodTheme = getWoodTheme(equippedWood);
 
-  const activeBrushSpec = selectedBrushAdjectiveId
-    ? ADJECTIVES_BY_ID[selectedBrushAdjectiveId]
-    : undefined;
+  let tooltipText: string | null = null;
+  let tooltipAlignClass = 'left-1/2 -translate-x-1/2';
+  let tooltipArrowClass = 'left-1/2 -translate-x-1/2';
+
+  if (activeTooltip?.kind === 'prep-slot') {
+    const item = prepSlots.find((s) => s?.slotId === activeTooltip.slotId) ?? null;
+    const word = item ? CATALOG_BY_ID[item.wordId] : undefined;
+    if (item && word) {
+      tooltipText = formatPrepSlotBilingual(
+        word,
+        item.quantity,
+        item.adjectiveId,
+      ).combined;
+    }
+  } else if (activeTooltip?.kind === 'quantity-stamp') {
+    tooltipText = formatStampTooltip({
+      kind: 'quantity',
+      quantity: activeTooltip.quantity,
+    });
+    tooltipAlignClass = 'left-1';
+    tooltipArrowClass = 'left-5';
+  } else if (activeTooltip?.kind === 'adjective-stamp') {
+    tooltipText = formatStampTooltip({
+      kind: 'adjective',
+      adjectiveId: activeTooltip.adjectiveId,
+    });
+    tooltipAlignClass = 'right-1';
+    tooltipArrowClass = 'right-5';
+  }
 
   return (
     <section
@@ -72,7 +194,6 @@ export function WoodenCounter({
       >
         <ComeBell ringing={bellRinging} onRingSlow={onRingSlowBell} />
 
-        {/* Recessed espresso-bordered pill Patience Bars aligned to waiting customers */}
         <div className="flex-1 min-w-0 flex items-center justify-center gap-2">
           {ordered.map((c) => {
             const ratio = Math.max(
@@ -130,109 +251,270 @@ export function WoodenCounter({
         <CounterTrinket equippedTrinket={equippedTrinket} />
       </div>
 
-      {/* Majolica Ceramic Tile Frieze & Foreground Serving Tray (hidden while typing so keyboard fits cleanly) */}
+      {/* Majolica Ceramic Tile Frieze & Symmetrical 3-Column Assembly Workbench */}
       {!registerOpen && (
         <>
           <MajolicaFrieze equippedTiles={equippedTiles} />
 
-          <div className="px-4 py-1.5" style={{ backgroundColor: woodTheme.skirtBg }}>
-            {/* Stage 3 Tactile Visual Modifier Stamps Tray (zero Italian spoiler) */}
-            {stage >= 3 && (
-              <div className="mb-1.5">
-                <div className="flex items-center justify-between px-0.5 mb-1">
-                  <span
-                    className="text-[10px] font-extrabold uppercase tracking-wider"
-                    style={{ color: woodTheme.hintText }}
-                  >
-                    {activeBrushSpec
-                      ? `${activeBrushSpec.en.charAt(0).toUpperCase()}${activeBrushSpec.en.slice(1)} — tap a slip`
-                      : 'Modifier stamps · slide →'}
-                  </span>
-                  {activeBrushSpec && (
-                    <button
-                      type="button"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => onSelectBrush(null)}
-                      className="inline-flex items-center gap-0.5 rounded-full bg-[#3B2316] border border-[#8C583A] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#FFE08A] active:scale-95"
-                      aria-label="Cancel selected modifier stamp"
-                    >
-                      <X className="w-2.5 h-2.5" aria-hidden="true" />
-                      <span>Clear</span>
-                    </button>
-                  )}
-                </div>
-
-                <div
-                  className="chip-scroller items-center pb-0.5"
-                  role="toolbar"
-                  aria-label="Counter modifier stamps"
-                >
-                  {ADJECTIVES.map((adj, idx) => {
-                    const active = selectedBrushAdjectiveId === adj.id;
-                    const prevCat = idx > 0 ? ADJECTIVES[idx - 1].category : adj.category;
-                    return (
-                      <div key={adj.id} className="flex items-center gap-1.5">
-                        {idx > 0 && prevCat !== adj.category && (
-                          <span
-                            className="w-px h-5 bg-[#8C583A]/70 shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <button
-                          type="button"
-                          onPointerDown={(e) => e.preventDefault()}
-                          onClick={() => onSelectBrush(adj.id)}
-                          aria-pressed={active}
-                          aria-label={`Modifier stamp: ${adj.en}`}
-                          className={`w-8 h-8 rounded-xl border-2 flex items-center justify-center transition-transform active:scale-95 ${
-                            active
-                              ? 'bg-[#FFE08A] border-[#FFF8E7] scale-105 ring-2 ring-[#C45D3E]'
-                              : 'bg-[#FFFDF5] border-[#3B2316]/75 hover:bg-[#FAF0DB]'
-                          }`}
-                        >
-                          <AdjectiveBadge adjectiveId={adj.id} size="sm" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {hasPluralOrder && !selectedBrushAdjectiveId && (
-              <p
-                className="text-[10px] font-extrabold text-center mb-1 opacity-90"
-                style={{ color: woodTheme.hintText }}
-              >
-                Tap a slip to duplicate · Drag one by one
-              </p>
-            )}
-
+          <div className="px-2 py-1.5" style={{ backgroundColor: woodTheme.skirtBg }}>
+            {/* Relative Tray Wrapper (anchors floating tooltips & armed-tool pill without shifting height) */}
             <div
-              className="rounded-2xl border-2 p-2 shadow-[inset_0_2px_0_rgba(255,235,200,0.35),inset_0_-5px_10px_rgba(59,35,22,0.3),0_5px_12px_rgba(59,35,22,0.22)]"
+              className="relative rounded-2xl border-2 p-1.5 shadow-[inset_0_2px_0_rgba(255,235,200,0.35),inset_0_-5px_10px_rgba(59,35,22,0.3),0_5px_12px_rgba(59,35,22,0.22)]"
               style={{
                 background: woodTheme.trayBg,
                 borderColor: woodTheme.borderColor,
               }}
             >
-              <div className="grid grid-cols-3 gap-2">
-                {items.map((item, idx) => (
-                  <PaperSlipItem
-                    key={item.slotId}
-                    item={item}
-                    index={idx}
-                    isBeingDragged={activeDragSlotId === item.slotId}
-                    brushArmed={Boolean(selectedBrushAdjectiveId)}
-                    compactHeight={stage >= 3}
-                    onPointerDown={(e) =>
-                      onStartDrag(e, {
-                        slotId: item.slotId,
-                        wordId: item.wordId,
-                        variantIndex: item.variantIndex,
-                      })
-                    }
+              {/* Unified Non-Clipped Bilingual Tap-and-Hold Tooltip */}
+              {tooltipText && (
+                <div
+                  id="workbench-bilingual-tooltip"
+                  role="tooltip"
+                  className={`pointer-events-none absolute bottom-full mb-1.5 z-40 max-w-[280px] rounded-xl bg-[#2C1A10] border-2 border-[#D49A3A] px-3 py-1.5 shadow-xl text-center whitespace-nowrap ${tooltipAlignClass}`}
+                >
+                  <span className="block font-display font-bold text-xs text-[#FFF8E7] leading-tight">
+                    {tooltipText}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -bottom-1.5 w-2.5 h-2.5 rotate-45 bg-[#2C1A10] border-r-2 border-b-2 border-[#D49A3A] ${tooltipArrowClass}`}
                   />
-                ))}
+                </div>
+              )}
+
+              {/* Compact Floating Armed-Tool Pill (zero idle banner, zero layout shift) */}
+              {armedTool && !tooltipText && (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 rounded-full bg-[#2C1A10] border-2 border-[#D49A3A] pl-2.5 pr-1 py-0.5 shadow-lg whitespace-nowrap">
+                  <span className="text-[10px] font-extrabold text-[#FFE08A]">
+                    {getArmedToolPrompt(armedTool)}
+                  </span>
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={onClearArmedTool}
+                    className="inline-flex items-center gap-0.5 rounded-full bg-[#4B2E1E] hover:bg-[#5E3A26] border border-[#D49A3A]/60 px-1.5 py-0.5 text-[9.5px] font-black text-[#FFF8E7] active:scale-95"
+                    aria-label="Cancel armed tool"
+                  >
+                    <X className="w-2.5 h-2.5" aria-hidden="true" />
+                    <span>Clear</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-stretch gap-1.5">
+                {/* LEFT DRAWER: Scrollable Icon-Only Quantity Stamps (×2, ×3, ×4, ×5) */}
+                <div className="relative w-[52px] sm:w-[58px] h-[176px] sm:h-[186px] shrink-0 rounded-xl bg-[#4B2C1B]/55 border border-[#3B2316]/60 overflow-hidden">
+                  <div
+                    className="stamp-drawer-scroll h-full p-1 flex flex-col gap-1"
+                    role="toolbar"
+                    aria-label="Quantity stamps"
+                  >
+                    {QUANTITY_STAMPS.map((q) => {
+                      const active =
+                        armedTool?.kind === 'quantity' &&
+                        armedTool.quantity === q.quantity;
+                      return (
+                        <button
+                          key={q.quantity}
+                          type="button"
+                          onPointerDown={(e) =>
+                            onStartQuantityStampDrag(e, q.quantity)
+                          }
+                          onClick={(e) => {
+                            if (e.detail === 0) onSelectQuantityStamp(q.quantity);
+                          }}
+                          onContextMenu={(e) => e.preventDefault()}
+                          aria-pressed={active}
+                          aria-describedby={
+                            activeTooltip?.kind === 'quantity-stamp' &&
+                            activeTooltip.quantity === q.quantity
+                              ? 'workbench-bilingual-tooltip'
+                              : undefined
+                          }
+                          aria-label={`Quantity stamp: ${q.badge} (${q.it})`}
+                          className={`stamp-drag-btn h-[39px] shrink-0 rounded-lg border-2 flex items-center justify-center transition-transform active:scale-95 ${
+                            active
+                              ? 'bg-[#FFE08A] border-[#FFF8E7] ring-2 ring-[#C45D3E] shadow-md'
+                              : 'bg-[#FFFDF5] border-[#3B2316]/75 hover:bg-[#FAF0DB]'
+                          }`}
+                        >
+                          <span className="text-[13px] font-black text-[#B23B26] leading-none">
+                            {q.badge}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* CENTER PREP AREA: 1 or 2 Large Prep Slots + Box & Trash */}
+                <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                  <div
+                    className={
+                      prepSlots.length === 1
+                        ? 'flex justify-center'
+                        : 'grid grid-cols-2 gap-1.5'
+                    }
+                  >
+                    {prepSlots.map((slot, idx) => {
+                      const slotWrapClass =
+                        prepSlots.length === 1
+                          ? 'w-full max-w-[162px] h-[118px] sm:h-[126px]'
+                          : 'w-full h-[118px] sm:h-[126px]';
+
+                      if (!slot) {
+                        return (
+                          <button
+                            key={`empty-slot-${idx}`}
+                            type="button"
+                            onClick={onOpenRegister}
+                            className={`${slotWrapClass} rounded-xl border-2 border-dashed border-[#FFF3DC]/60 bg-[#3B2316]/25 hover:bg-[#3B2316]/35 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.98]`}
+                            aria-label={`Empty prep slot ${idx + 1}. Tap to open Magic Register`}
+                          >
+                            <span className="w-7 h-7 rounded-full bg-[#FFF8E7]/20 border border-[#FFF8E7]/45 text-[#FFF8E7] flex items-center justify-center">
+                              <Plus className="w-4 h-4" aria-hidden="true" />
+                            </span>
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#FFF3DC]/85">
+                              Slot {idx + 1}
+                            </span>
+                          </button>
+                        );
+                      }
+
+                      const isHovered = hoveredPrepSlotId === slot.slotId;
+                      const dropHoverLabel: 'Box!' | 'Stamp!' | null = isHovered
+                        ? isDraggingBox && !slot.isBoxed
+                          ? 'Box!'
+                          : isDraggingStamp
+                            ? 'Stamp!'
+                            : null
+                        : null;
+
+                      return (
+                        <div
+                          key={slot.slotId}
+                          ref={(el) => registerPrepSlotDropRef(slot.slotId, el)}
+                          className={slotWrapClass}
+                        >
+                          <PaperSlipItem
+                            item={slot}
+                            index={idx}
+                            isBeingDragged={activeDragSlotId === slot.slotId}
+                            isToolTarget={Boolean(armedTool)}
+                            dropHoverLabel={dropHoverLabel}
+                            tooltipActive={
+                              activeTooltip?.kind === 'prep-slot' &&
+                              activeTooltip.slotId === slot.slotId
+                            }
+                            onPointerDown={(e) => onStartPrepSlotDrag(e, slot)}
+                            onKeyboardActivate={() => onKeyboardActivateSlot(slot)}
+                            onKeyboardDiscard={() => onKeyboardDiscardSlot(slot.slotId)}
+                            onKeyboardEscape={onClearTooltip}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Bottom Station Row: Box + Trash */}
+                  <div className="grid grid-cols-2 gap-1.5 h-[52px] sm:h-[54px]">
+                    {/* Box Dispenser */}
+                    <button
+                      type="button"
+                      onPointerDown={onStartBoxDrag}
+                      onClick={(e) => {
+                        if (e.detail === 0) onToggleWrapTool();
+                      }}
+                      onContextMenu={(e) => e.preventDefault()}
+                      aria-pressed={armedTool?.kind === 'wrap'}
+                      aria-label="Box. Drag onto a prep slip to pack it, or tap to arm box tool"
+                      className={`drag-slip rounded-xl border-2 px-2 py-1 flex items-center justify-center gap-1.5 transition-transform active:scale-95 ${
+                        armedTool?.kind === 'wrap'
+                          ? 'bg-[#FFE08A] border-[#FFF8E7] ring-2 ring-[#C45D3E] text-[#3B2316]'
+                          : 'bg-[#F5E4C8] border-[#3B2316] hover:bg-[#FCEFD9] text-[#3B2316]'
+                      }`}
+                    >
+                      <BoxStationIcon className="w-7 h-6 shrink-0" />
+                      <span className="text-xs font-black text-[#3B2316]">Box</span>
+                    </button>
+
+                    {/* Trash Bin */}
+                    <button
+                      ref={registerTrashDropRef}
+                      type="button"
+                      onPointerDown={(e) => e.preventDefault()}
+                      onClick={onToggleDiscardTool}
+                      aria-pressed={armedTool?.kind === 'discard'}
+                      aria-label="Trash. Drag a slip or box here to discard, or tap to arm trash tool"
+                      className={`rounded-xl border-2 px-2 py-1 flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                        hoveredTrash
+                          ? 'bg-[#E06D4B] border-[#FFE08A] text-white scale-105 ring-2 ring-[#FFE08A] shadow-md'
+                          : armedTool?.kind === 'discard'
+                            ? 'bg-[#FFE08A] border-[#FFF8E7] ring-2 ring-[#C45D3E] text-[#3B2316]'
+                            : 'bg-[#4B2E1E] border-[#3B2316] hover:bg-[#5E3A26] text-[#FFF3DC]'
+                      }`}
+                    >
+                      <Trash2
+                        className={`w-4 h-4 shrink-0 transition-transform ${
+                          hoveredTrash ? '-rotate-12 scale-110' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-black">Trash</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* RIGHT DRAWER: Scrollable Icon-Only Adjective Stamps */}
+                <div className="relative w-[52px] sm:w-[58px] h-[176px] sm:h-[186px] shrink-0 rounded-xl bg-[#4B2C1B]/55 border border-[#3B2316]/60 overflow-hidden">
+                  <div
+                    className="stamp-drawer-scroll h-full p-1 flex flex-col gap-1"
+                    role="toolbar"
+                    aria-label="Adjective stamps"
+                  >
+                    {shiftAdjectiveIds.map((adjId) => {
+                      const adj = ADJECTIVES_BY_ID[adjId];
+                      if (!adj) return null;
+                      const active =
+                        armedTool?.kind === 'adjective' &&
+                        armedTool.adjectiveId === adj.id;
+                      return (
+                        <button
+                          key={adj.id}
+                          type="button"
+                          onPointerDown={(e) =>
+                            onStartAdjectiveStampDrag(e, adj.id)
+                          }
+                          onClick={(e) => {
+                            if (e.detail === 0) onSelectAdjectiveStamp(adj.id);
+                          }}
+                          onContextMenu={(e) => e.preventDefault()}
+                          aria-pressed={active}
+                          aria-describedby={
+                            activeTooltip?.kind === 'adjective-stamp' &&
+                            activeTooltip.adjectiveId === adj.id
+                              ? 'workbench-bilingual-tooltip'
+                              : undefined
+                          }
+                          aria-label={`Adjective stamp: ${adj.ms} (${adj.en})`}
+                          className={`stamp-drag-btn h-[39px] shrink-0 rounded-lg border-2 flex items-center justify-center transition-transform active:scale-95 ${
+                            active
+                              ? 'bg-[#FFE08A] border-[#FFF8E7] ring-2 ring-[#C45D3E] shadow-md'
+                              : 'bg-[#FFFDF5] border-[#3B2316]/75 hover:bg-[#FAF0DB]'
+                          }`}
+                        >
+                          <AdjectiveBadge adjectiveId={adj.id} size="sm" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {shiftAdjectiveIds.length > 4 && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-[#3B2316]/75 to-transparent"
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>

@@ -1,13 +1,22 @@
 import { create } from 'zustand';
 import catalogJson from '../data/catalog.json';
 import {
+  ADJECTIVES_BY_ID,
   adjProgressKey,
+  type AdjectiveId,
   formatAdjectiveWrongPrefix,
   formatOrderFullItalian,
+  formatPrepSlotBilingual,
+  formatQuantityWrongReaction,
+  formatUnwantedAdjectiveReaction,
   getOrderAudioClipId,
   inflectAdjective,
 } from '../data/adjectives';
-import { getShiftConfig } from '../data/shifts';
+import {
+  computeShiftAdjectives,
+  getPrepSlotCapacity,
+  getShiftConfig,
+} from '../data/shifts';
 import { STALL_UPGRADES } from '../data/upgrades';
 import {
   DEFAULT_PROFILE,
@@ -28,12 +37,14 @@ import {
 } from '../engine/scheduler';
 import type {
   ActiveCustomer,
-  CounterItem,
+  ArmedTool,
   CustomerOrder,
   DaySummary,
   DayWordResult,
   OrderQuantity,
   PlayerProfile,
+  PrepSlotItem,
+  StampQuantity,
   VocabWord,
   WordProgress,
 } from '../types/game';
@@ -43,8 +54,15 @@ export const CATALOG_BY_ID: Record<string, VocabWord> = Object.fromEntries(
   CATALOG.map((w) => [w.id, w]),
 );
 
-const MAX_COUNTER_SLOTS = 6;
 const LANES: readonly (0 | 1 | 2)[] = [1, 0, 2];
+const DEFAULT_SHIFT_ADJECTIVES: AdjectiveId[] = [
+  'rosso',
+  'grande',
+  'caldo',
+  'freddo',
+  'rotto',
+  'nuovo',
+];
 let slotSeq = 0;
 
 export type BubbleStage = 'asking' | 'correct' | 'wrong';
@@ -65,8 +83,9 @@ interface GameState {
   pendingQueue: CustomerOrder[];
   activeCustomers: ActiveCustomer[];
   focusedOrderId: string | null;
-  counterItems: CounterItem[];
-  selectedBrushAdjectiveId: string | null;
+  prepSlots: (PrepSlotItem | null)[];
+  shiftAdjectiveIds: AdjectiveId[];
+  armedTool: ArmedTool | null;
 
   totalOrdersToday: number;
   servedCountToday: number;
@@ -90,15 +109,21 @@ interface GameState {
   toggleSettings: () => void;
   setRegisterOpen: (open: boolean) => void;
   setModalPaused: (paused: boolean) => void;
-  setBrushAdjective: (adjId: string | null) => void;
-  applyBrushToSlot: (slotId: string) => void;
-  tapCounterItem: (slotId: string) => void;
-  duplicateCounterItem: (slotId: string) => void;
+  selectQuantityStamp: (quantity: StampQuantity) => void;
+  selectAdjectiveStamp: (adjectiveId: AdjectiveId) => void;
+  applyQuantityStampToSlot: (slotId: string, quantity: StampQuantity) => void;
+  applyAdjectiveStampToSlot: (slotId: string, adjectiveId: string) => void;
+  toggleWrapTool: () => void;
+  toggleDiscardTool: () => void;
+  clearArmedTool: () => void;
+  tapPrepSlot: (slotId: string) => void;
+  wrapPrepSlot: (slotId: string) => void;
+  discardPrepSlot: (slotId: string) => void;
   focusCustomer: (orderId: string) => void;
   tickTimers: (dtMs: number) => void;
   replayAudio: (slow?: boolean, orderId?: string) => void;
   peekOrHintBubble: (orderId?: string) => void;
-  conjureWord: (wordId: string, quantity?: OrderQuantity, adjectiveId?: string) => void;
+  conjureWord: (wordId: string, quantity?: OrderQuantity, adjectiveId?: string) => boolean;
   deliverItem: (slotId: string, targetOrderId?: string) => void;
   startShift: (shiftNumber: number) => void;
   exitShiftToMap: () => void;
@@ -107,41 +132,45 @@ interface GameState {
   dismissDaySummary: () => void;
 }
 
-function makeCounterItem(
+function makePrepSlotItem(
   wordId: string,
-  isNewConjure: boolean,
+  slotIndex: 0 | 1,
+  quantity: OrderQuantity = 1,
+  adjectiveId?: string,
   isUnexpected = false,
-): CounterItem {
+): PrepSlotItem {
   const now = Date.now();
   return {
     slotId: `slot-${wordId}-${now}-${++slotSeq}`,
+    slotIndex,
     wordId,
     variantIndex: Math.floor(Math.random() * 3),
+    quantity,
+    ...(adjectiveId ? { adjectiveId } : {}),
+    isBoxed: false,
     addedAt: now,
     lastUsedAt: now,
-    isNewConjure,
+    isNewConjure: true,
     isUnexpected,
   };
 }
 
-function buildStarterCounter(progressMap: Record<string, WordProgress>): CounterItem[] {
-  const seenIds = Object.keys(progressMap).filter((id) =>
-    Boolean(CATALOG_BY_ID[id]),
-  );
-  const pool = seenIds.length >= 4 ? seenIds.slice(0, 4) : DAY_1_STARTER_IDS;
-  return pool
-    .slice(0, 4)
-    .map((id) => makeCounterItem(id, false, false));
+function createEmptyPrepSlots(shiftNumber: number): (PrepSlotItem | null)[] {
+  const cap = getPrepSlotCapacity(shiftNumber);
+  return Array.from({ length: cap }, () => null);
+}
+
+function getScheduleSeedWordIds(progressMap: Record<string, WordProgress>): string[] {
+  const seenIds = Object.keys(progressMap).filter((id) => Boolean(CATALOG_BY_ID[id]));
+  return seenIds.length >= 4 ? seenIds.slice(0, 4) : DAY_1_STARTER_IDS;
 }
 
 function createActiveCustomer(
   order: CustomerOrder,
   lane: 0 | 1 | 2,
-  counterItems: CounterItem[],
   shiftNumber: number,
 ): ActiveCustomer {
-  const isOnCounter = counterItems.some((c) => c.wordId === order.wordId);
-  const maxPatienceMs = computeInitialPatienceMs(order, isOnCounter, shiftNumber);
+  const maxPatienceMs = computeInitialPatienceMs(order, false, shiftNumber);
   return {
     order,
     lane,
@@ -238,6 +267,27 @@ function finalizeShiftSummary(state: GameState): DaySummary {
   };
 }
 
+function scheduleClearWrongReaction(
+  get: () => GameState,
+  set: (partial: Partial<GameState>) => void,
+  orderId: string,
+): void {
+  setTimeout(() => {
+    const curr = get();
+    const stillWrong = curr.activeCustomers.find(
+      (c) => c.order.orderId === orderId && c.status === 'wrong',
+    );
+    if (!stillWrong) return;
+    set({
+      activeCustomers: curr.activeCustomers.map((c) =>
+        c.order.orderId === orderId
+          ? { ...c, status: 'waiting', reactionMessage: null, reactionSubtext: null }
+          : c,
+      ),
+    });
+  }, 1800);
+}
+
 export const useGameStore = create<GameState>((set, get) => ({
   hydrated: false,
   stallOpened: false,
@@ -252,8 +302,9 @@ export const useGameStore = create<GameState>((set, get) => ({
   pendingQueue: [],
   activeCustomers: [],
   focusedOrderId: null,
-  counterItems: [],
-  selectedBrushAdjectiveId: null,
+  prepSlots: [null],
+  shiftAdjectiveIds: DEFAULT_SHIFT_ADJECTIVES,
+  armedTool: null,
 
   totalOrdersToday: 0,
   servedCountToday: 0,
@@ -279,11 +330,10 @@ export const useGameStore = create<GameState>((set, get) => ({
     const shiftNum = profile.highestUnlockedShift || profile.dayNumber || 1;
     const shiftCfg = getShiftConfig(shiftNum);
 
-    const starterCounter = buildStarterCounter(progressMap);
     const fullQueue = generateMarketDayQueue({
       catalog: CATALOG,
       progressMap,
-      counterWordIds: starterCounter.map((c) => c.wordId),
+      counterWordIds: getScheduleSeedWordIds(progressMap),
       dayNumber: shiftNum,
       stage: shiftCfg.stage,
       customerCount: shiftCfg.customerCount,
@@ -293,7 +343,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const first = fullQueue[0];
     const initialActive = first
-      ? [createActiveCustomer(first, 1, starterCounter, shiftNum)]
+      ? [createActiveCustomer(first, 1, shiftNum)]
       : [];
 
     set({
@@ -302,7 +352,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       profile,
       progressMap,
       mattoDailyWordId: mattoWord.id,
-      counterItems: starterCounter,
+      prepSlots: createEmptyPrepSlots(shiftNum),
+      shiftAdjectiveIds: computeShiftAdjectives(fullQueue, shiftNum),
+      armedTool: null,
       pendingQueue: fullQueue.slice(1),
       activeCustomers: initialActive,
       focusedOrderId: first?.orderId ?? null,
@@ -328,7 +380,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       activeView: view,
       previousHubView: view === 'settings' ? st.previousHubView : view,
       registerOpen: false,
-      selectedBrushAdjectiveId: null,
+      armedTool: null,
     }));
   },
 
@@ -338,112 +390,197 @@ export const useGameStore = create<GameState>((set, get) => ({
       previousHubView:
         st.activeView === 'settings' ? st.previousHubView : st.activeView,
       registerOpen: false,
-      selectedBrushAdjectiveId: null,
+      armedTool: null,
     }));
   },
 
   setRegisterOpen: (open) => {
-    set({ registerOpen: open, selectedBrushAdjectiveId: null });
+    set({ registerOpen: open, armedTool: null });
   },
 
   setModalPaused: (paused) => {
     set({ modalPaused: paused });
   },
 
-  setBrushAdjective: (adjId) => {
+  selectQuantityStamp: (quantity) => {
     soundEngine.playPickup();
-    set((st) => ({
-      selectedBrushAdjectiveId: st.selectedBrushAdjectiveId === adjId ? null : adjId,
-    }));
-  },
-
-  applyBrushToSlot: (slotId) => {
-    const state = get();
-    const brush = state.selectedBrushAdjectiveId;
-    if (!brush) return;
-    soundEngine.playModifierStamp();
-    set({
-      counterItems: state.counterItems.map((c) =>
-        c.slotId === slotId
-          ? {
-              ...c,
-              adjectiveId: c.adjectiveId === brush ? undefined : brush,
-              lastUsedAt: Date.now(),
-            }
-          : c,
-      ),
-      selectedBrushAdjectiveId: null,
+    set((st) => {
+      const same =
+        st.armedTool?.kind === 'quantity' && st.armedTool.quantity === quantity;
+      return {
+        armedTool: same ? null : { kind: 'quantity', quantity },
+      };
     });
   },
 
-  tapCounterItem: (slotId) => {
-    const state = get();
-    if (state.selectedBrushAdjectiveId) {
-      state.applyBrushToSlot(slotId);
-      return;
-    }
-    state.duplicateCounterItem(slotId);
+  selectAdjectiveStamp: (adjectiveId) => {
+    soundEngine.playPickup();
+    set((st) => {
+      const same =
+        st.armedTool?.kind === 'adjective' &&
+        st.armedTool.adjectiveId === adjectiveId;
+      return {
+        armedTool: same ? null : { kind: 'adjective', adjectiveId },
+      };
+    });
   },
 
-  duplicateCounterItem: (slotId) => {
-    const state = get();
-    const source = state.counterItems.find((c) => c.slotId === slotId);
-    if (!source) return;
+  toggleWrapTool: () => {
+    soundEngine.playPickup();
+    set((st) => ({
+      armedTool: st.armedTool?.kind === 'wrap' ? null : { kind: 'wrap' },
+    }));
+  },
 
-    const sameWordCount = state.counterItems.filter(
-      (c) => c.wordId === source.wordId,
-    ).length;
-    if (sameWordCount >= 4) {
+  toggleDiscardTool: () => {
+    soundEngine.playPickup();
+    set((st) => ({
+      armedTool: st.armedTool?.kind === 'discard' ? null : { kind: 'discard' },
+    }));
+  },
+
+  clearArmedTool: () => {
+    set({ armedTool: null });
+  },
+
+  applyQuantityStampToSlot: (slotId, quantity) => {
+    const state = get();
+    const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
+    if (slotIdx < 0) return;
+    const item = state.prepSlots[slotIdx];
+    if (!item) return;
+
+    const word = CATALOG_BY_ID[item.wordId];
+    if (!word) return;
+
+    const nextQty: OrderQuantity = item.quantity === quantity ? 1 : quantity;
+    const nextItem: PrepSlotItem = {
+      ...item,
+      quantity: nextQty,
+      lastUsedAt: Date.now(),
+      isNewConjure: false,
+    };
+
+    const nextSlots = [...state.prepSlots];
+    nextSlots[slotIdx] = nextItem;
+    const phrase = formatPrepSlotBilingual(
+      word,
+      nextItem.quantity,
+      nextItem.adjectiveId,
+    ).combined;
+
+    soundEngine.playModifierStamp();
+    set({
+      prepSlots: nextSlots,
+      armedTool: null,
+      liveAnnouncement: `Stamped ${phrase}.`,
+    });
+  },
+
+  applyAdjectiveStampToSlot: (slotId, adjectiveId) => {
+    if (!ADJECTIVES_BY_ID[adjectiveId]) return;
+    const state = get();
+    const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
+    if (slotIdx < 0) return;
+    const item = state.prepSlots[slotIdx];
+    if (!item) return;
+
+    const word = CATALOG_BY_ID[item.wordId];
+    if (!word) return;
+
+    const nextAdj = item.adjectiveId === adjectiveId ? undefined : adjectiveId;
+    const nextItem: PrepSlotItem = {
+      ...item,
+      adjectiveId: nextAdj,
+      lastUsedAt: Date.now(),
+      isNewConjure: false,
+    };
+
+    const nextSlots = [...state.prepSlots];
+    nextSlots[slotIdx] = nextItem;
+    const phrase = formatPrepSlotBilingual(
+      word,
+      nextItem.quantity,
+      nextItem.adjectiveId,
+    ).combined;
+
+    soundEngine.playModifierStamp();
+    set({
+      prepSlots: nextSlots,
+      armedTool: null,
+      liveAnnouncement: `Stamped ${phrase}.`,
+    });
+  },
+
+  tapPrepSlot: (slotId) => {
+    const state = get();
+    const tool = state.armedTool;
+    if (!tool) return;
+
+    if (tool.kind === 'wrap') {
+      state.wrapPrepSlot(slotId);
+      return;
+    }
+    if (tool.kind === 'discard') {
+      state.discardPrepSlot(slotId);
+      return;
+    }
+    if (tool.kind === 'quantity') {
+      state.applyQuantityStampToSlot(slotId, tool.quantity);
+      return;
+    }
+    state.applyAdjectiveStampToSlot(slotId, tool.adjectiveId);
+  },
+
+  wrapPrepSlot: (slotId) => {
+    const state = get();
+    const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
+    if (slotIdx < 0) return;
+    const item = state.prepSlots[slotIdx];
+    if (!item) return;
+
+    const word = CATALOG_BY_ID[item.wordId];
+    if (item.isBoxed) {
       soundEngine.playCounterThud();
-      const word = CATALOG_BY_ID[source.wordId];
       set({
-        liveAnnouncement: `Already 4 ${word ? word.pluralIt : 'slips'} on the counter.`,
+        armedTool: null,
+        liveAnnouncement: `${word ? word.en : 'Order'} is already boxed.`,
       });
       return;
     }
 
-    const nextItems = [...state.counterItems];
-    if (nextItems.length >= MAX_COUNTER_SLOTS) {
-      const neededWords = new Set(
-        state.activeCustomers
-          .filter((c) => c.status === 'waiting' || c.status === 'wrong')
-          .map((c) => c.order.wordId),
-      );
-      const countByWord = new Map<string, number>();
-      for (const item of nextItems) {
-        countByWord.set(item.wordId, (countByWord.get(item.wordId) ?? 0) + 1);
-      }
-      const otherItems = nextItems
-        .filter((item) => item.wordId !== source.wordId)
-        .sort((a, b) => a.lastUsedAt - b.lastUsedAt);
-
-      const evictCandidate =
-        otherItems.find((item) => !neededWords.has(item.wordId)) ??
-        otherItems.find((item) => (countByWord.get(item.wordId) ?? 1) > 1) ??
-        otherItems[0];
-
-      if (!evictCandidate) {
-        soundEngine.playCounterThud();
-        return;
-      }
-      const evictIdx = nextItems.findIndex(
-        (i) => i.slotId === evictCandidate.slotId,
-      );
-      if (evictIdx >= 0) nextItems.splice(evictIdx, 1);
-    }
-
-    const duplicate: CounterItem = {
-      ...makeCounterItem(source.wordId, true, false),
-      variantIndex: source.variantIndex,
-      adjectiveId: source.adjectiveId,
+    const nextSlots = [...state.prepSlots];
+    nextSlots[slotIdx] = {
+      ...item,
+      isBoxed: true,
+      lastUsedAt: Date.now(),
+      isNewConjure: false,
     };
-    nextItems.push(duplicate);
 
-    const word = CATALOG_BY_ID[source.wordId];
-    soundEngine.playStampDuplicate();
+    soundEngine.playBoxWrap();
     set({
-      counterItems: nextItems,
-      liveAnnouncement: `Duplicated ${word ? word.en : source.wordId} onto the counter.`,
+      prepSlots: nextSlots,
+      armedTool: null,
+      liveAnnouncement: `Packed ${word ? word.en : 'order'} in a box.`,
+    });
+  },
+
+  discardPrepSlot: (slotId) => {
+    const state = get();
+    const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
+    if (slotIdx < 0) return;
+    const item = state.prepSlots[slotIdx];
+    if (!item) return;
+
+    const word = CATALOG_BY_ID[item.wordId];
+    const nextSlots = [...state.prepSlots];
+    nextSlots[slotIdx] = null;
+
+    soundEngine.playDiscard();
+    set({
+      prepSlots: nextSlots,
+      armedTool: null,
+      liveAnnouncement: `Discarded ${word ? word.en : 'order'} in the trash.`,
     });
   },
 
@@ -531,7 +668,6 @@ export const useGameStore = create<GameState>((set, get) => ({
           const newcomer = createActiveCustomer(
             pickedRes.picked,
             lane,
-            state.counterItems,
             state.activeShiftNumber,
           );
           nextCustomers = [...nextCustomers, newcomer];
@@ -554,7 +690,6 @@ export const useGameStore = create<GameState>((set, get) => ({
             const newcomer = createActiveCustomer(
               pickedRes.picked,
               lane,
-              state.counterItems,
               state.activeShiftNumber,
             );
             nextCustomers = [...nextCustomers, newcomer];
@@ -601,7 +736,6 @@ export const useGameStore = create<GameState>((set, get) => ({
             const newcomer = createActiveCustomer(
               pickedRes.picked,
               1,
-              curr.counterItems,
               curr.activeShiftNumber,
             );
             remainingActive = [newcomer];
@@ -715,9 +849,18 @@ export const useGameStore = create<GameState>((set, get) => ({
   conjureWord: (wordId, quantity = 1, adjectiveId) => {
     const state = get();
     const word = CATALOG_BY_ID[wordId];
-    if (!word) return;
+    if (!word) return false;
 
-    const targetCount = Math.max(1, Math.min(4, quantity)) as OrderQuantity;
+    const firstEmptyIdx = state.prepSlots.findIndex((s) => s === null);
+    if (firstEmptyIdx === -1) {
+      soundEngine.playCounterThud();
+      set({
+        liveAnnouncement: 'Banco pieno! Consegna o butta un ordine.',
+      });
+      return false;
+    }
+
+    const targetQty = Math.max(1, Math.min(5, quantity)) as OrderQuantity;
     const neededWords = new Set(
       state.activeCustomers
         .filter((c) => c.status === 'waiting' || c.status === 'wrong')
@@ -725,114 +868,27 @@ export const useGameStore = create<GameState>((set, get) => ({
     );
     const isTarget = neededWords.has(wordId);
 
-    const existingCopies = state.counterItems.filter((c) => c.wordId === wordId);
-    const customerNeedsMore = state.activeCustomers.some(
-      (c) =>
-        (c.status === 'waiting' || c.status === 'wrong') &&
-        c.order.wordId === wordId &&
-        c.order.quantity - c.deliveredQty > existingCopies.length,
+    const nextSlots = [...state.prepSlots];
+    nextSlots[firstEmptyIdx] = makePrepSlotItem(
+      wordId,
+      firstEmptyIdx as 0 | 1,
+      targetQty,
+      adjectiveId,
+      !isTarget,
     );
-
-    const pickEvictIndex = (items: CounterItem[]): number => {
-      const otherIndices = items
-        .map((item, index) => ({ item, index }))
-        .filter(({ item }) => item.wordId !== wordId)
-        .sort((a, b) => a.item.lastUsedAt - b.item.lastUsedAt);
-      const preferred = otherIndices.find(
-        ({ item }) => !neededWords.has(item.wordId),
-      );
-      return (preferred ?? otherIndices[0])?.index ?? -1;
-    };
-
-    const nextItems = [...state.counterItems];
-    const now = Date.now();
-
-    if (targetCount === 1) {
-      if (
-        existingCopies.length === 0 ||
-        (customerNeedsMore && existingCopies.length < 4)
-      ) {
-        if (nextItems.length >= MAX_COUNTER_SLOTS) {
-          const evictIdx = pickEvictIndex(nextItems);
-          if (evictIdx >= 0) nextItems.splice(evictIdx, 1);
-          else nextItems.shift();
-        }
-        const slip = makeCounterItem(wordId, true, !isTarget);
-        if (adjectiveId) slip.adjectiveId = adjectiveId;
-        nextItems.push(slip);
-      } else {
-        const refreshId = existingCopies[0].slotId;
-        for (let i = 0; i < nextItems.length; i++) {
-          if (nextItems[i].slotId === refreshId) {
-            nextItems[i] = {
-              ...nextItems[i],
-              adjectiveId,
-              lastUsedAt: now,
-              isNewConjure: true,
-              isUnexpected: !isTarget,
-            };
-          }
-        }
-      }
-    } else {
-      const toAdd = Math.max(0, targetCount - existingCopies.length);
-      if (toAdd === 0) {
-        for (let i = 0; i < nextItems.length; i++) {
-          if (nextItems[i].wordId === wordId) {
-            nextItems[i] = {
-              ...nextItems[i],
-              adjectiveId,
-              lastUsedAt: now,
-              isNewConjure: true,
-            };
-          }
-        }
-      } else {
-        const slotsToFree = Math.max(0, nextItems.length + toAdd - MAX_COUNTER_SLOTS);
-        for (let k = 0; k < slotsToFree; k++) {
-          const evictIdx = pickEvictIndex(nextItems);
-          if (evictIdx >= 0) {
-            nextItems.splice(evictIdx, 1);
-          } else if (nextItems.length > 0) {
-            nextItems.shift();
-          }
-        }
-        for (let i = 0; i < nextItems.length; i++) {
-          if (nextItems[i].wordId === wordId) {
-            nextItems[i] = {
-              ...nextItems[i],
-              adjectiveId,
-              lastUsedAt: now,
-              isNewConjure: true,
-              isUnexpected: !isTarget,
-            };
-          }
-        }
-        const canFit = Math.min(toAdd, MAX_COUNTER_SLOTS - nextItems.length);
-        for (let a = 0; a < canFit; a++) {
-          const slip = makeCounterItem(wordId, true, !isTarget);
-          if (adjectiveId) slip.adjectiveId = adjectiveId;
-          nextItems.push(slip);
-        }
-      }
-    }
 
     soundEngine.playConjure();
     set({
-      counterItems: nextItems,
+      prepSlots: nextSlots,
       registerOpen: false,
-      liveAnnouncement: `Conjured ${targetCount > 1 ? `${targetCount}× ` : ''}${word.en} onto the counter.`,
+      armedTool: null,
+      liveAnnouncement: `Conjured ${targetQty > 1 ? `${targetQty}× ` : ''}${word.en} into Slot ${firstEmptyIdx + 1}.`,
     });
+    return true;
   },
 
   deliverItem: (slotId, targetOrderId) => {
     const state = get();
-
-    // If a Stage 3 paint/steam brush is armed, tapping a counter item tints/warms it!
-    if (state.selectedBrushAdjectiveId && !targetOrderId) {
-      state.applyBrushToSlot(slotId);
-      return;
-    }
 
     const resolvedId = targetOrderId ?? state.focusedOrderId;
     const customer = state.activeCustomers.find((c) => c.order.orderId === resolvedId);
@@ -844,7 +900,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       return;
     }
 
-    const deliveredSlot = state.counterItems.find((c) => c.slotId === slotId);
+    const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
+    const deliveredSlot = slotIdx >= 0 ? state.prepSlots[slotIdx] : null;
     if (!deliveredSlot) return;
 
     const requestedWord = CATALOG_BY_ID[customer.order.wordId];
@@ -853,7 +910,27 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const orderId = customer.order.orderId;
 
-    // Wrong base item -> gentle humorous reaction
+    // 1. Must be wrapped in a box first
+    if (!deliveredSlot.isBoxed) {
+      soundEngine.playWrong();
+      set({
+        activeCustomers: state.activeCustomers.map((c) =>
+          c.order.orderId === orderId
+            ? {
+                ...c,
+                status: 'wrong',
+                reactionMessage: 'Manca la scatola!',
+                reactionSubtext: 'Drag a box onto the slip first!',
+              }
+            : c,
+        ),
+        liveAnnouncement: 'Manca la scatola! Pack the slip in a box first.',
+      });
+      scheduleClearWrongReaction(get, set, orderId);
+      return;
+    }
+
+    // 2. Wrong base item -> gentle humorous reaction
     if (deliveredWord.id !== requestedWord.id) {
       soundEngine.playWrong();
       const wrongPhraseKey = customer.wrongAttempts % 2 === 0 ? 'wrong_1' : 'wrong_2';
@@ -876,101 +953,65 @@ export const useGameStore = create<GameState>((set, get) => ({
         ),
         liveAnnouncement: `Wrong item: ${deliveredWord.en}. Customer asked for ${requestedWord.it}.`,
       });
-
-      setTimeout(() => {
-        const curr = get();
-        const stillWrong = curr.activeCustomers.find(
-          (c) => c.order.orderId === orderId && c.status === 'wrong',
-        );
-        if (!stillWrong) return;
-        set({
-          activeCustomers: curr.activeCustomers.map((c) =>
-            c.order.orderId === orderId
-              ? { ...c, status: 'waiting', reactionMessage: null, reactionSubtext: null }
-              : c,
-          ),
-        });
-      }, 1800);
+      scheduleClearWrongReaction(get, set, orderId);
       return;
     }
 
-    // Stage 3 modifier check (right item, check color/size/temp/condition)
-    if (customer.order.adjectiveId && deliveredSlot.adjectiveId !== customer.order.adjectiveId) {
+    // 3. Quantity stamp check
+    if (deliveredSlot.quantity !== customer.order.quantity) {
       soundEngine.playWrong();
-      const isPl = customer.order.quantity > 1;
-      const adjWord = inflectAdjective(customer.order.adjectiveId, requestedWord.gender, isPl);
-      const prefix = formatAdjectiveWrongPrefix(requestedWord.gender, isPl);
+      const qtyMsg = formatQuantityWrongReaction(
+        customer.order.quantity,
+        requestedWord.gender,
+      );
       set({
         activeCustomers: state.activeCustomers.map((c) =>
           c.order.orderId === orderId
             ? {
                 ...c,
                 status: 'wrong',
-                reactionMessage: `${prefix} ${adjWord}!`,
-                reactionSubtext: 'Tap a modifier stamp below, then tap the slip!',
+                reactionMessage: qtyMsg,
+                reactionSubtext: 'Use the quantity stamps on the left rack!',
               }
             : c,
         ),
+        liveAnnouncement: qtyMsg,
       });
-      setTimeout(() => {
-        const curr = get();
-        const stillWrong = curr.activeCustomers.find(
-          (c) => c.order.orderId === orderId && c.status === 'wrong',
-        );
-        if (!stillWrong) return;
-        set({
-          activeCustomers: curr.activeCustomers.map((c) =>
-            c.order.orderId === orderId
-              ? { ...c, status: 'waiting', reactionMessage: null, reactionSubtext: null }
-              : c,
-          ),
-        });
-      }, 1800);
+      scheduleClearWrongReaction(get, set, orderId);
       return;
     }
 
-    // Helper: consume duplicate slip if multiple copies exist, otherwise refresh last copy
-    const sameWordCount = state.counterItems.filter(
-      (c) => c.wordId === deliveredSlot.wordId,
-    ).length;
-    const consumeOrRefreshCounter = (items: CounterItem[]): CounterItem[] =>
-      sameWordCount > 1
-        ? items.filter((c) => c.slotId !== slotId)
-        : items.map((c) =>
-            c.slotId === slotId
-              ? {
-                  ...c,
-                  lastUsedAt: Date.now(),
-                  isNewConjure: false,
-                  isUnexpected: false,
-                }
-              : c,
-          );
+    // 4. Adjective stamp check (missing, wrong, or unwanted modifier)
+    const expectedAdj = customer.order.adjectiveId ?? undefined;
+    const actualAdj = deliveredSlot.adjectiveId ?? undefined;
+    if (expectedAdj !== actualAdj) {
+      soundEngine.playWrong();
+      const isPl = customer.order.quantity > 1;
+      const reactionMessage = expectedAdj
+        ? `${formatAdjectiveWrongPrefix(requestedWord.gender, isPl)} ${inflectAdjective(expectedAdj, requestedWord.gender, isPl)}!`
+        : formatUnwantedAdjectiveReaction(requestedWord.gender, isPl);
+      const reactionSubtext = expectedAdj
+        ? 'Tap an adjective stamp on the right rack, then tap the slot!'
+        : 'Tap that adjective stamp again to clear it!';
 
-    // Stage 2 plural one-by-one delivery (with rising-pitch chimes)
-    const nextDeliveredQty = Math.min(
-      customer.order.quantity,
-      customer.deliveredQty + 1,
-    );
-    if (nextDeliveredQty < customer.order.quantity) {
-      soundEngine.playMultiItemChime(nextDeliveredQty, customer.order.quantity);
       set({
-        counterItems: consumeOrRefreshCounter(state.counterItems),
         activeCustomers: state.activeCustomers.map((c) =>
           c.order.orderId === orderId
             ? {
                 ...c,
-                deliveredQty: nextDeliveredQty,
-                patienceMs: Math.min(c.maxPatienceMs, c.patienceMs + 3500),
+                status: 'wrong',
+                reactionMessage,
+                reactionSubtext,
               }
             : c,
         ),
-        liveAnnouncement: `Delivered ${nextDeliveredQty} of ${customer.order.quantity} ${requestedWord.pluralIt}.`,
+        liveAnnouncement: reactionMessage,
       });
+      scheduleClearWrongReaction(get, set, orderId);
       return;
     }
 
-    // Complete order!
+    // 5. Complete order & free the prep slot!
     const correctFirstTry = customer.wrongAttempts === 0;
     const prevProgress = state.progressMap[requestedWord.id];
     const wasNew = !prevProgress;
@@ -1008,6 +1049,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     } else {
       soundEngine.playCoin(nextCombo);
     }
+
     const reactionChoices = customer.order.isMattoDaily
       ? (['matto'] as const)
       : (['grazie', 'perfetto', 'bravo'] as const);
@@ -1052,7 +1094,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       ...(adjKey && adjResult ? { [adjKey]: adjResult.next } : {}),
     };
 
-    const updatedCounter = consumeOrRefreshCounter(state.counterItems);
+    const nextSlots = [...state.prepSlots];
+    nextSlots[slotIdx] = null;
 
     const wordResult: DayWordResult = {
       wordId: requestedWord.id,
@@ -1077,7 +1120,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({
       profile: updatedProfile,
       progressMap: updatedProgressMap,
-      counterItems: updatedCounter,
+      prepSlots: nextSlots,
+      armedTool: null,
       combo: nextCombo,
       bestComboToday: nextBestToday,
       coinsEarnedToday: nextCoinsToday,
@@ -1117,7 +1161,6 @@ export const useGameStore = create<GameState>((set, get) => ({
           const newcomer = createActiveCustomer(
             pickedRes.picked,
             1,
-            curr.counterItems,
             curr.activeShiftNumber,
           );
           remainingActive = [newcomer];
@@ -1189,7 +1232,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const fullQueue = generateMarketDayQueue({
       catalog: CATALOG,
       progressMap: state.progressMap,
-      counterWordIds: state.counterItems.map((c) => c.wordId),
+      counterWordIds: getScheduleSeedWordIds(state.progressMap),
       dayNumber: shiftNumber,
       stage: shiftCfg.stage,
       customerCount: shiftCfg.customerCount,
@@ -1199,7 +1242,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const first = fullQueue[0];
     const initialActive = first
-      ? [createActiveCustomer(first, 1, state.counterItems, shiftNumber)]
+      ? [createActiveCustomer(first, 1, shiftNumber)]
       : [];
 
     set({
@@ -1210,10 +1253,12 @@ export const useGameStore = create<GameState>((set, get) => ({
       activeShiftNumber: shiftNumber,
       profile: updatedProfile,
       mattoDailyWordId: mattoWord.id,
+      prepSlots: createEmptyPrepSlots(shiftNumber),
+      shiftAdjectiveIds: computeShiftAdjectives(fullQueue, shiftNumber),
+      armedTool: null,
       pendingQueue: fullQueue.slice(1),
       activeCustomers: initialActive,
       focusedOrderId: first?.orderId ?? null,
-      selectedBrushAdjectiveId: null,
       totalOrdersToday: fullQueue.length,
       servedCountToday: 0,
       walkedOffCountToday: 0,
@@ -1236,7 +1281,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       previousHubView: 'map',
       modalPaused: false,
       registerOpen: false,
-      selectedBrushAdjectiveId: null,
+      armedTool: null,
       daySummary: null,
       activeCustomers: [],
       pendingQueue: [],

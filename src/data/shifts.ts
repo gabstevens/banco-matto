@@ -1,3 +1,6 @@
+import type { CustomerOrder } from '../types/game';
+import { ADJECTIVES_BY_ID, type AdjectiveId } from './adjectives';
+
 export interface ShiftConfig {
   shiftNumber: number;
   title: string;
@@ -120,4 +123,81 @@ export function getShiftConfig(shiftNumber: number): ShiftConfig {
     customerCount: 11,
     rushFromResolved: 1,
   };
+}
+
+export function getPrepSlotCapacity(shiftNumber: number): 1 | 2 {
+  return shiftNumber <= 2 ? 1 : 2;
+}
+
+const DEFAULT_ADJECTIVES: readonly AdjectiveId[] = [
+  'rosso',
+  'grande',
+  'caldo',
+  'freddo',
+  'rotto',
+  'nuovo',
+];
+
+const SHIFT_ADJECTIVE_PRESETS: Record<number, readonly AdjectiveId[]> = {
+  6: ['rosso', 'blu', 'verde', 'giallo', 'nero', 'bianco'],
+  7: ['grande', 'piccolo', 'caldo', 'freddo', 'rosso', 'blu'],
+  8: ['nuovo', 'vecchio', 'rotto', 'sporco', 'caldo', 'freddo'],
+};
+
+const EXTENDED_ADJECTIVES: readonly AdjectiveId[] = [
+  'rosso',
+  'grande',
+  'caldo',
+  'freddo',
+  'rotto',
+  'nuovo',
+  'blu',
+  'verde',
+  'giallo',
+  'piccolo',
+  'sporco',
+  'vecchio',
+  'nero',
+  'bianco',
+];
+
+export function computeShiftAdjectives(
+  orders: Pick<CustomerOrder, 'adjectiveId'>[],
+  shiftNumber: number,
+): AdjectiveId[] {
+  const chosen: AdjectiveId[] = [];
+  const seen = new Set<AdjectiveId>();
+
+  for (const order of orders) {
+    const id = order.adjectiveId as AdjectiveId | undefined;
+    if (id && ADJECTIVES_BY_ID[id] && !seen.has(id)) {
+      seen.add(id);
+      chosen.push(id);
+    }
+  }
+
+  const preset =
+    shiftNumber <= 5
+      ? DEFAULT_ADJECTIVES
+      : (SHIFT_ADJECTIVE_PRESETS[shiftNumber] ?? EXTENDED_ADJECTIVES);
+
+  for (const id of preset) {
+    if (chosen.length >= 6) break;
+    if (!seen.has(id)) {
+      seen.add(id);
+      chosen.push(id);
+    }
+  }
+
+  if (chosen.length < 4) {
+    for (const id of DEFAULT_ADJECTIVES) {
+      if (chosen.length >= 4) break;
+      if (!seen.has(id)) {
+        seen.add(id);
+        chosen.push(id);
+      }
+    }
+  }
+
+  return chosen;
 }

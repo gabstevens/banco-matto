@@ -30,7 +30,6 @@ export function SpeechBubble({
   const {
     order,
     status,
-    deliveredQty,
     peekedPicture,
     revealedVipText,
     usedBubbleHint,
@@ -165,19 +164,6 @@ export function SpeechBubble({
                   } ${isFocused ? 'text-[#3B2316]' : 'text-[#6A5549]'}`}
                 >
                   {phraseText}
-                  {order.quantity > 1 && (
-                    <motion.span
-                      key={deliveredQty}
-                      initial={{ scale: 1.35 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                      className={`ml-1.5 inline-flex items-center rounded-full border border-[#3B2316] px-1.5 py-0 text-[10px] font-black text-[#3B2316] align-middle ${
-                        deliveredQty > 0 ? 'bg-[#FFE08A]' : 'bg-[#F4E3C5]'
-                      }`}
-                    >
-                      {deliveredQty}/{order.quantity}
-                    </motion.span>
-                  )}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 py-0.5">

@@ -9,6 +9,7 @@ interface CustomerQueueStageProps {
   focusedOrderId: string | null;
   hoveredOrderId: string | null;
   registerOpen: boolean;
+  isKeyboardOpen?: boolean;
   onFocusCustomer: (orderId: string) => void;
   onReplayAudio: (slow?: boolean, orderId?: string) => void;
   onPeekOrHint: (orderId?: string) => void;
@@ -20,6 +21,7 @@ export function CustomerQueueStage({
   focusedOrderId,
   hoveredOrderId,
   registerOpen,
+  isKeyboardOpen = false,
   onFocusCustomer,
   onReplayAudio,
   onPeekOrHint,
@@ -38,7 +40,11 @@ export function CustomerQueueStage({
         : 'lg';
 
   return (
-    <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-end px-2.5 sm:px-3.5 pt-1 pb-0">
+    <main
+      className={`relative z-10 min-h-0 flex flex-col justify-end px-2.5 sm:px-3.5 pt-1 pb-0 ${
+        registerOpen ? 'shrink-0' : 'flex-1'
+      }`}
+    >
       {/* 1–3 Side-by-Side Customers standing right behind the counter */}
       <div className="w-full flex items-end justify-center gap-1.5 sm:gap-2 min-h-0">
         {ordered.map((c) => {
@@ -121,25 +127,27 @@ export function CustomerQueueStage({
                 )}
               </AnimatePresence>
 
-              {/* Clickable paper-doll standing behind the counter */}
-              <button
-                type="button"
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => onFocusCustomer(c.order.orderId)}
-                className="flex flex-col items-center focus-visible:rounded-xl"
-                aria-label={
-                  isFocused
-                    ? `Active customer asking for ${word.it}`
-                    : `Focus customer asking for ${word.it}`
-                }
-              >
-                <PaperDollSvg
-                  appearance={c.order.appearance}
-                  mood={mood}
-                  isDropHighlighted={isDropHovered}
-                  size={dollSize}
-                />
-              </button>
+              {/* Clickable paper-doll standing behind the counter (hidden when mobile keyboard is open) */}
+              {!(registerOpen && isKeyboardOpen) && (
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() => onFocusCustomer(c.order.orderId)}
+                  className="flex flex-col items-center focus-visible:rounded-xl"
+                  aria-label={
+                    isFocused
+                      ? `Active customer asking for ${word.it}`
+                      : `Focus customer asking for ${word.it}`
+                  }
+                >
+                  <PaperDollSvg
+                    appearance={c.order.appearance}
+                    mood={mood}
+                    isDropHighlighted={isDropHovered}
+                    size={dollSize}
+                  />
+                </button>
+              )}
             </motion.div>
           );
         })}

@@ -1,6 +1,11 @@
 import { ADJECTIVES, type AdjectiveId } from '../data/adjectives';
 import catalogJson from '../data/catalog.json';
-import type { MatchSuggestion, OrderQuantity, VocabWord } from '../types/game';
+import type {
+  MatchSuggestion,
+  OrderQuantity,
+  VocabWord,
+  WordProgress,
+} from '../types/game';
 
 export interface ParsedRegisterQuery {
   quantity: OrderQuantity;
@@ -16,6 +21,7 @@ const WORD_QUANTITIES: Record<string, OrderQuantity> = {
   two: 2,
   three: 3,
   four: 4,
+  five: 5,
 };
 
 interface AdjTermEntry {
@@ -176,13 +182,13 @@ export function parseQuantityAndQuery(rawInput: string): ParsedRegisterQuery {
 
   const digitMatch = /^(\d+)\s*[x×]?\s+(.*)$/.exec(cleaned);
   if (digitMatch) {
-    quantity = Math.max(1, Math.min(4, Number(digitMatch[1]))) as OrderQuantity;
+    quantity = Math.max(1, Math.min(5, Number(digitMatch[1]))) as OrderQuantity;
     hasExplicitQty = true;
     remainder = digitMatch[2];
   } else {
     const digitOnly = /^(\d+)\s*[x×]?$/.exec(cleaned);
     if (digitOnly) {
-      quantity = Math.max(1, Math.min(4, Number(digitOnly[1]))) as OrderQuantity;
+      quantity = Math.max(1, Math.min(5, Number(digitOnly[1]))) as OrderQuantity;
       return {
         quantity,
         hasExplicitQty: true,
@@ -190,13 +196,13 @@ export function parseQuantityAndQuery(rawInput: string): ParsedRegisterQuery {
         term: '',
       };
     }
-    const wordMatch = /^(one|two|three|four)\s+(.*)$/.exec(cleaned);
+    const wordMatch = /^(one|two|three|four|five)\s+(.*)$/.exec(cleaned);
     if (wordMatch) {
       quantity = WORD_QUANTITIES[wordMatch[1]];
       hasExplicitQty = true;
       remainder = wordMatch[2];
-    } else if (/^(one|two|three|four)\s+$/.test(rawLower.trimStart())) {
-      const m = /^(one|two|three|four)/.exec(rawLower.trimStart())!;
+    } else if (/^(one|two|three|four|five)\s+$/.test(rawLower.trimStart())) {
+      const m = /^(one|two|three|four|five)/.exec(rawLower.trimStart())!;
       quantity = WORD_QUANTITIES[m[1]];
       return {
         quantity,
@@ -425,4 +431,144 @@ export function resolveExactOrBest(
   if (top.matchType === 'prefix' && term.length >= 3) return top;
   if (top.matchType === 'fuzzy' && top.score >= 400) return top;
   return null;
+}
+
+export function filterRegisterWords(
+  rawQuery: string,
+  catalog: VocabWord[],
+): VocabWord[] {
+  const { term } = parseQuantityAndQuery(rawQuery);
+  const byId = new Map(catalog.map((w) => [w.id, w]));
+
+  if (!term) {
+    return [...catalog].sort((a, b) => a.en.localeCompare(b.en));
+  }
+
+  const matchesSubstring = (word: VocabWord): boolean => {
+    const normEn = normalizeEnglish(word.en);
+    if (normEn.includes(term)) return true;
+    return word.synonyms.some((syn) => normalizeEnglish(syn).includes(term));
+  };
+
+  if (term.length === 1) {
+    const prefixMatches: VocabWord[] = [];
+    const substringMatches: VocabWord[] = [];
+    for (const word of catalog) {
+      const normEn = normalizeEnglish(word.en);
+      const hasPrefix =
+        normEn.startsWith(term) ||
+        word.synonyms.some((syn) => normalizeEnglish(syn).startsWith(term));
+      if (hasPrefix) {
+        prefixMatches.push(word);
+      } else if (matchesSubstring(word)) {
+        substringMatches.push(word);
+      }
+    }
+    prefixMatches.sort((a, b) => a.en.localeCompare(b.en));
+    substringMatches.sort((a, b) => a.en.localeCompare(b.en));
+    return [...prefixMatches, ...substringMatches];
+  }
+
+  const rankedIds = new Set<string>();
+  const ordered: VocabWord[] = [];
+  for (const sug of getSuggestions(rawQuery, catalog, catalog.length)) {
+    const w = byId.get(sug.wordId);
+    if (w && !rankedIds.has(w.id)) {
+      rankedIds.add(w.id);
+      ordered.push(w);
+    }
+  }
+
+  const extra = catalog
+    .filter((w) => !rankedIds.has(w.id) && matchesSubstring(w))
+    .sort((a, b) => a.en.localeCompare(b.en));
+
+  return [...ordered, ...extra];
+}
+
+export const REGISTER_CATEGORY_META: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'food', label: 'Food' },
+  { id: 'animal', label: 'Animals' },
+  { id: 'home', label: 'Home' },
+  { id: 'everyday', label: 'Everyday' },
+  { id: 'clothing', label: 'Clothing' },
+  { id: 'nature', label: 'Nature' },
+  { id: 'town', label: 'Travel' },
+  { id: 'music', label: 'Music' },
+  { id: 'matto', label: 'Matto' },
+];
+
+export interface RegisterCategoryPill {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export function getAvailableRegisterCategories(
+  catalog: VocabWord[],
+  progressMap: Record<string, WordProgress>,
+): RegisterCategoryPill[] {
+  const counts = new Map<string, number>();
+  let totalUnlocked = 0;
+
+  for (const w of catalog) {
+    if (!progressMap[w.id]) continue;
+    totalUnlocked += 1;
+    counts.set(w.category, (counts.get(w.category) ?? 0) + 1);
+  }
+
+  if (totalUnlocked === 0) return [];
+
+  const result: RegisterCategoryPill[] = [
+    { id: 'all', label: 'All', count: totalUnlocked },
+  ];
+  const seen = new Set<string>();
+
+  for (const meta of REGISTER_CATEGORY_META) {
+    const count = counts.get(meta.id) ?? 0;
+    if (count > 0) {
+      result.push({ id: meta.id, label: meta.label, count });
+      seen.add(meta.id);
+    }
+  }
+
+  for (const [cat, count] of counts) {
+    if (!seen.has(cat) && count > 0) {
+      result.push({
+        id: cat,
+        label: cat.charAt(0).toUpperCase() + cat.slice(1),
+        count,
+      });
+    }
+  }
+
+  return result;
+}
+
+export function getRegisterDisplayWords(input: {
+  query: string;
+  category: string;
+  catalog: VocabWord[];
+  progressMap: Record<string, WordProgress>;
+}): { mode: 'unlocked' | 'search'; words: VocabWord[] } {
+  const { query, category, catalog, progressMap } = input;
+  if (query.trim().length > 0) {
+    return {
+      mode: 'search',
+      words: filterRegisterWords(query, catalog),
+    };
+  }
+
+  const words = catalog
+    .filter(
+      (w) =>
+        Boolean(progressMap[w.id]) &&
+        (category === 'all' || w.category === category),
+    )
+    .sort((a, b) => a.en.localeCompare(b.en));
+
+  return {
+    mode: 'unlocked',
+    words,
+  };
 }

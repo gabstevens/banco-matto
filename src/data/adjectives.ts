@@ -369,6 +369,93 @@ export const STAGE_3_PLURAL_ADJ_ORDERS: Stage3PluralAdjOrder[] = [
   { wordId: 'pizza', quantity: 2, adjectiveId: 'caldo' },
 ];
 
+export const ITALIAN_NUMBERS: Record<OrderQuantity, string> = {
+  1: 'uno',
+  2: 'due',
+  3: 'tre',
+  4: 'quattro',
+  5: 'cinque',
+};
+
+export const ENGLISH_NUMBERS: Record<OrderQuantity, string> = {
+  1: 'one',
+  2: 'two',
+  3: 'three',
+  4: 'four',
+  5: 'five',
+};
+
+export const QUANTITY_STAMPS = [
+  { quantity: 2 as const, it: 'due', badge: '×2' },
+  { quantity: 3 as const, it: 'tre', badge: '×3' },
+  { quantity: 4 as const, it: 'quattro', badge: '×4' },
+  { quantity: 5 as const, it: 'cinque', badge: '×5' },
+] as const;
+
+export function formatStampTooltip(
+  stamp:
+    | { kind: 'quantity'; quantity: OrderQuantity }
+    | { kind: 'adjective'; adjectiveId: string },
+): string {
+  if (stamp.kind === 'quantity') {
+    return `${ITALIAN_NUMBERS[stamp.quantity]} • ${ENGLISH_NUMBERS[stamp.quantity]}`;
+  }
+  const spec = ADJECTIVES_BY_ID[stamp.adjectiveId];
+  if (!spec) return stamp.adjectiveId;
+  return `${formatAdjectiveDictionaryLabel(spec)} • ${spec.en}`;
+}
+
+export function pluralizeEnglish(en: string): string {
+  const lower = en.trim().toLowerCase();
+  if (lower === 'grapes' || lower === 'glasses' || lower === 'fish') {
+    return en;
+  }
+  if (lower === 'potato') return 'potatoes';
+  if (lower === 'octopus') return 'octopuses';
+  if (/(?:ch|sh|x)$/i.test(lower)) return `${en}es`;
+  if (/[^aeiou]y$/i.test(lower)) return `${en.slice(0, -1)}ies`;
+  return `${en}s`;
+}
+
+export function formatPrepSlotBilingual(
+  word: Pick<VocabWord, 'id' | 'articleDef' | 'it' | 'pluralIt' | 'gender' | 'en'>,
+  quantity: OrderQuantity = 1,
+  adjectiveId?: string,
+): { it: string; en: string; combined: string } {
+  const adjSpec = adjectiveId ? ADJECTIVES_BY_ID[adjectiveId] : undefined;
+  const isPlural = quantity > 1 || word.id === 'occhiali';
+  const adjIt = adjSpec ? inflectAdjective(adjSpec.id, word.gender, isPlural) : '';
+  const adjEn = adjSpec ? adjSpec.en : '';
+
+  if (quantity === 1) {
+    const it = `${word.articleDef}${word.it}${adjIt ? ` ${adjIt}` : ''}`;
+    const en = `${adjEn ? `${adjEn} ` : ''}${word.en}`;
+    return { it, en, combined: `${it} • ${en}` };
+  }
+
+  const it = `${ITALIAN_NUMBERS[quantity]} ${word.pluralIt}${adjIt ? ` ${adjIt}` : ''}`;
+  const en = `${quantity} ${adjEn ? `${adjEn} ` : ''}${pluralizeEnglish(word.en)}`;
+  return { it, en, combined: `${it} • ${en}` };
+}
+
+export function formatQuantityWrongReaction(
+  expectedQty: OrderQuantity,
+  gender: Gender,
+): string {
+  if (expectedQty === 1) {
+    return gender === 'f' ? 'Ne vorrei solo una!' : 'Ne vorrei solo uno!';
+  }
+  return `Ne vorrei ${ITALIAN_NUMBERS[expectedQty]}!`;
+}
+
+export function formatUnwantedAdjectiveReaction(
+  gender: Gender,
+  plural: boolean,
+): string {
+  if (plural) return gender === 'f' ? 'Le vorrei normali!' : 'Li vorrei normali!';
+  return gender === 'f' ? 'La vorrei normale!' : 'Lo vorrei normale!';
+}
+
 export function inflectAdjective(
   adjId: string,
   gender: Gender,
@@ -398,7 +485,8 @@ export function formatOrderShortItalian(
   adjectiveId?: string,
 ): string {
   if (quantity > 1) {
-    const numWord = quantity === 2 ? 'Due' : quantity === 3 ? 'Tre' : 'Quattro';
+    const numRaw = ITALIAN_NUMBERS[quantity];
+    const numWord = numRaw.charAt(0).toUpperCase() + numRaw.slice(1);
     if (adjectiveId) {
       return `${numWord} ${word.pluralIt} ${inflectAdjective(adjectiveId, word.gender, true)}!`;
     }
@@ -418,7 +506,7 @@ export function formatOrderFullItalian(
   adjectiveId?: string,
 ): string {
   if (quantity > 1) {
-    const numWord = quantity === 2 ? 'due' : quantity === 3 ? 'tre' : 'quattro';
+    const numWord = ITALIAN_NUMBERS[quantity];
     if (adjectiveId) {
       return `Vorrei ${numWord} ${word.pluralIt} ${inflectAdjective(adjectiveId, word.gender, true)}!`;
     }
@@ -439,6 +527,7 @@ export function getOrderAudioClipId(
   if (quantity === 2) return `${wordId}_pl2`;
   if (quantity === 3) return `${wordId}_pl3`;
   if (quantity === 4) return `${wordId}_pl4`;
+  if (quantity === 5) return `${wordId}_pl5`;
   if (adjectiveId) return `${wordId}_adj_${adjectiveId}`;
   return `${wordId}_req`;
 }
