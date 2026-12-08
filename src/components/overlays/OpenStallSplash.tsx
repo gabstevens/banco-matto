@@ -2,6 +2,7 @@ import { Sparkles, Volume2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
+import { assetUrl } from '../../utils/assetUrl';
 import { QuickDrawSvg } from '../sketch/QuickDrawSvg';
 
 interface OpenStallSplashProps {
@@ -25,7 +26,7 @@ export function OpenStallSplash({
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center px-5 overflow-hidden bg-[#F6E8D2]">
       {/* Sunlit piazza market illustration backdrop */}
       <img
-        src="/images/piazza-bg.webp"
+        src={assetUrl('/images/piazza-bg.webp')}
         alt=""
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover object-center opacity-50"
@@ -59,7 +60,7 @@ export function OpenStallSplash({
         className="relative z-10 w-full max-w-[380px] rounded-3xl bg-[#FFFDF5]/96 border-2 border-[#3B2316] p-5 shadow-2xl text-center"
       >
         <img
-          src="/icons/icon-rounded.png"
+          src={assetUrl('/icons/icon-rounded.png')}
           alt="Banco Matto cat shopkeeper"
           className="w-20 h-20 mx-auto mb-2.5 drop-shadow-md select-none"
         />
@@ -70,9 +71,9 @@ export function OpenStallSplash({
           Banco Matto
         </h1>
         <p className="mt-2 text-sm font-semibold text-[#5C3824] leading-relaxed">
-          Serve quirky Piazza customers! Drag sketches to any customer, tap a slip to
-          duplicate it for multiples, or type English into the{' '}
-          <strong>Magic Register</strong> to conjure items.
+          Serve quirky Piazza customers! Look up English words in the{' '}
+          <strong>Magic Register</strong>, stamp numbers and adjectives onto slips,
+          pack them in boxes, and serve!
         </p>
 
         {mattoWord && (

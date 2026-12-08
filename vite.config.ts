@@ -79,7 +79,12 @@ function versionManifestPlugin(): Plugin {
   };
 }
 
+const rawBase = process.env.VITE_BASE_PATH || '/';
+const baseWithLeading = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
+const base = baseWithLeading.endsWith('/') ? baseWithLeading : `${baseWithLeading}/`;
+
 export default defineConfig({
+  base,
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
     __BUILD_DATE__: JSON.stringify(buildDate),
@@ -111,7 +116,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,webp,jpg,woff2,mp3,json}'],
         globIgnores: ['**/version.json', 'version.json', 'photos/**'],
-        navigateFallbackDenylist: [/^\/version\.json/],
+        navigateFallbackDenylist: [/\/version\.json/],
         runtimeCaching: [
           {
             urlPattern: /\/version\.json(\?.*)?$/,

@@ -18,6 +18,7 @@ import { soundEngine } from '../../engine/audio';
 import { genderAccent } from '../../engine/italian';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
 import type { WordDetailEntry, WordProgress } from '../../types/game';
+import { assetUrl } from '../../utils/assetUrl';
 import { AdjectiveBadge } from '../sketch/AdjectiveBadge';
 import { QuickDrawSvg } from '../sketch/QuickDrawSvg';
 import { ModalDialog } from './ModalDialog';
@@ -486,7 +487,7 @@ export function WordDetailModal({
                           className="rounded-xl overflow-hidden border border-[#DECAB0] bg-[#FAF3E3]"
                         >
                           <img
-                            src={photo.url}
+                            src={assetUrl(photo.url)}
                             alt={`Real photo of ${word.en} (${word.it})`}
                             loading="lazy"
                             decoding="async"
@@ -517,7 +518,7 @@ export function WordDetailModal({
                 <div className="flex items-center gap-2 rounded-xl bg-[#FAF3E3] px-3 py-2 border border-[#E5D3B5]">
                   <AdjectiveBadge adjectiveId={adj.id} size="sm" />
                   <p className="text-[11px] font-semibold text-[#5C3824]">
-                    Applies automatically when conjured or stamped in Stage 3!
+                    Stamp it from the right drawer onto any prep slip!
                   </p>
                 </div>
               )}

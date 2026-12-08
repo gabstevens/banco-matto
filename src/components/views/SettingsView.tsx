@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatBuildDate } from '../../engine/version';
 import { useAppUpdate } from '../../hooks/useAppUpdate';
+import { assetUrl } from '../../utils/assetUrl';
 
 interface SettingsViewProps {
   muted: boolean;
@@ -71,7 +72,7 @@ export function SettingsView({ muted, onToggleMute, onBack }: SettingsViewProps)
         >
           <div className="flex items-center gap-3">
             <img
-              src="/icons/icon-rounded.png"
+              src={assetUrl('/icons/icon-rounded.png')}
               alt="Banco Matto icon"
               className="w-12 h-12 rounded-2xl shrink-0 shadow-xs select-none"
             />

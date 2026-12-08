@@ -1,4 +1,5 @@
 import type { Gender } from '../types/game';
+import { assetUrl } from '../utils/assetUrl';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -127,8 +128,9 @@ class SoundEngine {
     const ctx = this.ensureCtx();
     if (!ctx) return;
 
+    const resolvedSrc = assetUrl(src);
     const seq = ++this.playSeq;
-    const buffer = await this.loadAudioBuffer(src, ctx);
+    const buffer = await this.loadAudioBuffer(resolvedSrc, ctx);
     if (seq !== this.playSeq || this.muted) return;
 
     if (buffer) {
@@ -364,6 +366,64 @@ class SoundEngine {
     chime.connect(chimeGain).connect(ctx.destination);
     chime.start(chimeStart);
     chime.stop(chimeStart + 0.12);
+  }
+
+  playBoxWrap(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Crisp filtered noise burst evoking brown kraft paper fold
+    const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * 0.11));
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp((-i / sampleCount) * 3.2);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1600, now);
+    filter.Q.setValueAtTime(1.1, now);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.11, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    noise.connect(filter).connect(noiseGain).connect(ctx.destination);
+    noise.start(now);
+
+    // Warm dual cardboard parcel seal tap
+    [0.055, 0.115].forEach((offset, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + offset;
+      osc.frequency.setValueAtTime(idx === 0 ? 220 : 290, t);
+      osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 115 : 155, t + 0.045);
+      gain.gain.setValueAtTime(0.085, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.055);
+    });
+  }
+
+  playDiscard(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Paper crumple sweep + soft bin thump
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(82, now + 0.11);
+    gain.gain.setValueAtTime(0.095, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
   }
 
   playCounterThud(): void {

@@ -1,3 +1,5 @@
+import { assetUrl } from '../../utils/assetUrl';
+
 interface CeramicWallProps {
   progressRatio: number; // 0 (morning) -> 1 (golden sunset)
 }
@@ -18,7 +20,7 @@ export function CeramicWall({ progressRatio }: CeramicWallProps) {
     >
       {/* Hand-illustrated Italian piazza market backdrop */}
       <img
-        src="/images/piazza-bg.webp"
+        src={assetUrl('/images/piazza-bg.webp')}
         alt=""
         className="w-full h-full object-cover object-[center_26%]"
       />

@@ -6,6 +6,7 @@ import {
   isVersionDifferent,
   type RemoteVersionManifest,
 } from '../engine/version';
+import { assetUrl } from '../utils/assetUrl';
 
 export type AppUpdateStatus =
   | 'idle'
@@ -53,7 +54,7 @@ let userInitiatedUpdate = false;
 let dismissedVersionKey: string | null = null;
 
 async function fetchRemoteManifest(): Promise<RemoteVersionManifest> {
-  const res = await fetch(`/version.json?t=${Date.now()}`, {
+  const res = await fetch(`${assetUrl('version.json')}?t=${Date.now()}`, {
     cache: 'no-store',
     headers: { 'Cache-Control': 'no-cache' },
   });
@@ -186,7 +187,10 @@ export const useAppUpdateStore = create<AppUpdateState>((set, get) => ({
     };
 
     void navigator.serviceWorker
-      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+      .register(assetUrl('sw.js'), {
+        scope: import.meta.env.BASE_URL || '/',
+        updateViaCache: 'none',
+      })
       .then((reg) => {
         swRegistration = reg as unknown as SwRegLike;
 

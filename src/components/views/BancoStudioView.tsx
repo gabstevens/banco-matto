@@ -4,6 +4,7 @@ import { getWoodTheme, STALL_UPGRADES } from '../../data/upgrades';
 import { soundEngine } from '../../engine/audio';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
 import type { PlayerProfile, UpgradeSlot } from '../../types/game';
+import { assetUrl } from '../../utils/assetUrl';
 import { QuickDrawSvg } from '../sketch/QuickDrawSvg';
 import { AWNING_PALETTES } from '../stall/Awning';
 import { ComeBell } from '../stall/ComeBell';
@@ -92,7 +93,7 @@ export function BancoStudioView({
         {/* Piazza window with scalloped awning valance + Matto bonus chalk card */}
         <div className="relative h-[126px] overflow-hidden border-b-2 border-[#3B2316]">
           <img
-            src="/images/piazza-bg.webp"
+            src={assetUrl('/images/piazza-bg.webp')}
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover object-center opacity-80"
