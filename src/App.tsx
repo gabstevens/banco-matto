@@ -23,6 +23,7 @@ import {
   PIAZZAS_BY_ID,
   resolveGameplayPiazzaId,
 } from './data/piazzas';
+import { STALL_UPGRADES } from './data/upgrades';
 import { soundEngine } from './engine/audio';
 import { isRushWave } from './engine/scheduler';
 import { useAppUpdate } from './hooks/useAppUpdate';
@@ -33,6 +34,7 @@ import {
 } from './hooks/usePointerDrag';
 import { useVisualViewport } from './hooks/useVisualViewport';
 import { CATALOG_BY_ID, useGameStore } from './store/useGameStore';
+import type { PiazzaSlot, TryOnPreview } from './types/game';
 
 export function App() {
   const {
@@ -109,6 +111,7 @@ export function App() {
   const [muted, setMuted] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
   const [bancoPreviewPiazzaId, setBancoPreviewPiazzaId] = useState<string | null>(null);
+  const [tryOnPreview, setTryOnPreview] = useState<TryOnPreview | null>(null);
   const customerDropRefs = useRef<Map<string, HTMLElement>>(new Map());
   const prepSlotDropRefs = useRef<Map<string, HTMLElement>>(new Map());
   const trashDropRef = useRef<HTMLElement | null>(null);
@@ -263,9 +266,70 @@ export function App() {
     setModalPaused(false);
   };
 
+  useEffect(() => {
+    if (isPlayingShift || activeView !== 'banco') {
+      setTryOnPreview(null);
+    }
+  }, [isPlayingShift, activeView]);
+
   const handleExitToMap = () => {
     setPauseOpen(false);
     exitShiftToMap();
+  };
+
+  const handleSelectPreviewPiazza = (nextPiazzaId: string) => {
+    setBancoPreviewPiazzaId(nextPiazzaId);
+    setTryOnPreview((prev) =>
+      prev?.kind === 'piazza' && prev.piazzaId !== nextPiazzaId ? null : prev,
+    );
+  };
+
+  const handleTryOn = (preview: TryOnPreview | null) => {
+    if (preview?.kind === 'piazza') {
+      if (!isPiazzaUnlockedForProfile(preview.piazzaId, profile)) return;
+      setBancoPreviewPiazzaId(preview.piazzaId);
+    }
+    setTryOnPreview(preview);
+  };
+
+  const handleBuyOrEquipUpgrade = async (upgradeId: string) => {
+    await buyOrEquipUpgrade(upgradeId);
+    const upgrade = STALL_UPGRADES.find((u) => u.id === upgradeId);
+    if (!upgrade) return;
+    const latest = useGameStore.getState().profile;
+    const equippedAfter =
+      upgrade.slot === 'awning'
+        ? latest.equippedAwning === upgradeId
+        : upgrade.slot === 'tiles'
+          ? latest.equippedTiles === upgradeId
+          : upgrade.slot === 'wood'
+            ? latest.equippedWood === upgradeId
+            : latest.equippedTrinket === upgradeId;
+    if (equippedAfter) {
+      setTryOnPreview((prev) =>
+        prev?.kind === 'banco' && prev.slot === upgrade.slot ? null : prev,
+      );
+    }
+  };
+
+  const handleBuyOrEquipPiazzaDecoration = async (
+    piazzaId: string,
+    slot: PiazzaSlot,
+    decId: string,
+  ) => {
+    await buyOrEquipPiazzaDecoration(piazzaId, slot, decId);
+    const latest = useGameStore.getState().profile;
+    const placedAfter =
+      latest.equippedPiazzaDecorations?.[piazzaId]?.[slot] === decId;
+    if (placedAfter || latest.unlockedPiazzaDecorations.includes(decId)) {
+      setTryOnPreview((prev) =>
+        prev?.kind === 'piazza' &&
+        prev.piazzaId === piazzaId &&
+        prev.slot === slot
+          ? null
+          : prev,
+      );
+    }
   };
 
   if (!hydrated) {
@@ -315,6 +379,23 @@ export function App() {
     : activeView === 'banco'
       ? effectiveBancoPreviewPiazzaId
       : defaultBancoPiazzaId;
+  const isBancoActive = !isPlayingShift && activeView === 'banco';
+  const displayedAwning =
+    isBancoActive &&
+    tryOnPreview?.kind === 'banco' &&
+    tryOnPreview.slot === 'awning'
+      ? tryOnPreview.upgradeId
+      : profile.equippedAwning;
+  const basePiazzaDecorations = profile.equippedPiazzaDecorations?.[displayedPiazzaId];
+  const displayedPiazzaDecorations =
+    isBancoActive &&
+    tryOnPreview?.kind === 'piazza' &&
+    tryOnPreview.piazzaId === displayedPiazzaId
+      ? {
+          ...(basePiazzaDecorations ?? {}),
+          [tryOnPreview.slot]: tryOnPreview.decorationId,
+        }
+      : basePiazzaDecorations;
   const activeComicBeatId = pendingComicBeatId ?? replayingComicBeatId;
   const isReplayingComic = Boolean(!pendingComicBeatId && replayingComicBeatId);
 
@@ -342,13 +423,13 @@ export function App() {
       {/* Active Piazza Backdrop + 3 Customization Layers + Wood Frame Posts */}
       <CeramicWall
         piazzaId={displayedPiazzaId}
-        equippedDecorations={profile.equippedPiazzaDecorations?.[displayedPiazzaId]}
+        equippedDecorations={displayedPiazzaDecorations}
         progressRatio={progressRatio}
       />
 
       {/* Top Awning Signboard Bar */}
       <Awning
-        equippedAwning={profile.equippedAwning}
+        equippedAwning={displayedAwning}
         isPlayingShift={isPlayingShift}
         shiftNumber={activeShiftNumber}
         shiftId={activeShiftId}
@@ -456,10 +537,12 @@ export function App() {
             <BancoStudioView
               profile={profile}
               previewPiazzaId={effectiveBancoPreviewPiazzaId}
-              onSelectPreviewPiazza={setBancoPreviewPiazzaId}
-              onBuyOrEquip={(id) => void buyOrEquipUpgrade(id)}
+              tryOnPreview={tryOnPreview}
+              onTryOn={handleTryOn}
+              onSelectPreviewPiazza={handleSelectPreviewPiazza}
+              onBuyOrEquip={(id) => void handleBuyOrEquipUpgrade(id)}
               onBuyOrEquipPiazzaDecoration={(piazzaId, slot, decId) =>
-                void buyOrEquipPiazzaDecoration(piazzaId, slot, decId)
+                void handleBuyOrEquipPiazzaDecoration(piazzaId, slot, decId)
               }
             />
           )}

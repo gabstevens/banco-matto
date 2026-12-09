@@ -84,7 +84,7 @@ body {
     padding: 0;
     background: transparent;
     max-width: min(94dvw, 440px);
-    max-height: 88dvh;
+    max-height: min(92dvh, calc(var(--vvh, var(--app-height)) - 1.5rem));
   }
 
   dialog::backdrop {

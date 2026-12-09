@@ -226,6 +226,10 @@ export interface MatchSuggestion {
 
 export type UpgradeSlot = 'awning' | 'tiles' | 'wood' | 'trinket';
 
+export type TryOnPreview =
+  | { kind: 'banco'; slot: UpgradeSlot; upgradeId: string }
+  | { kind: 'piazza'; piazzaId: string; slot: PiazzaSlot; decorationId: string };
+
 export interface StallUpgrade {
   id: string;
   slot: UpgradeSlot;

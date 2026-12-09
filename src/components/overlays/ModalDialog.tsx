@@ -5,6 +5,7 @@ interface ModalDialogProps {
   onClose: () => void;
   labelledBy: string;
   closedByAny?: boolean;
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -19,6 +20,7 @@ export function ModalDialog({
   onClose,
   labelledBy,
   closedByAny = true,
+  className,
   children,
 }: ModalDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -88,7 +90,7 @@ export function ModalDialog({
       ref={ref}
       aria-labelledby={labelledBy}
       {...(closedByAny ? { closedby: 'any' } : {})}
-      className="w-[min(92dvw,410px)] rounded-3xl bg-[#FFF8EE] text-[#2C1D16] border-2 border-[#D4B48C] shadow-2xl overflow-hidden"
+      className={`${className ?? 'w-[min(92dvw,410px)]'} rounded-3xl bg-[#FFF8EE] text-[#2C1D16] border-2 border-[#D4B48C] shadow-2xl overflow-hidden`}
     >
       {children}
     </dialog>

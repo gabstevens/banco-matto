@@ -3,22 +3,25 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Lock,
   MapPin,
   Paintbrush,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { QUANTITY_STAMPS, type AdjectiveId } from '../../data/adjectives';
 import {
   isPiazzaUnlockedForProfile,
+  PIAZZA_DECORATIONS_BY_ID,
   PIAZZAS,
   PIAZZAS_BY_ID,
 } from '../../data/piazzas';
-import { getWoodTheme } from '../../data/upgrades';
+import { getWoodTheme, STALL_UPGRADES } from '../../data/upgrades';
 import { soundEngine } from '../../engine/audio';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
-import type { PiazzaSlot, PlayerProfile } from '../../types/game';
+import type { PiazzaSlot, PlayerProfile, TryOnPreview } from '../../types/game';
 import { CustomizationModal } from '../overlays/CustomizationModal';
 import { AdjectiveBadge } from '../sketch/AdjectiveBadge';
 import { ComeBell } from '../stall/ComeBell';
@@ -30,6 +33,8 @@ import { BoxStationIcon } from '../stall/WoodenCounter';
 interface BancoStudioViewProps {
   profile: PlayerProfile;
   previewPiazzaId: string;
+  tryOnPreview: TryOnPreview | null;
+  onTryOn: (preview: TryOnPreview | null) => void;
   onSelectPreviewPiazza: (piazzaId: string) => void;
   onBuyOrEquip: (upgradeId: string) => void;
   onBuyOrEquipPiazzaDecoration: (
@@ -50,6 +55,8 @@ const SHOWCASE_ADJECTIVES: AdjectiveId[] = ['rosso', 'grande', 'caldo'];
 export function BancoStudioView({
   profile,
   previewPiazzaId,
+  tryOnPreview,
+  onTryOn,
   onSelectPreviewPiazza,
   onBuyOrEquip,
   onBuyOrEquipPiazzaDecoration,
@@ -68,7 +75,58 @@ export function BancoStudioView({
       ? PIAZZAS_BY_ID[previewPiazzaId]
       : unlockedPiazzas[0]) ?? PIAZZAS[0];
 
-  const woodTheme = getWoodTheme(profile.equippedWood ?? 'wood-walnut');
+  const displayedTiles =
+    tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'tiles'
+      ? tryOnPreview.upgradeId
+      : profile.equippedTiles;
+  const displayedWood =
+    tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'wood'
+      ? tryOnPreview.upgradeId
+      : (profile.equippedWood ?? 'wood-walnut');
+  const displayedTrinket =
+    tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'trinket'
+      ? tryOnPreview.upgradeId
+      : profile.equippedTrinket;
+
+  const woodTheme = getWoodTheme(displayedWood);
+
+  const tryOnInfo = (() => {
+    if (!tryOnPreview) return null;
+    if (tryOnPreview.kind === 'banco') {
+      const u = STALL_UPGRADES.find((item) => item.id === tryOnPreview.upgradeId);
+      if (!u) return null;
+      const isSouvenir = u.chapterFinaleReward !== undefined;
+      const isUnlocked =
+        profile.unlockedUpgrades.includes(u.id) ||
+        (isSouvenir && profile.unlockedSouvenirs.includes(u.id));
+      return {
+        nameEn: u.nameEn,
+        cost: u.cost,
+        isSouvenir,
+        chapterFinaleReward: u.chapterFinaleReward,
+        isUnlocked,
+        canAfford: !isSouvenir && profile.coins >= u.cost,
+        actionLabel: 'Equip' as const,
+        onCommit: () => onBuyOrEquip(u.id),
+      };
+    }
+
+    if (!isPiazzaUnlockedForProfile(tryOnPreview.piazzaId, profile)) return null;
+    const dec = PIAZZA_DECORATIONS_BY_ID[tryOnPreview.decorationId];
+    if (!dec) return null;
+    const isUnlocked = profile.unlockedPiazzaDecorations.includes(dec.id);
+    return {
+      nameEn: dec.nameEn,
+      cost: dec.cost,
+      isSouvenir: false,
+      chapterFinaleReward: undefined,
+      isUnlocked,
+      canAfford: profile.coins >= dec.cost,
+      actionLabel: 'Place' as const,
+      onCommit: () =>
+        onBuyOrEquipPiazzaDecoration(tryOnPreview.piazzaId, tryOnPreview.slot, dec.id),
+    };
+  })();
 
   useEffect(() => {
     if (!piazzaMenuOpen) return;
@@ -266,6 +324,73 @@ export function BancoStudioView({
             <Paintbrush className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
+
+        {tryOnInfo && (
+          <div className="rounded-2xl bg-[#3B2316]/94 border-2 border-[#FFE08A] px-3 py-2 text-[#FFF8E7] shadow-xl flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider text-[#FFE08A]">
+                <Eye className="w-3 h-3" aria-hidden="true" />
+                Try-On
+              </span>
+              <p className="font-display font-bold text-xs text-[#FFF8E7] truncate leading-tight">
+                {tryOnInfo.nameEn}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {tryOnInfo.isUnlocked ? (
+                <button
+                  type="button"
+                  onClick={tryOnInfo.onCommit}
+                  className="rounded-xl bg-[#528A48] hover:bg-[#46773E] border border-[#FFF8E7]/40 px-2.5 py-1 text-xs font-extrabold text-white active:scale-95 transition-transform"
+                >
+                  {tryOnInfo.actionLabel}
+                </button>
+              ) : tryOnInfo.isSouvenir ? (
+                <span className="rounded-xl bg-[#5E3A24] px-2 py-1 text-[11px] font-extrabold text-[#DECAB0] inline-flex items-center gap-1">
+                  <Lock className="w-3 h-3" aria-hidden="true" />
+                  <span>Ch.{tryOnInfo.chapterFinaleReward}</span>
+                </span>
+              ) : tryOnInfo.canAfford ? (
+                <button
+                  type="button"
+                  onClick={tryOnInfo.onCommit}
+                  className="rounded-xl bg-[#E5A932] hover:bg-[#D89B24] border border-[#FFF8E7] px-2.5 py-1 text-xs font-black text-[#3B2316] active:scale-95 transition-transform"
+                >
+                  Buy {tryOnInfo.cost} C
+                </button>
+              ) : (
+                <span className="rounded-xl bg-[#5E3A24] px-2 py-1 text-[11px] font-extrabold text-[#DECAB0] inline-flex items-center gap-1">
+                  <Lock className="w-3 h-3" aria-hidden="true" />
+                  <span>{tryOnInfo.cost} C</span>
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPickup();
+                  setCustomizeOpen(true);
+                }}
+                className="rounded-xl bg-[#5E3A24] hover:bg-[#6E452C] border border-[#FFE08A]/40 px-2.5 py-1 text-xs font-extrabold text-[#FFE9AC] active:scale-95 transition-transform"
+              >
+                Shop
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPickup();
+                  onTryOn(null);
+                }}
+                aria-label="Exit try-on preview"
+                className="w-7 h-7 rounded-full bg-[#5E3A24] hover:bg-[#6E452C] text-[#FFE08A] flex items-center justify-center active:scale-95 transition-transform"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Bottom Wooden Market Counter matching Play Mode */}
@@ -283,11 +408,11 @@ export function BancoStudioView({
         >
           <ComeBell ringing={bellRinging} onRingSlow={triggerBellPreview} />
           <div className="flex-1" aria-hidden="true" />
-          <CounterTrinket equippedTrinket={profile.equippedTrinket} />
+          <CounterTrinket equippedTrinket={displayedTrinket} />
         </div>
 
         {/* Majolica Ceramic Tile Frieze */}
-        <MajolicaFrieze equippedTiles={profile.equippedTiles} />
+        <MajolicaFrieze equippedTiles={displayedTiles} />
 
         {/* Wooden Skirt & 3-Column Workbench */}
         <div
@@ -392,6 +517,8 @@ export function BancoStudioView({
         onClose={() => setCustomizeOpen(false)}
         profile={profile}
         previewPiazzaId={activePiazza.id}
+        tryOnPreview={tryOnPreview}
+        onTryOn={onTryOn}
         onSelectPreviewPiazza={onSelectPreviewPiazza}
         onBuyOrEquip={onBuyOrEquip}
         onBuyOrEquipPiazzaDecoration={onBuyOrEquipPiazzaDecoration}
