@@ -17,7 +17,6 @@ import { DictionaryView } from './components/views/DictionaryView';
 import { MapView } from './components/views/MapView';
 import { SettingsView } from './components/views/SettingsView';
 import { getShiftByGlobalIndex } from './data/campaign';
-import { getWoodTheme } from './data/upgrades';
 import { soundEngine } from './engine/audio';
 import { getLocalDateKey } from './engine/mattoDaily';
 import { isRushWave } from './engine/scheduler';
@@ -289,7 +288,6 @@ export function App() {
       ? 'Ripasso Veloce!'
       : 'Ora di Punta!';
 
-  const woodTheme = getWoodTheme(profile.equippedWood ?? 'wood-walnut');
   const isCounterFull = prepSlots.every((s) => s !== null);
   const activePiazzaId = profile.equippedPiazzaId || 'piazza-del-sole';
   const activeComicBeatId = pendingComicBeatId ?? replayingComicBeatId;
@@ -393,7 +391,10 @@ export function App() {
             onClearArmedTool={clearArmedTool}
             onFocusCustomer={focusCustomer}
             onRingSlowBell={() => replayAudio(true)}
-            onOpenRegister={() => setRegisterOpen(true)}
+            onOpenRegister={() => {
+              soundEngine.playPickup();
+              setRegisterOpen(true);
+            }}
             onStartPrepSlotDrag={startPrepSlotDrag}
             onStartBoxDrag={startBoxDrag}
             onStartQuantityStampDrag={startQuantityStampDrag}
@@ -411,17 +412,17 @@ export function App() {
             registerTrashDropRef={registerTrashDropRef}
           />
 
-          <MagicRegisterDock
-            open={registerOpen}
-            isKeyboardOpen={isKeyboardOpen}
-            prepSlots={prepSlots}
-            isCounterFull={isCounterFull}
-            progressMap={progressMap}
-            unlockedWordIds={profile.unlockedWordIds}
-            skirtBg={woodTheme.skirtBg}
-            onOpenChange={setRegisterOpen}
-            onConjure={conjureWord}
-          />
+          {registerOpen && (
+            <MagicRegisterDock
+              isKeyboardOpen={isKeyboardOpen}
+              prepSlots={prepSlots}
+              isCounterFull={isCounterFull}
+              progressMap={progressMap}
+              unlockedWordIds={profile.unlockedWordIds}
+              onClose={() => setRegisterOpen(false)}
+              onConjure={conjureWord}
+            />
+          )}
         </>
       ) : (
         /* 3-TAB APP HUB */

@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "1.1.1",
-  "releaseNotes": "Restore Trash station on Shifts 1.1 and 1.2.",
+  "version": "1.1.2",
+  "releaseNotes": "Remove bottom Magic Register bar; open via empty prep slots.",
   "type": "module",
   "scripts": {
     "dev": "vite",

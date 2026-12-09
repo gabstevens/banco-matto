@@ -25,14 +25,12 @@ import type {
 } from '../../types/game';
 
 interface MagicRegisterDockProps {
-  open: boolean;
   isKeyboardOpen: boolean;
   prepSlots: (PrepSlotItem | null)[];
   isCounterFull: boolean;
   progressMap: Record<string, WordProgress>;
   unlockedWordIds?: string[];
-  skirtBg?: string;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   onConjure: (
     wordId: string,
     quantity?: OrderQuantity,
@@ -45,14 +43,12 @@ function capitalizeWord(str: string): string {
 }
 
 export const MagicRegisterDock = memo(function MagicRegisterDock({
-  open,
   isKeyboardOpen,
   prepSlots,
   isCounterFull,
   progressMap,
   unlockedWordIds = [],
-  skirtBg = '#5E3A24',
-  onOpenChange,
+  onClose,
   onConjure,
 }: MagicRegisterDockProps) {
   const [query, setQuery] = useState('');
@@ -88,29 +84,13 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
     [query, activeCategory, progressMap, unlockedWordIds],
   );
 
-  const occupiedCount = prepSlots.filter(Boolean).length;
-  const capacity = prepSlots.length;
   const nextEmptyIdx = prepSlots.findIndex((s) => s === null);
-
-  useEffect(() => {
-    if (!open) {
-      setQuery('');
-      setSelectedCategory('all');
-      setNudge(false);
-      setExpandedInfoId(null);
-    }
-  }, [open]);
 
   useEffect(() => {
     if (listRef.current) {
       listRef.current.scrollTop = 0;
     }
-  }, [open, query, activeCategory]);
-
-  const handleOpenClick = () => {
-    soundEngine.playPickup();
-    onOpenChange(true);
-  };
+  }, [query, activeCategory]);
 
   const handleConjureRow = (wordId: string) => {
     if (isCounterFull) {
@@ -133,7 +113,7 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
 
   const handleClose = () => {
     inputRef.current?.blur();
-    onOpenChange(false);
+    onClose();
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -157,54 +137,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
       setTimeout(() => setNudge(false), 380);
     }
   };
-
-  if (!open) {
-    return (
-      <div
-        className="shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-0.5 z-20"
-        style={{ backgroundColor: skirtBg }}
-      >
-        <button
-          type="button"
-          onClick={handleOpenClick}
-          className="w-full flex items-center justify-between gap-2.5 rounded-2xl bg-[#3B2316] hover:bg-[#4B2E1F] text-[#FFF8E7] px-3 py-2 shadow-lg border-2 border-[#D49A3A] active:scale-[0.99] transition-transform"
-        >
-          <span className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-xl bg-[#D49A3A] text-[#2C1D16] flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <span className="text-left min-w-0">
-              <span className="flex items-center gap-1.5 font-display font-bold text-sm leading-tight">
-                <span>Magic Register</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-black leading-none ${
-                    isCounterFull
-                      ? 'bg-[#C45D3E] text-white'
-                      : 'bg-[#543726] text-[#FFE08A]'
-                  }`}
-                >
-                  {isCounterFull
-                    ? `${occupiedCount}/${capacity} Full · Lookup`
-                    : `${occupiedCount}/${capacity} Slots`}
-                </span>
-              </span>
-              <span className="block text-[11px] text-[#E9D5B5] truncate">
-                {isCounterFull
-                  ? 'Counter full · Open for audio & grammar lookup'
-                  : unlockedCount > 0
-                    ? `${unlockedCount} unlocked words · Tap to browse or search`
-                    : 'Tap to search & unlock your first English word…'}
-              </span>
-            </span>
-          </span>
-          <span className="shrink-0 rounded-full bg-[#D49A3A]/20 border border-[#D49A3A]/50 px-2.5 py-1 text-[11px] font-extrabold text-[#FFE08A] inline-flex items-center gap-1">
-            <Search className="w-3 h-3" aria-hidden="true" />
-            <span>Open</span>
-          </span>
-        </button>
-      </div>
-    );
-  }
 
   return (
     <section
