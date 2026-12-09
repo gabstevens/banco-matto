@@ -289,7 +289,7 @@ export function WoodenCounter({
           <MajolicaFrieze equippedTiles={equippedTiles} />
 
           <div
-            className="px-2 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            className="px-2 pt-1.5 pb-[max(0.5rem,calc(env(safe-area-inset-bottom)*0.55))]"
             style={{ backgroundColor: woodTheme.skirtBg }}
           >
             <div

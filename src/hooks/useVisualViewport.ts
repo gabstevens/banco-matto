@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 /**
  * Syncs `window.visualViewport` height & vertical offset into CSS custom
  * properties (`--vvh`, `--vv-top`) ONLY while the mobile soft keyboard is open.
- * When closed, leaves `--vvh: 100%` so iPhone standalone PWAs fill the full
- * display edge-to-edge without leaving a bottom safe-area gap.
+ * When closed, restores `--vvh` to `var(--app-height)` (`100vh` in standalone
+ * PWA mode, `100dvh` in browser tabs) and guards against iOS standalone
+ * `viewport-fit=cover` short-height bugs so the app fills edge-to-edge without
+ * leaving a bottom safe-area gap.
  */
 export function useVisualViewport(): { isKeyboardOpen: boolean } {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
@@ -12,6 +14,7 @@ export function useVisualViewport(): { isKeyboardOpen: boolean } {
   useEffect(() => {
     let lastVvh = '';
     let lastTop = '';
+    let lastAppHeight = '';
 
     const applyViewportProps = (nextVvh: string, nextTop: string) => {
       if (nextVvh !== lastVvh) {
@@ -24,17 +27,54 @@ export function useVisualViewport(): { isKeyboardOpen: boolean } {
       }
     };
 
+    const syncStandaloneAppHeight = () => {
+      const nav = window.navigator as Navigator & { standalone?: boolean };
+      const isStandalone =
+        Boolean(nav.standalone) ||
+        window.matchMedia?.('(display-mode: standalone)').matches ||
+        window.matchMedia?.('(display-mode: fullscreen)').matches;
+
+      const isPortraitPhone =
+        isStandalone &&
+        window.innerWidth <= 480 &&
+        window.innerHeight >= window.innerWidth &&
+        window.screen.height >= window.screen.width &&
+        window.screen.width === window.innerWidth;
+
+      if (isPortraitPhone) {
+        // Clear any prior inline override so we can measure the CSS-resolved 100vh height.
+        if (lastAppHeight !== '') {
+          lastAppHeight = '';
+          document.documentElement.style.removeProperty('--app-height');
+        }
+        const renderedHeight = document.documentElement.getBoundingClientRect().height;
+        if (window.screen.height - renderedHeight > 2) {
+          const nextAppHeight = `${window.screen.height}px`;
+          lastAppHeight = nextAppHeight;
+          document.documentElement.style.setProperty('--app-height', nextAppHeight);
+        }
+      } else if (lastAppHeight !== '') {
+        lastAppHeight = '';
+        document.documentElement.style.removeProperty('--app-height');
+      }
+    };
+
     const syncMetrics = (resetWindowScroll: boolean) => {
       const vv = window.visualViewport;
       if (!vv) {
-        applyViewportProps('100%', '0px');
+        syncStandaloneAppHeight();
+        applyViewportProps('var(--app-height)', '0px');
         setIsKeyboardOpen(false);
         return;
       }
 
       // Detect mobile soft keyboard shrink (on iOS standalone PWA with viewport-fit=cover,
       // closed visualViewport.height can sit ~59px below innerHeight due to safe-area-inset-top)
-      const kbOpen = vv.height < window.innerHeight * 0.8;
+      const refHeight = Math.max(
+        window.innerHeight,
+        document.documentElement.clientHeight,
+      );
+      const kbOpen = vv.height < refHeight * 0.8;
       setIsKeyboardOpen(kbOpen);
 
       if (kbOpen) {
@@ -43,7 +83,8 @@ export function useVisualViewport(): { isKeyboardOpen: boolean } {
           `${Math.round(Math.max(0, vv.offsetTop))}px`,
         );
       } else {
-        applyViewportProps('100%', '0px');
+        syncStandaloneAppHeight();
+        applyViewportProps('var(--app-height)', '0px');
       }
 
       if (resetWindowScroll && (window.scrollY !== 0 || window.scrollX !== 0)) {

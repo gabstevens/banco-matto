@@ -23,7 +23,10 @@ export function OpenStallSplash({
   const mattoWord = CATALOG_BY_ID[mattoWordId];
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center px-5 overflow-hidden bg-[#F6E8D2]">
+    <div
+      className="fixed inset-x-0 top-0 z-50 flex flex-col items-center px-5 pt-[max(1rem,calc(env(safe-area-inset-top)*1.45))] pb-[max(1rem,calc(env(safe-area-inset-bottom)*0.65))] overflow-hidden bg-[#F6E8D2]"
+      style={{ height: 'var(--app-height)' }}
+    >
       {/* Sunlit piazza market illustration backdrop */}
       <img
         src={assetUrl('/images/piazza-bg.webp')}
@@ -40,25 +43,22 @@ export function OpenStallSplash({
       <div
         className="absolute top-0 inset-x-0 border-b-2 border-[#3B2316]"
         style={{
-          height: 'calc(1.5rem + env(safe-area-inset-top))',
+          height: 'calc(1rem + env(safe-area-inset-top) * 1.4)',
           backgroundImage:
             'repeating-linear-gradient(90deg, #C45D3E 0px, #C45D3E 28px, #FFF8E7 28px, #FFF8E7 56px)',
         }}
         aria-hidden="true"
       />
 
-      {updateBanner && (
-        <div className="relative z-10 w-full max-w-[380px] mb-3">
-          {updateBanner}
-        </div>
-      )}
+      <div data-modal-scroll="" className="relative z-10 w-full max-w-[380px] my-auto">
+        {updateBanner && <div className="mb-3">{updateBanner}</div>}
 
-      <motion.div
-        initial={{ opacity: 0, y: 14, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.35 }}
-        className="relative z-10 w-full max-w-[380px] rounded-3xl bg-[#FFFDF5]/96 border-2 border-[#3B2316] p-5 shadow-2xl text-center"
-      >
+        <motion.div
+          initial={{ opacity: 0, y: 14, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.35 }}
+          className="w-full rounded-3xl bg-[#FFFDF5]/96 border-2 border-[#3B2316] p-5 shadow-2xl text-center"
+        >
         <img
           src={assetUrl('/icons/icon-rounded.png')}
           alt="Banco Matto cat shopkeeper"
@@ -112,7 +112,8 @@ export function OpenStallSplash({
             v{version}
           </p>
         )}
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }

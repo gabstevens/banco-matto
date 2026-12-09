@@ -20,7 +20,7 @@ export function BottomNav({ activeView, onSelectView }: BottomNavProps) {
   return (
     <nav
       aria-label="Primary sections"
-      className="shrink-0 z-30 bg-[#5E3A24] border-t-2 border-[#3B2316] px-3 pt-1.5 pb-[max(0.65rem,env(safe-area-inset-bottom))]"
+      className="shrink-0 z-30 bg-[#5E3A24] border-t-2 border-[#3B2316] px-3 pt-1.5 pb-[max(0.55rem,calc(env(safe-area-inset-bottom)*0.65))]"
     >
       <div className="grid grid-cols-3 gap-2 max-w-[400px] mx-auto">
         {TABS.map(({ id, label, Icon }) => {

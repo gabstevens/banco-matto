@@ -264,7 +264,10 @@ export function App() {
 
   if (!hydrated) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-[#F6E8D2] text-[#3B2316]">
+      <div
+        className="fixed inset-x-0 top-0 flex items-center justify-center bg-[#F6E8D2] text-[#3B2316]"
+        style={{ height: 'var(--app-height)' }}
+      >
         <p className="font-display font-bold text-lg">Setting up the banco…</p>
       </div>
     );
@@ -307,7 +310,7 @@ export function App() {
       className="fixed inset-x-0 mx-auto flex flex-col w-full max-w-[460px] overflow-hidden bg-[#F6E8D2] shadow-2xl"
       style={{
         top: 'var(--vv-top, 0px)',
-        height: 'var(--vvh, 100%)',
+        height: 'var(--vvh, var(--app-height))',
       }}
     >
       <div className="sr-only" aria-live="polite">

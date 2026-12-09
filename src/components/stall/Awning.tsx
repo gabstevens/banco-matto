@@ -78,7 +78,7 @@ export function Awning({
     }
     const splitBg = `linear-gradient(180deg, ${palette.main} 0%, ${palette.main} 35%, #5E3A24 35%, #5E3A24 100%)`;
     document.documentElement.style.backgroundColor = '#5E3A24';
-    document.documentElement.style.background = splitBg;
+    document.documentElement.style.backgroundImage = splitBg;
   }, [palette.main]);
 
   const badgeCode = isEndlessRun ? '∞' : (shiftId ?? `S${shiftNumber}`);
@@ -93,8 +93,8 @@ export function Awning({
         style={{
           backgroundColor: palette.main,
           paddingTop: compact
-            ? 'max(0.45rem, calc(env(safe-area-inset-top) * 1.45))'
-            : 'max(0.5rem, calc(env(safe-area-inset-top) * 1.6))',
+            ? 'max(0.45rem, calc(env(safe-area-inset-top) * 1.42))'
+            : 'max(0.5rem, calc(env(safe-area-inset-top) * 1.52))',
           backgroundImage: `repeating-linear-gradient(90deg, ${palette.main} 0px, ${palette.main} 28px, ${palette.stripe} 28px, ${palette.stripe} 56px)`,
         }}
       >

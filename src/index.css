@@ -14,9 +14,16 @@
 }
 
 :root {
-  --vvh: 100%;
+  --app-height: 100dvh;
+  --vvh: var(--app-height);
   --vv-top: 0px;
   color-scheme: light;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  :root {
+    --app-height: 100vh;
+  }
 }
 
 html,
@@ -25,17 +32,20 @@ body,
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  height: var(--app-height);
   overflow: hidden;
   overscroll-behavior: none;
   background-color: #5E3A24;
-  background: linear-gradient(180deg, #C45D3E 0%, #C45D3E 35%, #5E3A24 35%, #5E3A24 100%);
+  background-image: linear-gradient(180deg, #C45D3E 0%, #C45D3E 35%, #5E3A24 35%, #5E3A24 100%);
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-height);
   font-family: var(--font-sans);
   color: var(--color-espresso);
   touch-action: manipulation;

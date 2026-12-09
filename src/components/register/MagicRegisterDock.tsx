@@ -142,7 +142,9 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
     <section
       aria-label="Magic Register English Word Drawer"
       className={`flex-1 min-h-0 flex flex-col overflow-hidden z-30 bg-[#3B2316] text-[#FFF8EE] border-t-2 border-[#D49A3A] px-3 pt-2 shadow-2xl ${
-        isKeyboardOpen ? 'pb-2' : 'pb-[max(0.65rem,env(safe-area-inset-bottom))]'
+        isKeyboardOpen
+          ? 'pb-2'
+          : 'pb-[max(0.55rem,calc(env(safe-area-inset-bottom)*0.6))]'
       }`}
     >
       <div className="shrink-0 flex items-center justify-between gap-2 mb-1.5">
