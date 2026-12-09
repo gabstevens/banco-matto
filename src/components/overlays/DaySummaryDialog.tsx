@@ -143,20 +143,24 @@ export function DaySummaryDialog({
                     </span>
                   </p>
                 )}
-                {summary.shiftFocus === 'finale' && summary.chapterId < 8 && (
+                {unlockedPiazza ? (
                   <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
                     <MapIcon className="w-3.5 h-3.5 text-[#2E5B88] shrink-0" aria-hidden="true" />
                     <span>
-                      Unlocked Chapter {summary.chapterId + 1} on Mappa! Start Shift{' '}
-                      {summary.chapterId + 1}.1 to open its new Piazza.
+                      Unlocked Chapter {summary.chapterId + 1} &amp;{' '}
+                      {unlockedPiazza.nameIt} (now customizable in Banco)!
                     </span>
                   </p>
-                )}
-                {unlockedPiazza && (
-                  <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
-                    <MapIcon className="w-3.5 h-3.5 text-[#2E5B88] shrink-0" aria-hidden="true" />
-                    <span>New Piazza unlocked: {unlockedPiazza.nameIt}!</span>
-                  </p>
+                ) : (
+                  summary.shiftFocus === 'finale' &&
+                  summary.chapterId < 8 && (
+                    <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
+                      <MapIcon className="w-3.5 h-3.5 text-[#2E5B88] shrink-0" aria-hidden="true" />
+                      <span>
+                        Chapter {summary.chapterId + 1} is unlocked on Mappa!
+                      </span>
+                    </p>
+                  )
                 )}
                 {summary.unlockedEndless && (
                   <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">

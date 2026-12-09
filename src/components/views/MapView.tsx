@@ -19,7 +19,12 @@ import {
 } from '../../data/campaign';
 import { CAST_BY_ID } from '../../data/cast';
 import { ECONOMY_CONFIG } from '../../data/economyConfig';
-import { getPiazzaForChapter, PIAZZAS } from '../../data/piazzas';
+import {
+  getEffectiveMaxUnlockedShift,
+  getPiazzaForChapter,
+  isPiazzaUnlockedForProfile,
+  PIAZZAS,
+} from '../../data/piazzas';
 import { CATALOG } from '../../data/vocab';
 import type { EndlessConfig, PlayerProfile } from '../../types/game';
 import { AssetImage } from '../common/AssetImage';
@@ -57,10 +62,7 @@ export function MapView({
     (sum, s) => sum + s,
     0,
   );
-  const effectiveMaxUnlock = Math.max(
-    1,
-    Math.min(160, Math.max(profile.highestUnlockedShift ?? 1, profile.dayNumber ?? 1)),
-  );
+  const effectiveMaxUnlock = getEffectiveMaxUnlockedShift(profile);
   const isEndlessUnlocked =
     Boolean(profile.endlessUnlocked) || Boolean(profile.shiftStars?.[160]);
 
@@ -228,7 +230,7 @@ export function MapView({
                   Choose Piazza Backdrop
                 </span>
                 <div className="chip-scroller pb-0.5">
-                  {PIAZZAS.filter((p) => profile.unlockedPiazzas.includes(p.id)).map((p) => {
+                  {PIAZZAS.filter((p) => isPiazzaUnlockedForProfile(p.id, profile)).map((p) => {
                     const active = endlessDraft.piazzaId === p.id;
                     return (
                       <button

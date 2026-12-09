@@ -1,4 +1,5 @@
-import type { PiazzaSlot } from '../types/game';
+import type { PiazzaSlot, PlayerProfile } from '../types/game';
+import { CHAPTERS } from './campaign';
 import { ECONOMY_CONFIG } from './economyConfig';
 
 export interface PiazzaPropPiece {
@@ -664,4 +665,52 @@ export const PIAZZA_DECORATIONS_BY_ID: Record<string, PiazzaDecorationSpec> =
 
 export function getPiazzaForChapter(chapterId: number): PiazzaSpec {
   return PIAZZA_BY_CHAPTER[chapterId] ?? PIAZZAS[0];
+}
+
+export function getEffectiveMaxUnlockedShift(
+  profile: Pick<PlayerProfile, 'highestUnlockedShift' | 'dayNumber'>,
+): number {
+  return Math.max(
+    1,
+    Math.min(160, Math.max(profile.highestUnlockedShift ?? 1, profile.dayNumber ?? 1)),
+  );
+}
+
+export function isChapterUnlockedForProfile(
+  chapterId: number,
+  profile: Pick<PlayerProfile, 'highestUnlockedShift' | 'dayNumber'>,
+): boolean {
+  const ch = CHAPTERS.find((c) => c.id === chapterId);
+  if (!ch) return false;
+  return getEffectiveMaxUnlockedShift(profile) >= ch.startGlobalIndex;
+}
+
+export function isPiazzaUnlockedForProfile(
+  piazzaId: string,
+  profile: Pick<PlayerProfile, 'highestUnlockedShift' | 'dayNumber'>,
+): boolean {
+  const piazza = PIAZZAS_BY_ID[piazzaId];
+  return Boolean(piazza && isChapterUnlockedForProfile(piazza.chapterId, profile));
+}
+
+export function getUnlockedPiazzaIdsForProfile(
+  profile: Pick<PlayerProfile, 'highestUnlockedShift' | 'dayNumber'>,
+): string[] {
+  const maxShift = getEffectiveMaxUnlockedShift(profile);
+  return CHAPTERS.filter((ch) => maxShift >= ch.startGlobalIndex).map((ch) => ch.piazzaId);
+}
+
+export function resolveGameplayPiazzaId(params: {
+  isEndlessRun: boolean;
+  endlessPiazzaId?: string;
+  chapterId: number;
+}): string {
+  if (
+    params.isEndlessRun &&
+    params.endlessPiazzaId &&
+    PIAZZAS_BY_ID[params.endlessPiazzaId]
+  ) {
+    return params.endlessPiazzaId;
+  }
+  return getPiazzaForChapter(params.chapterId).id;
 }

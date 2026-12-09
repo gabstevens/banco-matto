@@ -19,8 +19,9 @@ import { COMIC_BEAT_BY_SHIFT_ID, COMIC_BEATS_BY_ID } from '../data/comics';
 import { ECONOMY_CONFIG } from '../data/economyConfig';
 import {
   getPiazzaForChapter,
+  getUnlockedPiazzaIdsForProfile,
+  isPiazzaUnlockedForProfile,
   PIAZZA_DECORATIONS_BY_ID,
-  PIAZZAS_BY_ID,
 } from '../data/piazzas';
 import { getPrepSlotCapacity } from '../data/shifts';
 import { SOUVENIR_BY_CHAPTER, STALL_UPGRADES } from '../data/upgrades';
@@ -170,7 +171,6 @@ interface GameState {
   exitShiftToMap: () => void;
   startNextDay: () => void;
   buyOrEquipUpgrade: (upgradeId: string) => Promise<void>;
-  equipPiazza: (piazzaId: string) => Promise<void>;
   buyOrEquipPiazzaDecoration: (
     piazzaId: string,
     slot: PiazzaSlot,
@@ -458,14 +458,28 @@ function completeShiftAndBuildSummary(state: GameState): {
       160,
       Math.max(nextProfile.highestUnlockedShift ?? 1, shiftNum + 1),
     );
+    const syncedUnlockedPiazzas = getUnlockedPiazzaIdsForProfile({
+      highestUnlockedShift: nextHighest,
+      dayNumber: nextProfile.dayNumber,
+    });
     nextProfile = {
       ...nextProfile,
       shiftStars: nextShiftStars,
       highestUnlockedShift: nextHighest,
+      unlockedPiazzas: syncedUnlockedPiazzas,
     };
 
     if (shiftCfg.isFinale) {
       const chId = shiftCfg.chapterId;
+      if (chId < 8) {
+        const nextChapterPiazza = getPiazzaForChapter(chId + 1);
+        if (
+          !state.profile.unlockedPiazzas.includes(nextChapterPiazza.id) &&
+          syncedUnlockedPiazzas.includes(nextChapterPiazza.id)
+        ) {
+          unlockedPiazzaId = nextChapterPiazza.id;
+        }
+      }
       if (!nextProfile.unlockedPostcards.includes(chId)) {
         nextProfile.unlockedPostcards = [...nextProfile.unlockedPostcards, chId];
         awardedPostcardChapter = chId;
@@ -632,9 +646,18 @@ export const useGameStore = create<GameState>((set, get) => ({
     const mergedUnlocked = Array.from(
       new Set([...(profile.unlockedWordIds ?? []), ...unlockedWordIds]),
     );
+    const syncedUnlockedPiazzas = getUnlockedPiazzaIdsForProfile(profile);
+    const wordsChanged = mergedUnlocked.length !== (profile.unlockedWordIds?.length ?? 0);
+    const piazzasChanged =
+      syncedUnlockedPiazzas.length !== (profile.unlockedPiazzas?.length ?? 0) ||
+      syncedUnlockedPiazzas.some((id, idx) => profile.unlockedPiazzas?.[idx] !== id);
     const syncedProfile =
-      mergedUnlocked.length !== (profile.unlockedWordIds?.length ?? 0)
-        ? { ...profile, unlockedWordIds: mergedUnlocked }
+      wordsChanged || piazzasChanged
+        ? {
+            ...profile,
+            unlockedWordIds: mergedUnlocked,
+            unlockedPiazzas: syncedUnlockedPiazzas,
+          }
         : profile;
 
     const first = orders[0];
@@ -1869,24 +1892,24 @@ export const useGameStore = create<GameState>((set, get) => ({
       mattoDailyAlreadyClaimed: mattoClaimed,
     });
 
-    // Unlock chapter Piazza at Shift X.1 (auto-equip on first entry to that chapter)
-    const chapterPiazza = getPiazzaForChapter(shiftCfg.chapterId);
-    const hadPiazza = state.profile.unlockedPiazzas.includes(chapterPiazza.id);
-    const nextUnlockedPiazzas = hadPiazza
-      ? state.profile.unlockedPiazzas
-      : [...state.profile.unlockedPiazzas, chapterPiazza.id];
-    const nextEquippedPiazza = !hadPiazza
-      ? chapterPiazza.id
-      : state.profile.equippedPiazzaId;
+    const nextHighestShift = Math.max(
+      state.profile.highestUnlockedShift ?? 1,
+      clampedShift,
+    );
+    const nextDayNumber = Math.max(state.profile.dayNumber, clampedShift);
+    const nextUnlockedPiazzas = getUnlockedPiazzaIdsForProfile({
+      highestUnlockedShift: nextHighestShift,
+      dayNumber: nextDayNumber,
+    });
 
     const updatedProfile: PlayerProfile = {
       ...state.profile,
-      dayNumber: Math.max(state.profile.dayNumber, clampedShift),
+      dayNumber: nextDayNumber,
+      highestUnlockedShift: nextHighestShift,
       unlockedWordIds: Array.from(
         new Set([...(state.profile.unlockedWordIds ?? []), ...unlockedWordIds]),
       ),
       unlockedPiazzas: nextUnlockedPiazzas,
-      equippedPiazzaId: nextEquippedPiazza,
     };
     void saveProfile(updatedProfile);
 
@@ -1985,9 +2008,6 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const updatedProfile: PlayerProfile = {
       ...state.profile,
-      equippedPiazzaId: PIAZZAS_BY_ID[config.piazzaId]
-        ? config.piazzaId
-        : state.profile.equippedPiazzaId,
       unlockedWordIds: Array.from(
         new Set([...(state.profile.unlockedWordIds ?? []), ...newlyDrippedBonusIds]),
       ),
@@ -2116,24 +2136,9 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({ profile: nextProfile });
   },
 
-  equipPiazza: async (piazzaId) => {
-    const state = get();
-    if (!state.profile.unlockedPiazzas.includes(piazzaId)) {
-      soundEngine.playWrong();
-      return;
-    }
-    soundEngine.playPickup();
-    const nextProfile: PlayerProfile = {
-      ...state.profile,
-      equippedPiazzaId: piazzaId,
-    };
-    await saveProfile(nextProfile);
-    set({ profile: nextProfile });
-  },
-
   buyOrEquipPiazzaDecoration: async (piazzaId, slot, decorationId) => {
     const state = get();
-    if (!state.profile.unlockedPiazzas.includes(piazzaId)) {
+    if (!isPiazzaUnlockedForProfile(piazzaId, state.profile)) {
       soundEngine.playWrong();
       return;
     }

@@ -13,7 +13,12 @@ import {
 } from '../../data/campaign';
 import { COMIC_BEATS } from '../../data/comics';
 import { ECONOMY_CONFIG } from '../../data/economyConfig';
-import { ALL_PIAZZA_DECORATIONS, PIAZZAS } from '../../data/piazzas';
+import {
+  ALL_PIAZZA_DECORATIONS,
+  isPiazzaUnlockedForProfile,
+  PIAZZAS,
+  resolveGameplayPiazzaId,
+} from '../../data/piazzas';
 import { STALL_UPGRADES } from '../../data/upgrades';
 import { CATALOG, CATALOG_BY_ID, INFINITIVE_CATALOG, NOUN_CATALOG } from '../../data/vocab';
 import { DEFAULT_PROFILE } from '../../db/database';
@@ -695,43 +700,108 @@ describe('Timed shifts & all 5 chapter twists', () => {
 });
 
 describe('Piazza unlocks, Studio decoration purchases & Finale rewards', () => {
-  test('unlocks chapter Piazza at Shift X.1 without overwriting Piazza on 1.1 replay', async () => {
+  test('resolves gameplay Piazza by chapter (or Endless selection) and enforces chapter unlock for customization', async () => {
+    expect(
+      resolveGameplayPiazzaId({ isEndlessRun: false, chapterId: 1 }),
+    ).toBe('piazza-del-sole');
+    expect(
+      resolveGameplayPiazzaId({ isEndlessRun: false, chapterId: 2 }),
+    ).toBe('il-prato-del-tendone');
+    expect(
+      resolveGameplayPiazzaId({
+        isEndlessRun: true,
+        endlessPiazzaId: 'il-molo-del-porto',
+        chapterId: 8,
+      }),
+    ).toBe('il-molo-del-porto');
+
     useGameStore.setState({
       stallOpened: true,
       profile: {
         ...DEFAULT_PROFILE,
-        coins: 500,
+        coins: 600,
+        highestUnlockedShift: 1,
+        dayNumber: 1,
         unlockedPiazzas: ['piazza-del-sole'],
         equippedPiazzaId: 'piazza-del-sole',
       },
     });
 
-    // Shift 2.1 unlocks & auto-equips Il Prato del Tendone
-    const shift21 = getShiftById('2.1')!;
-    useGameStore.getState().startShift(shift21.globalIndex, { skipComic: true });
+    // At Shift 1, Ch. 1 Piazza is unlocked and Ch. 2 Piazza is locked
     let st = useGameStore.getState();
-    expect(st.profile.unlockedPiazzas).toContain('il-prato-del-tendone');
-    expect(st.profile.equippedPiazzaId).toBe('il-prato-del-tendone');
+    expect(isPiazzaUnlockedForProfile('piazza-del-sole', st.profile)).toBe(true);
+    expect(isPiazzaUnlockedForProfile('il-prato-del-tendone', st.profile)).toBe(false);
 
-    // Replaying Shift 1.1 keeps player's equipped Ch. 2 Piazza
-    useGameStore.getState().startShift(1, { skipComic: true });
+    // Locked Ch. 2 Piazza decoration purchase is rejected without spending coins
+    const ch2DecId = 'il-prato-del-tendone_landmark_striped-circus-tent';
+    await useGameStore
+      .getState()
+      .buyOrEquipPiazzaDecoration('il-prato-del-tendone', 'landmark', ch2DecId);
     st = useGameStore.getState();
-    expect(st.profile.equippedPiazzaId).toBe('il-prato-del-tendone');
+    expect(st.profile.coins).toBe(600);
+    expect(st.profile.unlockedPiazzaDecorations).not.toContain(ch2DecId);
+    expect(st.profile.equippedPiazzaDecorations['il-prato-del-tendone']?.landmark).toBeUndefined();
 
-    // Buying & equipping a Piazza decoration deducts economy cost and toggles clean
+    // Buying & equipping a Ch. 1 Piazza decoration deducts economy cost and toggles clean
     const decId = 'piazza-del-sole_landmark_stone-fountain';
     const cost = ECONOMY_CONFIG.piazzaDecorationPrices[decId];
     await useGameStore
       .getState()
       .buyOrEquipPiazzaDecoration('piazza-del-sole', 'landmark', decId);
     st = useGameStore.getState();
-    expect(st.profile.coins).toBe(500 - cost);
+    expect(st.profile.coins).toBe(600 - cost);
     expect(st.profile.unlockedPiazzaDecorations).toContain(decId);
     expect(st.profile.equippedPiazzaDecorations['piazza-del-sole']?.landmark).toBe(decId);
 
-    // Switching Piazza works cleanly
-    await useGameStore.getState().equipPiazza('piazza-del-sole');
-    expect(useGameStore.getState().profile.equippedPiazzaId).toBe('piazza-del-sole');
+    // Toggling off unequips cleanly while staying unlocked
+    await useGameStore
+      .getState()
+      .buyOrEquipPiazzaDecoration('piazza-del-sole', 'landmark', decId);
+    st = useGameStore.getState();
+    expect(st.profile.coins).toBe(600 - cost);
+    expect(st.profile.unlockedPiazzaDecorations).toContain(decId);
+    expect(st.profile.equippedPiazzaDecorations['piazza-del-sole']?.landmark).toBeUndefined();
+
+    // Unlocking Chapter 2 (Shift 13 = 2.1) unlocks Ch. 2 Piazza for customization
+    const shift21 = getShiftById('2.1')!;
+    useGameStore.getState().startShift(shift21.globalIndex, { skipComic: true });
+    st = useGameStore.getState();
+    expect(st.activeChapterId).toBe(2);
+    expect(st.profile.highestUnlockedShift).toBe(13);
+    expect(st.profile.unlockedPiazzas).toContain('il-prato-del-tendone');
+    expect(isPiazzaUnlockedForProfile('il-prato-del-tendone', st.profile)).toBe(true);
+    expect(
+      resolveGameplayPiazzaId({
+        isEndlessRun: st.isEndlessRun,
+        endlessPiazzaId: st.endlessConfig.piazzaId,
+        chapterId: st.activeChapterId,
+      }),
+    ).toBe('il-prato-del-tendone');
+
+    // Replaying Shift 1.1 resolves Ch. 1 Piazza for gameplay
+    useGameStore.getState().startShift(1, { skipComic: true });
+    st = useGameStore.getState();
+    expect(st.activeChapterId).toBe(1);
+    expect(
+      resolveGameplayPiazzaId({
+        isEndlessRun: st.isEndlessRun,
+        endlessPiazzaId: st.endlessConfig.piazzaId,
+        chapterId: st.activeChapterId,
+      }),
+    ).toBe('piazza-del-sole');
+
+    // Buying Ch. 2 decoration now succeeds and deducts exact economy cost
+    const ch2Cost = ECONOMY_CONFIG.piazzaDecorationPrices[ch2DecId];
+    const coinsBeforeCh2 = st.profile.coins;
+    await useGameStore
+      .getState()
+      .buyOrEquipPiazzaDecoration('il-prato-del-tendone', 'landmark', ch2DecId);
+    st = useGameStore.getState();
+    expect(st.profile.coins).toBe(coinsBeforeCh2 - ch2Cost);
+    expect(st.profile.unlockedPiazzaDecorations).toContain(ch2DecId);
+    expect(st.profile.equippedPiazzaDecorations['il-prato-del-tendone']?.landmark).toBe(
+      ch2DecId,
+    );
   });
 
   test('awards Postcard, free Souvenir, next chapter & Endless Mode at Chapter Finales', async () => {
@@ -784,8 +854,9 @@ describe('Piazza unlocks, Studio decoration purchases & Finale rewards', () => {
     expect(after1.profile.unlockedSouvenirs).toContain('souvenir-ch1-bell');
     expect(after1.profile.unlockedUpgrades).toContain('souvenir-ch1-bell');
     expect(after1.profile.highestUnlockedShift).toBe(13);
-    // Chapter 2 Piazza unlocks at Shift 2.1 start, not prematurely at 1.12 finale
-    expect(after1.profile.unlockedPiazzas).toEqual(['piazza-del-sole']);
+    // Chapter 2 unlocks upon clearing 1.12 Finale, unlocking Il Prato del Tendone
+    expect(after1.profile.unlockedPiazzas).toContain('il-prato-del-tendone');
+    expect(after1.daySummary?.unlockedPiazzaId).toBe('il-prato-del-tendone');
     expect(after1.daySummary?.awardedPostcardChapter).toBe(1);
     expect(after1.daySummary?.awardedSouvenirId).toBe('souvenir-ch1-bell');
 

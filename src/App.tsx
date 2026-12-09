@@ -17,8 +17,13 @@ import { DictionaryView } from './components/views/DictionaryView';
 import { MapView } from './components/views/MapView';
 import { SettingsView } from './components/views/SettingsView';
 import { getShiftByGlobalIndex } from './data/campaign';
+import {
+  getPiazzaForChapter,
+  isPiazzaUnlockedForProfile,
+  PIAZZAS_BY_ID,
+  resolveGameplayPiazzaId,
+} from './data/piazzas';
 import { soundEngine } from './engine/audio';
-import { getLocalDateKey } from './engine/mattoDaily';
 import { isRushWave } from './engine/scheduler';
 import { useAppUpdate } from './hooks/useAppUpdate';
 import {
@@ -37,6 +42,7 @@ export function App() {
     activeView,
     activeShiftNumber,
     activeShiftId,
+    activeChapterId,
     shiftMode,
     shiftTimeRemainingMs,
     shiftDurationMs,
@@ -94,7 +100,6 @@ export function App() {
     exitShiftToMap,
     startNextDay,
     buyOrEquipUpgrade,
-    equipPiazza,
     buyOrEquipPiazzaDecoration,
     dismissComicBeat,
     openComicBeatReplay,
@@ -103,6 +108,7 @@ export function App() {
 
   const [muted, setMuted] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
+  const [bancoPreviewPiazzaId, setBancoPreviewPiazzaId] = useState<string | null>(null);
   const customerDropRefs = useRef<Map<string, HTMLElement>>(new Map());
   const prepSlotDropRefs = useRef<Map<string, HTMLElement>>(new Map());
   const trashDropRef = useRef<HTMLElement | null>(null);
@@ -292,7 +298,23 @@ export function App() {
       : 'Ora di Punta!';
 
   const isCounterFull = prepSlots.every((s) => s !== null);
-  const activePiazzaId = profile.equippedPiazzaId || 'piazza-del-sole';
+  const gameplayPiazzaId = resolveGameplayPiazzaId({
+    isEndlessRun,
+    endlessPiazzaId: endlessConfig.piazzaId,
+    chapterId: activeChapterId,
+  });
+  const defaultBancoPiazzaId = getPiazzaForChapter(activeChapterId).id;
+  const effectiveBancoPreviewPiazzaId =
+    bancoPreviewPiazzaId &&
+    PIAZZAS_BY_ID[bancoPreviewPiazzaId] &&
+    isPiazzaUnlockedForProfile(bancoPreviewPiazzaId, profile)
+      ? bancoPreviewPiazzaId
+      : defaultBancoPiazzaId;
+  const displayedPiazzaId = isPlayingShift
+    ? gameplayPiazzaId
+    : activeView === 'banco'
+      ? effectiveBancoPreviewPiazzaId
+      : defaultBancoPiazzaId;
   const activeComicBeatId = pendingComicBeatId ?? replayingComicBeatId;
   const isReplayingComic = Boolean(!pendingComicBeatId && replayingComicBeatId);
 
@@ -317,10 +339,10 @@ export function App() {
         {liveAnnouncement}
       </div>
 
-      {/* Equipped Piazza Backdrop + 3 Customization Layers + Wood Frame Posts */}
+      {/* Active Piazza Backdrop + 3 Customization Layers + Wood Frame Posts */}
       <CeramicWall
-        piazzaId={activePiazzaId}
-        equippedDecorations={profile.equippedPiazzaDecorations?.[activePiazzaId]}
+        piazzaId={displayedPiazzaId}
+        equippedDecorations={profile.equippedPiazzaDecorations?.[displayedPiazzaId]}
         progressRatio={progressRatio}
       />
 
@@ -433,10 +455,9 @@ export function App() {
           {activeView === 'banco' && (
             <BancoStudioView
               profile={profile}
-              mattoWordId={mattoDailyWordId}
-              mattoClaimedToday={profile.lastMattoClaimedDate === getLocalDateKey()}
+              previewPiazzaId={effectiveBancoPreviewPiazzaId}
+              onSelectPreviewPiazza={setBancoPreviewPiazzaId}
               onBuyOrEquip={(id) => void buyOrEquipUpgrade(id)}
-              onEquipPiazza={(piazzaId) => void equipPiazza(piazzaId)}
               onBuyOrEquipPiazzaDecoration={(piazzaId, slot, decId) =>
                 void buyOrEquipPiazzaDecoration(piazzaId, slot, decId)
               }

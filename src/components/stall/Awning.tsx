@@ -220,8 +220,8 @@ export function Awning({
         </div>
       </div>
 
-      {/* Bold scalloped cloth awning valance (Play Mode only) */}
-      {!compact && isPlayingShift && (
+      {/* Bold scalloped cloth awning valance (Play Mode and Banco view) */}
+      {!compact && (isPlayingShift || activeView === 'banco') && (
         <div className="relative h-4 w-full overflow-hidden -mt-0.5">
           <svg
             viewBox="0 0 360 22"
