@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "1.1.0",
-  "releaseNotes": "160-shift Campaign & Progression, unlockable Piazzas, Buoni Azione, 42 adjectives, chapter twists, comic beats, and Endless Mode.",
+  "version": "1.1.1",
+  "releaseNotes": "Restore Trash station on Shifts 1.1 and 1.2.",
   "type": "module",
   "scripts": {
     "dev": "vite",

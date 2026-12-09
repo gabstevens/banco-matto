@@ -121,6 +121,7 @@ describe('Campaign structure, decoupled vocabulary, Piazzas & comics', () => {
     expect(uniqueAdjs.size).toBe(42);
     expect(uniqueInfs.size).toBe(8);
     expect(uniqueNums.size).toBe(7);
+    expect(ALL_SHIFTS.every((s) => s.mechanics.allowTrash)).toBe(true);
   });
 
   test('keeps vocab words strictly decoupled from chapterId or shiftId', () => {

@@ -159,7 +159,6 @@ export function WoodenCounter({
 
   const allowQuantityDrawer = activeMechanics?.allowQuantityDrawer ?? true;
   const allowAdjectiveDrawer = activeMechanics?.allowAdjectiveDrawer ?? true;
-  const allowTrash = activeMechanics?.allowTrash ?? true;
 
   const availableQtyStamps = QUANTITY_STAMPS.filter((q) =>
     unlockedShiftQuantities.includes(q.quantity),
@@ -469,11 +468,7 @@ export function WoodenCounter({
                   </div>
 
                   {/* Bottom Station Row: Box + Trash */}
-                  <div
-                    className={`grid gap-1.5 h-[52px] sm:h-[54px] ${
-                      allowTrash ? 'grid-cols-2' : 'grid-cols-1'
-                    }`}
-                  >
+                  <div className="grid grid-cols-2 gap-1.5 h-[52px] sm:h-[54px]">
                     <button
                       type="button"
                       onPointerDown={onStartBoxDrag}
@@ -493,31 +488,29 @@ export function WoodenCounter({
                       <span className="text-xs font-black text-[#3B2316]">Box</span>
                     </button>
 
-                    {allowTrash && (
-                      <button
-                        ref={registerTrashDropRef}
-                        type="button"
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={onToggleDiscardTool}
-                        aria-pressed={armedTool?.kind === 'discard'}
-                        aria-label="Trash. Drag a slip or box here to discard, or tap to arm trash tool"
-                        className={`rounded-xl border-2 px-2 py-1 flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
-                          hoveredTrash
-                            ? 'bg-[#E06D4B] border-[#FFE08A] text-white scale-105 ring-2 ring-[#FFE08A] shadow-md'
-                            : armedTool?.kind === 'discard'
-                              ? 'bg-[#FFE08A] border-[#FFF8E7] ring-2 ring-[#C45D3E] text-[#3B2316]'
-                              : 'bg-[#4B2E1E] border-[#3B2316] hover:bg-[#5E3A26] text-[#FFF3DC]'
+                    <button
+                      ref={registerTrashDropRef}
+                      type="button"
+                      onPointerDown={(e) => e.preventDefault()}
+                      onClick={onToggleDiscardTool}
+                      aria-pressed={armedTool?.kind === 'discard'}
+                      aria-label="Trash. Drag a slip or box here to discard, or tap to arm trash tool"
+                      className={`rounded-xl border-2 px-2 py-1 flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                        hoveredTrash
+                          ? 'bg-[#E06D4B] border-[#FFE08A] text-white scale-105 ring-2 ring-[#FFE08A] shadow-md'
+                          : armedTool?.kind === 'discard'
+                            ? 'bg-[#FFE08A] border-[#FFF8E7] ring-2 ring-[#C45D3E] text-[#3B2316]'
+                            : 'bg-[#4B2E1E] border-[#3B2316] hover:bg-[#5E3A26] text-[#FFF3DC]'
+                      }`}
+                    >
+                      <Trash2
+                        className={`w-4 h-4 shrink-0 transition-transform ${
+                          hoveredTrash ? '-rotate-12 scale-110' : ''
                         }`}
-                      >
-                        <Trash2
-                          className={`w-4 h-4 shrink-0 transition-transform ${
-                            hoveredTrash ? '-rotate-12 scale-110' : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span className="text-xs font-black">Trash</span>
-                      </button>
-                    )}
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-black">Trash</span>
+                    </button>
                   </div>
                 </div>
 
