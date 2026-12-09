@@ -1,7 +1,8 @@
 export type Gender = 'm' | 'f';
 export type MasteryLevel = 0 | 1 | 2 | 3;
-export type OrderQuantity = 1 | 2 | 3 | 4 | 5;
-export type StampQuantity = 2 | 3 | 4 | 5;
+export type OrderQuantity = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type StampQuantity = 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type WordKind = 'noun' | 'infinitive';
 
 export type ArmedTool =
   | { kind: 'quantity'; quantity: StampQuantity }
@@ -11,6 +12,7 @@ export type ArmedTool =
 
 export interface VocabWord {
   id: string;
+  kind?: WordKind;
   it: string;
   pluralIt: string;
   gender: Gender;
@@ -26,6 +28,8 @@ export interface VocabWord {
   matto: boolean;
   requestCarrier: string;
   voiceGender: Gender;
+  modalFrames?: string[];
+  stampAssetPath?: string;
   viewBox?: string;
   strokeWidth?: number;
   variantViewBoxes?: string[];
@@ -47,7 +51,7 @@ export interface WordPhotoRef {
 
 export interface WordDetailEntry {
   id: string;
-  kind: 'word' | 'adjective';
+  kind: 'word' | 'adjective' | 'infinitive';
   partOfSpeechIt: string;
   partOfSpeechEn: string;
   phoneticGuide: string;
@@ -70,6 +74,9 @@ export interface WordProgress {
   nextReviewAt: number;
 }
 
+export type PiazzaSlot = 'landmark' | 'seating' | 'detail';
+export type EquippedPiazzaDecorations = Partial<Record<PiazzaSlot, string>>;
+
 export interface PlayerProfile {
   id: string;
   coins: number;
@@ -84,6 +91,19 @@ export interface PlayerProfile {
   lastMattoClaimedDate: string | null;
   shiftStars: Record<number, 1 | 2 | 3>;
   highestUnlockedShift: number;
+
+  // Campaign & Piazza Progression
+  unlockedWordIds: string[];
+  unlockedPiazzas: string[];
+  equippedPiazzaId: string;
+  unlockedPiazzaDecorations: string[];
+  equippedPiazzaDecorations: Record<string, EquippedPiazzaDecorations>;
+  unlockedPostcards: number[];
+  unlockedSouvenirs: string[];
+  seenComicBeatIds: string[];
+  endlessUnlocked: boolean;
+  endlessRunsCompleted: number;
+  endlessBestServed: number;
 }
 
 export interface CustomWordRecord {
@@ -135,15 +155,35 @@ export interface CustomerAppearance {
   voiceGender: Gender;
 }
 
-export interface CustomerOrder {
-  orderId: string;
+export interface OrderItemSpec {
+  itemIndex: 0 | 1;
   wordId: string;
   quantity: OrderQuantity;
   adjectiveId?: string;
+  modalFrame?: string;
   levelAtArrival: MasteryLevel;
   adjectiveLevelAtArrival?: MasteryLevel;
+  delivered: boolean;
+}
+
+export interface CustomerOrder {
+  orderId: string;
+  characterId: string;
+  wordId: string;
+  quantity: OrderQuantity;
+  adjectiveId?: string;
+  modalFrame?: string;
+  levelAtArrival: MasteryLevel;
+  adjectiveLevelAtArrival?: MasteryLevel;
+  items: OrderItemSpec[];
   isVipAudioOnly: boolean;
   isMattoDaily: boolean;
+  isRainSmudged?: boolean;
+  smudgedToken?: string;
+  isFerryHorn?: boolean;
+  couplePairId?: string;
+  coupleRole?: 'left' | 'right';
+  parrotEchoWord?: string;
   appearance: CustomerAppearance;
 }
 
@@ -155,10 +195,21 @@ export interface ActiveCustomer {
   patienceMs: number;
   maxPatienceMs: number;
   deliveredQty: number;
+  deliveredItemIndices: number[];
+  firstItemServedAt: number | null;
+  comboHarmonyTriggered?: boolean;
   status: ActiveCustomerStatus;
   peekedPicture: boolean;
   revealedVipText: boolean;
   usedBubbleHint: boolean;
+  smudgeWiped: boolean;
+  ferryTimerMs: number | null;
+  ferryMaxTimerMs: number | null;
+  ferryHornMissed: boolean;
+  ferryPopMessage: string | null;
+  coupleGlowRemainingMs: number | null;
+  couplePartnerServed: boolean;
+  coupleBonusTriggered?: boolean;
   wrongAttempts: number;
   reactionMessage: string | null;
   reactionSubtext: string | null;
@@ -184,7 +235,20 @@ export interface StallUpgrade {
   description: string;
   swatch: string;
   accentSwatch?: string;
+  chapterFinaleReward?: number;
+  imageAssetPath?: string;
 }
+
+export type ShiftFocus =
+  | 'tutorial'
+  | 'standard'
+  | 'ripasso'
+  | 'ripasso_veloce'
+  | 'ora_di_punta'
+  | 'finale'
+  | 'endless';
+
+export type ShiftMode = 'customers' | 'timed';
 
 export interface DayWordResult {
   wordId: string;
@@ -198,11 +262,36 @@ export interface DayWordResult {
 export interface DaySummary {
   dayNumber: number;
   shiftNumber: number;
+  shiftId: string;
+  chapterId: number;
+  shiftFocus: ShiftFocus;
+  shiftMode: ShiftMode;
+  isEndless?: boolean;
   starsEarned: 1 | 2 | 3;
   customersServed: number;
   walkedOffCount: number;
   totalCustomers: number;
   coinsEarned: number;
+  shiftCompletionBonus: number;
   bestComboToday: number;
+  harmonyCount: number;
+  coupleBonusCount: number;
+  unlockedPiazzaId?: string;
+  awardedPostcardChapter?: number;
+  awardedSouvenirId?: string;
+  unlockedEndless?: boolean;
   results: DayWordResult[];
+}
+
+export interface EndlessTwistsConfig {
+  rainSmudged: boolean;
+  ferryHorn: boolean;
+  pairedCouples: boolean;
+  audioVips: boolean;
+}
+
+export interface EndlessConfig {
+  piazzaId: string;
+  mode: ShiftMode;
+  twists: EndlessTwistsConfig;
 }

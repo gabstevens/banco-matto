@@ -25,6 +25,18 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   lastMattoClaimedDate: null,
   shiftStars: {},
   highestUnlockedShift: 1,
+
+  unlockedWordIds: [],
+  unlockedPiazzas: ['piazza-del-sole'],
+  equippedPiazzaId: 'piazza-del-sole',
+  unlockedPiazzaDecorations: [],
+  equippedPiazzaDecorations: {},
+  unlockedPostcards: [],
+  unlockedSouvenirs: [],
+  seenComicBeatIds: [],
+  endlessUnlocked: false,
+  endlessRunsCompleted: 0,
+  endlessBestServed: 0,
 };
 
 class BancoMattoDB extends Dexie {
@@ -61,7 +73,17 @@ export async function loadOrInitState(): Promise<{
       profile.shiftStars === undefined ||
       profile.highestUnlockedShift === undefined ||
       profile.equippedWood === undefined ||
+      profile.unlockedPiazzas === undefined ||
+      profile.equippedPiazzaId === undefined ||
+      profile.unlockedWordIds === undefined ||
+      profile.unlockedPiazzaDecorations === undefined ||
+      profile.equippedPiazzaDecorations === undefined ||
+      profile.unlockedPostcards === undefined ||
+      profile.unlockedSouvenirs === undefined ||
+      profile.seenComicBeatIds === undefined ||
+      profile.endlessUnlocked === undefined ||
       !hasWoodDefault;
+
     if (needsBackfill) {
       profile = {
         ...DEFAULT_PROFILE,
@@ -73,6 +95,19 @@ export async function loadOrInitState(): Promise<{
         shiftStars: profile.shiftStars ?? {},
         highestUnlockedShift:
           profile.highestUnlockedShift ?? Math.max(1, profile.dayNumber),
+        unlockedWordIds: profile.unlockedWordIds ?? [],
+        unlockedPiazzas: Array.from(
+          new Set(['piazza-del-sole', ...(profile.unlockedPiazzas ?? [])]),
+        ),
+        equippedPiazzaId: profile.equippedPiazzaId ?? 'piazza-del-sole',
+        unlockedPiazzaDecorations: profile.unlockedPiazzaDecorations ?? [],
+        equippedPiazzaDecorations: profile.equippedPiazzaDecorations ?? {},
+        unlockedPostcards: profile.unlockedPostcards ?? [],
+        unlockedSouvenirs: profile.unlockedSouvenirs ?? [],
+        seenComicBeatIds: profile.seenComicBeatIds ?? [],
+        endlessUnlocked: profile.endlessUnlocked ?? false,
+        endlessRunsCompleted: profile.endlessRunsCompleted ?? 0,
+        endlessBestServed: profile.endlessBestServed ?? 0,
       };
       await db.playerProfile.put(profile);
     }

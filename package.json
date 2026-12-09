@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "1.0.0",
-  "releaseNotes": "Visual adjectives, tap-to-duplicate plurals, and manual PWA updates.",
+  "version": "1.1.0",
+  "releaseNotes": "160-shift Campaign & Progression, unlockable Piazzas, Buoni Azione, 42 adjectives, chapter twists, comic beats, and Endless Mode.",
   "type": "module",
   "scripts": {
     "dev": "vite",

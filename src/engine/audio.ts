@@ -182,6 +182,54 @@ class SoundEngine {
     void this.playClip(src, 1.0, fallbackText);
   }
 
+  async playOrderSequence(
+    clips: Array<{ clipKey: string; fallbackText: string }>,
+    slow = false,
+  ): Promise<void> {
+    if (clips.length === 0) return;
+    if (clips.length === 1) {
+      this.playWordRequest(clips[0].clipKey, slow, clips[0].fallbackText);
+      return;
+    }
+
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+
+    const seq = ++this.playSeq;
+    const buffers: Array<{ buf: AudioBuffer | null; fallbackText: string }> = [];
+    for (const clip of clips) {
+      const base = clip.clipKey.includes('_') ? clip.clipKey : `${clip.clipKey}_req`;
+      const src = slow
+        ? `/audio/words/${base === `${clip.clipKey}_req` ? `${clip.clipKey}_slow` : `${base}_slow`}.mp3`
+        : `/audio/words/${base}.mp3`;
+      const buf = await this.loadAudioBuffer(assetUrl(src), ctx);
+      buffers.push({ buf, fallbackText: clip.fallbackText });
+    }
+    if (seq !== this.playSeq || this.muted) return;
+
+    if (buffers.every((b) => Boolean(b.buf))) {
+      let offset = ctx.currentTime + 0.02;
+      this.stopActiveVoice();
+      for (let i = 0; i < buffers.length; i++) {
+        const b = buffers[i].buf!;
+        const source = ctx.createBufferSource();
+        source.buffer = b;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.95;
+        source.connect(gain).connect(ctx.destination);
+        source.start(offset);
+        if (i === buffers.length - 1) {
+          this.activeVoiceSource = source;
+        }
+        offset += b.duration + 0.14;
+      }
+      return;
+    }
+
+    const combinedFallback = clips.map((c) => c.fallbackText).join(' e ');
+    this.playWordRequest(clips[0].clipKey, slow, combinedFallback);
+  }
+
   playWordSolo(wordId: string, fallbackText?: string, slow = false): void {
     const suffix = slow ? '_word_slow' : '_word';
     void this.playClip(`/audio/words/${wordId}${suffix}.mp3`, 1.0, fallbackText);
@@ -537,6 +585,103 @@ class SoundEngine {
       osc.start(t);
       osc.stop(t + 0.58);
     });
+  }
+
+  playComboHarmony(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [659.25, 783.99, 987.77, 1318.51];
+    notes.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + idx * 0.055;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.085, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+  }
+
+  playRainWipe(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * 0.09));
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(1400, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    noise.connect(filter).connect(gain).connect(ctx.destination);
+    noise.start(now);
+  }
+
+  playFerryHorn(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [138.59, 174.61].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, now);
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.065, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.connect(filter).connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    });
+  }
+
+  playCelebration(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [587.33, 739.99, 880, 1174.66];
+    notes.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + idx * 0.065;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.085, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  playInvalidStamp(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(185, now);
+    osc.frequency.exponentialRampToValueAtTime(125, now + 0.09);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
   }
 }
 

@@ -1,0 +1,136 @@
+import { motion } from 'motion/react';
+import { CAST_BY_ID, getCharacterPortraitPath, type PortraitMood } from '../../data/cast';
+import type { CustomerAppearance } from '../../types/game';
+import { AssetImage } from '../common/AssetImage';
+import { PaperDollSvg } from './PaperDollSvg';
+
+interface CharacterPortraitProps {
+  characterId: string;
+  appearance: CustomerAppearance;
+  mood: 'neutral' | 'happy' | 'surprised' | 'sad';
+  isVipAudioOnly?: boolean;
+  isDropHighlighted?: boolean;
+  size?: 'lg' | 'md' | 'sm' | 'compact';
+}
+
+const PORTRAIT_SIZE_CLASSES: Record<NonNullable<CharacterPortraitProps['size']>, string> = {
+  lg: 'w-[clamp(104px,28vw,128px)] h-[clamp(104px,14.5dvh,128px)]',
+  md: 'w-[clamp(90px,24vw,112px)] h-[clamp(90px,13dvh,112px)]',
+  sm: 'w-[clamp(78px,22vw,98px)] h-[clamp(78px,11.5dvh,98px)]',
+  compact: 'w-[64px] h-[64px]',
+};
+
+export function CharacterPortrait({
+  characterId,
+  appearance,
+  mood,
+  isVipAudioOnly = false,
+  isDropHighlighted = false,
+  size = 'lg',
+}: CharacterPortraitProps) {
+  const member = CAST_BY_ID[characterId];
+  const portraitMood: PortraitMood =
+    mood === 'happy'
+      ? 'happy'
+      : mood === 'sad' || mood === 'surprised'
+        ? 'impatient'
+        : isVipAudioOnly
+          ? 'vip-shades'
+          : 'neutral';
+
+  const src = getCharacterPortraitPath(characterId, portraitMood);
+  const needsSvgVipOverlay =
+    isVipAudioOnly && portraitMood === 'vip-shades' && !member?.hasDedicatedVipShades;
+  const isCouple = Boolean(member?.isCouplePortrait);
+
+  const fallbackEl = (
+    <PaperDollSvg
+      appearance={{
+        ...appearance,
+        eyewear: isVipAudioOnly ? 'vip-shades' : appearance.eyewear,
+      }}
+      mood={mood}
+      isDropHighlighted={isDropHighlighted}
+      size={size}
+    />
+  );
+
+  return (
+    <motion.div
+      className="relative flex items-end justify-center select-none pointer-events-none shrink-0 overflow-hidden"
+      animate={{
+        y: mood === 'happy' ? [0, -5, 0] : mood === 'sad' ? 4 : [0, -1, 0],
+        scale: isDropHighlighted ? 1.07 : 1,
+      }}
+      transition={{
+        y: {
+          repeat: mood === 'happy' ? 1 : mood === 'sad' ? 0 : Infinity,
+          duration: mood === 'happy' ? 0.35 : mood === 'sad' ? 0.25 : 2.8,
+          ease: 'easeInOut',
+        },
+        scale: { duration: 0.16 },
+      }}
+    >
+      <div
+        className={`relative flex items-end justify-center ${
+          isCouple && size !== 'compact'
+            ? 'w-[clamp(112px,30vw,144px)] h-[clamp(96px,13.5dvh,120px)]'
+            : PORTRAIT_SIZE_CLASSES[size]
+        }`}
+      >
+        <AssetImage
+          src={src}
+          alt={member?.nameIt ?? 'Customer'}
+          decoding="async"
+          className="w-full h-full object-contain object-bottom drop-shadow-[0_2px_3px_rgba(59,35,22,0.22)]"
+          fallback={fallbackEl}
+        />
+
+        {/* Eye-line VIP Sunglasses overlay (aligned to ~38-42% eye band per ART_STYLE_GUIDE) */}
+        {needsSvgVipOverlay && (
+          <svg
+            viewBox="0 0 100 100"
+            className="pointer-events-none absolute inset-0 w-full h-full"
+            aria-hidden="true"
+          >
+            <g transform="translate(0, -1)">
+              <rect
+                x="29"
+                y="35"
+                width="18"
+                height="11"
+                rx="3.5"
+                fill="#231B18"
+                stroke="#2C1E16"
+                strokeWidth="2"
+              />
+              <rect
+                x="53"
+                y="35"
+                width="18"
+                height="11"
+                rx="3.5"
+                fill="#231B18"
+                stroke="#2C1E16"
+                strokeWidth="2"
+              />
+              <path
+                d="M47 39h6M24 38l5 1M71 39l5-1"
+                stroke="#2C1E16"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M32 38h6M56 38h6"
+                stroke="#FAF3E3"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                opacity="0.6"
+              />
+            </g>
+          </svg>
+        )}
+      </div>
+    </motion.div>
+  );
+}

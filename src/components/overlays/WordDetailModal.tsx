@@ -13,17 +13,16 @@ import {
   adjProgressKey,
   formatAdjectiveDictionaryLabel,
 } from '../../data/adjectives';
-import wordDetailsJson from '../../data/wordDetails.json';
+import { getWordDetail } from '../../data/vocab';
 import { soundEngine } from '../../engine/audio';
 import { genderAccent } from '../../engine/italian';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
-import type { WordDetailEntry, WordProgress } from '../../types/game';
+import type { WordProgress } from '../../types/game';
 import { assetUrl } from '../../utils/assetUrl';
+import { AssetImage } from '../common/AssetImage';
 import { AdjectiveBadge } from '../sketch/AdjectiveBadge';
 import { QuickDrawSvg } from '../sketch/QuickDrawSvg';
 import { ModalDialog } from './ModalDialog';
-
-const WORD_DETAILS = wordDetailsJson as Record<string, WordDetailEntry>;
 
 const SCAFFOLDING_LABELS: Record<number, string> = {
   0: 'Picture Hint',
@@ -110,13 +109,16 @@ export function WordDetailModal({
   const adjId = isAdjective && selectedKey ? selectedKey.slice(4) : null;
   const word = !isAdjective && selectedKey ? CATALOG_BY_ID[selectedKey] : undefined;
   const adj = adjId ? ADJECTIVES_BY_ID[adjId] : undefined;
-  const detail = selectedKey ? WORD_DETAILS[selectedKey] : undefined;
+  const detail = selectedKey ? getWordDetail(selectedKey) : undefined;
   const progress = selectedKey ? progressMap[selectedKey] : undefined;
 
+  const isInfinitive = word?.kind === 'infinitive';
   const isOpen = Boolean(selectedKey && (word || adj));
 
   const headerTheme = word
-    ? genderAccent(word.gender)
+    ? isInfinitive
+      ? { bg: '#FFF7E8', border: '#C85A32', glow: 'rgba(200, 90, 50, 0.2)' }
+      : genderAccent(word.gender)
     : { bg: '#F4ECFA', border: '#8E62A6', glow: 'rgba(142, 98, 166, 0.2)' };
 
   const visiblePhotos = (detail?.photos ?? []).filter(
@@ -125,7 +127,11 @@ export function WordDetailModal({
 
   const playMainAudio = (slow: boolean) => {
     if (word) {
-      soundEngine.playWordSolo(word.id, `${word.articleDef}${word.it}`, slow);
+      soundEngine.playWordSolo(
+        word.id,
+        isInfinitive ? word.it : `${word.articleDef}${word.it}`,
+        slow,
+      );
     } else if (adj) {
       soundEngine.playAdjectiveSolo(
         adj.id,
@@ -146,7 +152,6 @@ export function WordDetailModal({
     >
       {(word || adj) && (
         <div className="flex flex-col max-h-[88dvh] bg-[#FFF8EE]">
-          {/* TOP SECTION: Word Identity, Gender Tint, Meaning & Normal/Slow Audio */}
           <div
             className="shrink-0 px-4 pt-3.5 pb-3 border-b-2"
             style={{
@@ -169,18 +174,25 @@ export function WordDetailModal({
                   className="font-display font-bold text-2xl text-[#3B2316] leading-tight"
                 >
                   {word
-                    ? `${word.articleDef}${word.it}`
+                    ? isInfinitive
+                      ? word.it
+                      : `${word.articleDef}${word.it}`
                     : adj
                       ? formatAdjectiveDictionaryLabel(adj)
                       : ''}
                 </h1>
-                {word && (
+                {word && !isInfinitive && (
                   <p className="text-xs font-bold text-[#6E4F3D] mt-0.5">
                     with “a / an”:{' '}
                     <span className="text-[#3B2316]">
                       {word.articleIndef}
                       {word.it}
                     </span>
+                  </p>
+                )}
+                {word && isInfinitive && word.modalFrames && (
+                  <p className="text-xs font-bold text-[#9A3E20] mt-0.5">
+                    Buono Azione · e.g. “{word.modalFrames[0]}”
                   </p>
                 )}
               </div>
@@ -196,7 +208,6 @@ export function WordDetailModal({
               </button>
             </div>
 
-            {/* English Meaning + Magic Register Synonyms */}
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <span className="font-display font-bold text-base text-[#3B2316] mr-1">
                 {word ? word.en : adj?.en}
@@ -211,7 +222,6 @@ export function WordDetailModal({
               ))}
             </div>
 
-            {/* Audio Buttons: Normal + 0.72x Slow */}
             <div className="mt-3 flex items-center gap-2">
               <button
                 type="button"
@@ -232,9 +242,7 @@ export function WordDetailModal({
             </div>
           </div>
 
-          {/* SCROLLABLE MIDDLE + BOTTOM DICTIONARY CONTENT */}
           <div data-modal-scroll="" className="flex-1 min-h-0 p-4 space-y-3.5">
-            {/* Pronunciation Guide */}
             {detail && (
               <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#DECAB0] p-3">
                 <div className="flex items-center justify-between gap-2">
@@ -251,13 +259,22 @@ export function WordDetailModal({
               </div>
             )}
 
-            {/* Grammar Snapshot Pill */}
             <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#DECAB0] p-3">
               <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B47] mb-1.5">
                 Grammar Snapshot
               </span>
               {word ? (
-                word.id === 'occhiali' ? (
+                isInfinitive ? (
+                  <div className="space-y-1 text-xs font-bold text-[#3B2316]">
+                    <p>
+                      Action Ticket (<em>Buono Azione</em>): always invariable{' '}
+                      <strong className="text-[#C85A32]">{word.it}</strong>
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#7A5B47]">
+                      Frames: {(word.modalFrames ?? [word.requestCarrier]).join(' · ')}
+                    </p>
+                  </div>
+                ) : word.id === 'occhiali' ? (
                   <p className="font-display font-bold text-sm text-[#3B2316]">
                     Always plural:{' '}
                     <span className="text-[#C45D3E]">
@@ -302,7 +319,6 @@ export function WordDetailModal({
               )}
             </div>
 
-            {/* Bilingual Definitions (EN + A1 IT) */}
             {detail && (
               <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#DECAB0] p-3 space-y-2">
                 <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B47]">
@@ -328,7 +344,6 @@ export function WordDetailModal({
               </div>
             )}
 
-            {/* In-Context Example Sentences with TTS */}
             {detail && detail.exampleSentences.length > 0 && (
               <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#DECAB0] p-3 space-y-2">
                 <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B47]">
@@ -364,7 +379,6 @@ export function WordDetailModal({
               </div>
             )}
 
-            {/* Memory Hook / Learning Tip */}
             {detail?.memoryHook && (
               <div className="rounded-2xl bg-[#FFF6DF] border-2 border-[#E5A932] p-3 flex items-start gap-2.5">
                 <Lightbulb
@@ -382,7 +396,6 @@ export function WordDetailModal({
               </div>
             )}
 
-            {/* Practice Stats Strip */}
             <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#DECAB0] px-3 py-2.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {level === 0 ? (
@@ -416,17 +429,20 @@ export function WordDetailModal({
               </span>
             </div>
 
-            {/* BOTTOM SECTION: Visual Reference Gallery (All Stencils + Real Photos) */}
             <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#DECAB0] p-3 space-y-3">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B47]">
                     <Sparkles className="w-3 h-3" aria-hidden="true" />
                     {word
-                      ? `All Game Stencils (${word.variants.length})`
-                      : 'Visual Modifier Previews'}
+                      ? isInfinitive
+                        ? 'Action Ticket Stamp'
+                        : `All Game Stencils (${word.variants.length})`
+                      : adj?.renderMode === 'seal'
+                        ? 'Ink Stamp Seal Preview'
+                        : 'Visual Modifier Previews'}
                   </span>
-                  {word && (
+                  {word && !isInfinitive && (
                     <span className="text-[10px] font-semibold text-[#9C826C]">
                       Tap a sketch to redraw
                     </span>
@@ -434,8 +450,20 @@ export function WordDetailModal({
                 </div>
 
                 <div className="chip-scroller pb-1">
-                  {word
-                    ? word.variants.map((_, idx) => (
+                  {word ? (
+                    isInfinitive && word.stampAssetPath ? (
+                      <div className="action-ticket-card w-20 h-20 rounded-xl border-2 border-dashed border-[#C85A32] p-2 flex items-center justify-center shrink-0">
+                        <AssetImage
+                          src={word.stampAssetPath}
+                          alt={word.it}
+                          className="w-full h-full object-contain"
+                          fallback={
+                            <QuickDrawSvg wordId={word.id} variantIndex={0} strokeWidth={3.1} />
+                          }
+                        />
+                      </div>
+                    ) : (
+                      word.variants.map((_, idx) => (
                         <button
                           key={`${word.id}-${idx}-${animatingIdx === idx ? 'anim' : 'idle'}`}
                           type="button"
@@ -451,66 +479,72 @@ export function WordDetailModal({
                           />
                         </button>
                       ))
-                    : adj &&
-                      ADJ_PREVIEW_NOUNS.map((nounId, idx) => (
-                        <div
-                          key={`${adjProgressKey(adj.id)}-${nounId}`}
-                          className="paper-slip-card w-16 h-16 rounded-xl border-[1.5px] border-[#3B2316]/60 p-2 flex items-center justify-center shrink-0"
-                        >
-                          <QuickDrawSvg
-                            wordId={nounId}
-                            variantIndex={idx % 2}
-                            strokeWidth={3.1}
-                            adjectiveId={adj.id}
-                          />
-                        </div>
-                      ))}
+                    )
+                  ) : adj && adj.renderMode === 'seal' ? (
+                    <div className="paper-slip-card rounded-xl border-[1.5px] border-[#3B2316]/60 px-3 py-2 flex items-center gap-2">
+                      <AdjectiveBadge adjectiveId={adj.id} size="md" />
+                      <span
+                        className="font-display font-bold text-sm"
+                        style={{ color: adj.inkColor ?? '#2C1E16' }}
+                      >
+                        {formatAdjectiveDictionaryLabel(adj)}
+                      </span>
+                    </div>
+                  ) : (
+                    adj &&
+                    ADJ_PREVIEW_NOUNS.map((nounId, idx) => (
+                      <div
+                        key={`${adjProgressKey(adj.id)}-${nounId}`}
+                        className="paper-slip-card w-16 h-16 rounded-xl border-[1.5px] border-[#3B2316]/60 p-2 flex items-center justify-center shrink-0"
+                      >
+                        <QuickDrawSvg
+                          wordId={nounId}
+                          variantIndex={idx % 2}
+                          strokeWidth={3.1}
+                          adjectiveId={adj.id}
+                        />
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
 
-              {word && (
+              {word && !isInfinitive && visiblePhotos.length > 0 && (
                 <div>
                   <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B47] mb-2">
                     <Camera className="w-3 h-3" aria-hidden="true" />
                     Real-World Photos
                   </span>
 
-                  {visiblePhotos.length > 0 ? (
-                    <div
-                      className={`grid gap-2 ${
-                        visiblePhotos.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
-                      }`}
-                    >
-                      {visiblePhotos.map((photo) => (
-                        <figure
-                          key={photo.url}
-                          className="rounded-xl overflow-hidden border border-[#DECAB0] bg-[#FAF3E3]"
-                        >
-                          <img
-                            src={assetUrl(photo.url)}
-                            alt={`Real photo of ${word.en} (${word.it})`}
-                            loading="lazy"
-                            decoding="async"
-                            onError={() =>
-                              setFailedPhotos((prev) => ({
-                                ...prev,
-                                [photo.url]: true,
-                              }))
-                            }
-                            className="w-full h-24 object-cover object-center bg-[#EFE4D2]"
-                          />
-                          <figcaption className="px-2 py-1 text-[9px] font-semibold text-[#7A5B47] truncate">
-                            {photo.attribution}
-                          </figcaption>
-                        </figure>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-[11px] font-semibold text-[#9C826C] bg-[#FAF3E3] rounded-xl px-3 py-2">
-                      Photos unavailable offline — open while online once to cache
-                      them.
-                    </p>
-                  )}
+                  <div
+                    className={`grid gap-2 ${
+                      visiblePhotos.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                    }`}
+                  >
+                    {visiblePhotos.map((photo) => (
+                      <figure
+                        key={photo.url}
+                        className="rounded-xl overflow-hidden border border-[#DECAB0] bg-[#FAF3E3]"
+                      >
+                        <img
+                          src={assetUrl(photo.url)}
+                          alt={`Real photo of ${word.en} (${word.it})`}
+                          loading="lazy"
+                          decoding="async"
+                          onError={() =>
+                            setFailedPhotos((prev) => ({
+                              ...prev,
+                              [photo.url]: true,
+                            }))
+                          }
+                          className="w-full h-24 object-cover object-center bg-[#EFE4D2]"
+                        />
+                        <figcaption className="px-2 py-1 text-[9px] font-semibold text-[#7A5B47] truncate">
+                          {photo.attribution}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
                 </div>
               )}
 

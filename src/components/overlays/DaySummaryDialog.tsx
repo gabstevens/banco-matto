@@ -1,4 +1,7 @@
-import { Map as MapIcon, Star, Store, Sun } from 'lucide-react';
+import { Award, Gift, Infinity as InfinityIcon, Map as MapIcon, Sparkles, Star, Store, Sun } from 'lucide-react';
+import { getShiftByGlobalIndex } from '../../data/campaign';
+import { PIAZZAS_BY_ID } from '../../data/piazzas';
+import { STALL_UPGRADES } from '../../data/upgrades';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
 import type { DaySummary } from '../../types/game';
 import { QuickDrawSvg } from '../sketch/QuickDrawSvg';
@@ -18,10 +21,19 @@ export function DaySummaryDialog({
   onOpenMap,
 }: DaySummaryDialogProps) {
   const uniqueWords = summary
-    ? Array.from(
-        new Map(summary.results.map((r) => [r.wordId, r])).values(),
-      )
+    ? Array.from(new Map(summary.results.map((r) => [r.wordId, r])).values())
     : [];
+
+  const unlockedPiazza = summary?.unlockedPiazzaId
+    ? PIAZZAS_BY_ID[summary.unlockedPiazzaId]
+    : undefined;
+  const awardedSouvenir = summary?.awardedSouvenirId
+    ? STALL_UPGRADES.find((u) => u.id === summary.awardedSouvenirId)
+    : undefined;
+  const nextShiftCfg =
+    summary && !summary.isEndless && summary.shiftNumber < 160
+      ? getShiftByGlobalIndex(summary.shiftNumber + 1)
+      : undefined;
 
   return (
     <ModalDialog
@@ -36,10 +48,18 @@ export function DaySummaryDialog({
             <div>
               <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-white/90">
                 <Sun className="w-4 h-4" aria-hidden="true" />
-                <span>End of Shift</span>
+                <span>
+                  {summary.isEndless
+                    ? 'Mercato Infinito'
+                    : summary.shiftFocus === 'finale'
+                      ? `Chapter ${summary.chapterId} Finale`
+                      : 'End of Shift'}
+                </span>
               </div>
               <h1 id="day-summary-title" className="font-display font-bold text-2xl mt-0.5">
-                Shift {summary.shiftNumber} Complete!
+                {summary.isEndless
+                  ? 'Endless Shift Complete!'
+                  : `Shift ${summary.shiftId} Complete!`}
               </h1>
             </div>
             <div className="flex items-center gap-0.5" aria-label={`${summary.starsEarned} of 3 stars`}>
@@ -57,13 +77,15 @@ export function DaySummaryDialog({
             </div>
           </div>
 
-          <div data-modal-scroll="" className="flex-1 min-h-0 p-4 space-y-4">
+          <div data-modal-scroll="" className="flex-1 min-h-0 p-4 space-y-3.5">
             {/* Stat pills */}
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-2xl bg-[#FFFDF7] border border-[#DECAB0] p-2.5">
                 <p className="text-[11px] font-bold text-[#7A5B47]">Served</p>
                 <p className="font-display font-bold text-xl text-[#2C1D16]">
-                  {summary.customersServed}/{summary.totalCustomers}
+                  {summary.shiftMode === 'timed'
+                    ? summary.customersServed
+                    : `${summary.customersServed}/${summary.totalCustomers}`}
                 </p>
               </div>
               <div className="rounded-2xl bg-[#FFFDF7] border border-[#DECAB0] p-2.5">
@@ -80,6 +102,71 @@ export function DaySummaryDialog({
               </div>
             </div>
 
+            {(summary.harmonyCount > 0 || summary.coupleBonusCount > 0 || summary.shiftCompletionBonus > 0) && (
+              <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10.5px] font-extrabold">
+                <span className="rounded-full bg-[#FFE9AC] border border-[#D49A3A] text-[#5C3824] px-2.5 py-0.5">
+                  ★ Bonus +{summary.shiftCompletionBonus} C
+                </span>
+                {summary.harmonyCount > 0 && (
+                  <span className="rounded-full bg-[#F3FAEE] border border-[#528A48] text-[#2D5B26] px-2.5 py-0.5">
+                    ✨ Harmony ×{summary.harmonyCount}
+                  </span>
+                )}
+                {summary.coupleBonusCount > 0 && (
+                  <span className="rounded-full bg-[#FBE6EC] border border-[#C85A32] text-[#9A3E2B] px-2.5 py-0.5">
+                    ❤ Couple Bonus ×{summary.coupleBonusCount}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Chapter Finale Rewards Banner */}
+            {(summary.awardedPostcardChapter || awardedSouvenir || unlockedPiazza || (summary.shiftFocus === 'finale' && summary.chapterId < 8) || summary.unlockedEndless) && (
+              <div className="rounded-2xl bg-gradient-to-br from-[#FFF5D6] to-[#FDE8C8] border-2 border-[#D49A3A] p-3 space-y-2 shadow-xs">
+                <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#9A5B14]">
+                  <Gift className="w-4 h-4" aria-hidden="true" />
+                  <span>Chapter Finale Rewards!</span>
+                </div>
+                {summary.awardedPostcardChapter && (
+                  <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-[#C45D3E] shrink-0" aria-hidden="true" />
+                    <span>
+                      Unlocked Chapter {summary.awardedPostcardChapter} Postcard on Mappa!
+                    </span>
+                  </p>
+                )}
+                {awardedSouvenir && (
+                  <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#B87A14] shrink-0" aria-hidden="true" />
+                    <span>
+                      Free Signature Souvenir: {awardedSouvenir.nameEn} (check Banco → Trinkets)!
+                    </span>
+                  </p>
+                )}
+                {summary.shiftFocus === 'finale' && summary.chapterId < 8 && (
+                  <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
+                    <MapIcon className="w-3.5 h-3.5 text-[#2E5B88] shrink-0" aria-hidden="true" />
+                    <span>
+                      Unlocked Chapter {summary.chapterId + 1} on Mappa! Start Shift{' '}
+                      {summary.chapterId + 1}.1 to open its new Piazza.
+                    </span>
+                  </p>
+                )}
+                {unlockedPiazza && (
+                  <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
+                    <MapIcon className="w-3.5 h-3.5 text-[#2E5B88] shrink-0" aria-hidden="true" />
+                    <span>New Piazza unlocked: {unlockedPiazza.nameIt}!</span>
+                  </p>
+                )}
+                {summary.unlockedEndless && (
+                  <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
+                    <InfinityIcon className="w-3.5 h-3.5 text-[#C45D3E] shrink-0" aria-hidden="true" />
+                    <span>Endless Mode (<em>Mercato Infinito</em>) unlocked!</span>
+                  </p>
+                )}
+              </div>
+            )}
+
             {summary.walkedOffCount > 0 && (
               <p className="text-xs font-semibold text-[#7A5B47] bg-[#FFF3EB] border border-[#EBC7B8] rounded-xl px-3 py-2 text-center">
                 {summary.walkedOffCount} {summary.walkedOffCount === 1 ? 'customer' : 'customers'} left early (“Pazienza, torno dopo!”) — they’ll swing by again!
@@ -95,6 +182,7 @@ export function DaySummaryDialog({
                 {uniqueWords.map((res) => {
                   const word = CATALOG_BY_ID[res.wordId];
                   if (!word) return null;
+                  const isInf = word.kind === 'infinitive';
                   return (
                     <div
                       key={res.wordId}
@@ -105,8 +193,7 @@ export function DaySummaryDialog({
                       </div>
                       <div className="min-w-0">
                         <p className="font-display font-bold text-xs text-[#2C1D16] truncate">
-                          {word.articleDef}
-                          {word.it}
+                          {isInf ? word.it : `${word.articleDef}${word.it}`}
                         </p>
                         <p className="text-[11px] text-[#7A5B47] truncate">
                           {word.en} · Lv {res.newLevel}
@@ -125,10 +212,10 @@ export function DaySummaryDialog({
               type="button"
               onClick={onOpenMap}
               className="rounded-2xl bg-[#FFFDF7] border-2 border-[#3B2316]/40 text-[#5C3824] font-extrabold text-xs py-3 px-2.5 inline-flex items-center justify-center gap-1 active:scale-95 transition-transform"
-              aria-label="Open Level Map"
+              aria-label="Open Mappa"
             >
               <MapIcon className="w-4 h-4" aria-hidden="true" />
-              <span>Map</span>
+              <span>Mappa</span>
             </button>
             <button
               type="button"
@@ -141,11 +228,15 @@ export function DaySummaryDialog({
             </button>
             <button
               type="button"
-              onClick={onStartNextDay}
+              onClick={!summary.isEndless && !nextShiftCfg ? onOpenMap : onStartNextDay}
               autoFocus
               className="flex-1 rounded-2xl bg-[#C45D3E] hover:bg-[#B24B2D] text-white font-display font-bold text-base py-3 px-3 active:scale-95 transition-transform"
             >
-              Shift {summary.shiftNumber + 1} →
+              {summary.isEndless
+                ? 'Play Again →'
+                : nextShiftCfg
+                  ? `Shift ${nextShiftCfg.id} →`
+                  : 'Mappa →'}
             </button>
           </div>
         </div>

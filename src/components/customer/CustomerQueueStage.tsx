@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
 import type { ActiveCustomer } from '../../types/game';
-import { PaperDollSvg } from './PaperDollSvg';
+import { CharacterPortrait } from './CharacterPortrait';
 import { SpeechBubble } from './SpeechBubble';
 
 interface CustomerQueueStageProps {
@@ -10,9 +10,11 @@ interface CustomerQueueStageProps {
   hoveredOrderId: string | null;
   registerOpen: boolean;
   isKeyboardOpen?: boolean;
+  harmonyBannerText?: string | null;
   onFocusCustomer: (orderId: string) => void;
   onReplayAudio: (slow?: boolean, orderId?: string) => void;
   onPeekOrHint: (orderId?: string) => void;
+  onWipeSmudge: (orderId: string) => void;
   registerDropRef: (orderId: string, el: HTMLElement | null) => void;
 }
 
@@ -22,9 +24,11 @@ export function CustomerQueueStage({
   hoveredOrderId,
   registerOpen,
   isKeyboardOpen = false,
+  harmonyBannerText = null,
   onFocusCustomer,
   onReplayAudio,
   onPeekOrHint,
+  onWipeSmudge,
   registerDropRef,
 }: CustomerQueueStageProps) {
   const ordered = [...activeCustomers].sort((a, b) => a.lane - b.lane);
@@ -45,6 +49,22 @@ export function CustomerQueueStage({
         registerOpen ? 'shrink-0' : 'flex-1'
       }`}
     >
+      {/* Floating Combo Harmony / Couple Celebration Burst */}
+      <AnimatePresence>
+        {harmonyBannerText && (
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12 }}
+            className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 rounded-full bg-[#FFE08A] border-2 border-[#3B2316] px-3 py-1 shadow-lg whitespace-nowrap"
+          >
+            <span className="font-sign text-sm text-[#3B2316]">
+              ✨ {harmonyBannerText}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* 1–3 Side-by-Side Customers standing right behind the counter */}
       <div className="w-full flex items-end justify-center gap-1.5 sm:gap-2 min-h-0">
         {ordered.map((c) => {
@@ -53,6 +73,8 @@ export function CustomerQueueStage({
 
           const isFocused = focusedCustomer?.order.orderId === c.order.orderId;
           const isDropHovered = hoveredOrderId === c.order.orderId;
+          const isCoupleGlowing =
+            c.couplePartnerServed && (c.coupleGlowRemainingMs ?? 0) > 0;
 
           const mood =
             c.status === 'served'
@@ -77,14 +99,16 @@ export function CustomerQueueStage({
               ref={(el) => registerDropRef(c.order.orderId, el)}
               className={`relative flex flex-col items-center justify-end rounded-t-2xl px-1 pt-1 transition-colors ${
                 ordered.length === 1
-                  ? 'w-full max-w-[230px]'
+                  ? 'w-full max-w-[236px]'
                   : ordered.length === 2
-                    ? 'flex-1 max-w-[180px]'
+                    ? 'flex-1 max-w-[186px]'
                     : 'flex-1 min-w-0'
               } ${
                 isDropHovered
                   ? 'bg-[#FFE08A]/45 ring-3 ring-[#D49A3A] shadow-md'
-                  : ''
+                  : isCoupleGlowing
+                    ? 'bg-[#FFE08A]/25 ring-2 ring-[#E2A83E]/70'
+                    : ''
               }`}
             >
               {/* Per-customer Speech Bubble positioned cleanly above head */}
@@ -102,6 +126,7 @@ export function CustomerQueueStage({
                     }
                   }}
                   onPeekOrHint={() => onPeekOrHint(c.order.orderId)}
+                  onWipeSmudge={() => onWipeSmudge(c.order.orderId)}
                 />
               </div>
 
@@ -127,7 +152,7 @@ export function CustomerQueueStage({
                 )}
               </AnimatePresence>
 
-              {/* Clickable paper-doll standing behind the counter (hidden when mobile keyboard is open) */}
+              {/* Clickable character portrait standing flush behind the counter */}
               {!(registerOpen && isKeyboardOpen) && (
                 <button
                   type="button"
@@ -140,9 +165,11 @@ export function CustomerQueueStage({
                       : `Focus customer asking for ${word.it}`
                   }
                 >
-                  <PaperDollSvg
+                  <CharacterPortrait
+                    characterId={c.order.characterId || 'nonna-rosa'}
                     appearance={c.order.appearance}
                     mood={mood}
+                    isVipAudioOnly={c.order.isVipAudioOnly}
                     isDropHighlighted={isDropHovered}
                     size={dollSize}
                   />

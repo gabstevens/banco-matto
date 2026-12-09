@@ -1,5 +1,5 @@
 import { ADJECTIVES, type AdjectiveId } from '../data/adjectives';
-import catalogJson from '../data/catalog.json';
+import { CATALOG } from '../data/vocab';
 import type {
   MatchSuggestion,
   OrderQuantity,
@@ -22,7 +22,14 @@ const WORD_QUANTITIES: Record<string, OrderQuantity> = {
   three: 3,
   four: 4,
   five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
 };
+
+const WORD_QTY_REGEX = /^(one|two|three|four|five|six|seven|eight)\s+(.*)$/;
+const WORD_QTY_TRAIL_REGEX = /^(one|two|three|four|five|six|seven|eight)\s+$/;
+const WORD_QTY_HEAD_REGEX = /^(one|two|three|four|five|six|seven|eight)/;
 
 interface AdjTermEntry {
   adjectiveId: AdjectiveId;
@@ -53,7 +60,7 @@ const MULTI_WORD_ADJ_ENTRIES = ADJECTIVE_ENTRIES.filter((e) => e.term.includes('
 
 const CATALOG_EXACT_TERMS: Set<string> = (() => {
   const set = new Set<string>();
-  for (const w of catalogJson as VocabWord[]) {
+  for (const w of CATALOG) {
     set.add(w.en.toLowerCase());
     for (const syn of w.synonyms) {
       set.add(syn.toLowerCase());
@@ -182,13 +189,13 @@ export function parseQuantityAndQuery(rawInput: string): ParsedRegisterQuery {
 
   const digitMatch = /^(\d+)\s*[x×]?\s+(.*)$/.exec(cleaned);
   if (digitMatch) {
-    quantity = Math.max(1, Math.min(5, Number(digitMatch[1]))) as OrderQuantity;
+    quantity = Math.max(1, Math.min(8, Number(digitMatch[1]))) as OrderQuantity;
     hasExplicitQty = true;
     remainder = digitMatch[2];
   } else {
     const digitOnly = /^(\d+)\s*[x×]?$/.exec(cleaned);
     if (digitOnly) {
-      quantity = Math.max(1, Math.min(5, Number(digitOnly[1]))) as OrderQuantity;
+      quantity = Math.max(1, Math.min(8, Number(digitOnly[1]))) as OrderQuantity;
       return {
         quantity,
         hasExplicitQty: true,
@@ -196,13 +203,13 @@ export function parseQuantityAndQuery(rawInput: string): ParsedRegisterQuery {
         term: '',
       };
     }
-    const wordMatch = /^(one|two|three|four|five)\s+(.*)$/.exec(cleaned);
+    const wordMatch = WORD_QTY_REGEX.exec(cleaned);
     if (wordMatch) {
       quantity = WORD_QUANTITIES[wordMatch[1]];
       hasExplicitQty = true;
       remainder = wordMatch[2];
-    } else if (/^(one|two|three|four|five)\s+$/.test(rawLower.trimStart())) {
-      const m = /^(one|two|three|four|five)/.exec(rawLower.trimStart())!;
+    } else if (WORD_QTY_TRAIL_REGEX.test(rawLower.trimStart())) {
+      const m = WORD_QTY_HEAD_REGEX.exec(rawLower.trimStart())!;
       quantity = WORD_QUANTITIES[m[1]];
       return {
         quantity,
@@ -488,6 +495,7 @@ export function filterRegisterWords(
 
 export const REGISTER_CATEGORY_META: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'food', label: 'Food' },
+  { id: 'azione', label: 'Azioni' },
   { id: 'animal', label: 'Animals' },
   { id: 'home', label: 'Home' },
   { id: 'everyday', label: 'Everyday' },
@@ -507,12 +515,14 @@ export interface RegisterCategoryPill {
 export function getAvailableRegisterCategories(
   catalog: VocabWord[],
   progressMap: Record<string, WordProgress>,
+  unlockedWordIds?: string[],
 ): RegisterCategoryPill[] {
+  const unlockedSet = new Set(unlockedWordIds ?? []);
   const counts = new Map<string, number>();
   let totalUnlocked = 0;
 
   for (const w of catalog) {
-    if (!progressMap[w.id]) continue;
+    if (!progressMap[w.id] && !unlockedSet.has(w.id)) continue;
     totalUnlocked += 1;
     counts.set(w.category, (counts.get(w.category) ?? 0) + 1);
   }
@@ -550,8 +560,10 @@ export function getRegisterDisplayWords(input: {
   category: string;
   catalog: VocabWord[];
   progressMap: Record<string, WordProgress>;
+  unlockedWordIds?: string[];
 }): { mode: 'unlocked' | 'search'; words: VocabWord[] } {
-  const { query, category, catalog, progressMap } = input;
+  const { query, category, catalog, progressMap, unlockedWordIds } = input;
+  const unlockedSet = new Set(unlockedWordIds ?? []);
   if (query.trim().length > 0) {
     return {
       mode: 'search',
@@ -562,7 +574,7 @@ export function getRegisterDisplayWords(input: {
   const words = catalog
     .filter(
       (w) =>
-        Boolean(progressMap[w.id]) &&
+        (Boolean(progressMap[w.id]) || unlockedSet.has(w.id)) &&
         (category === 'all' || w.category === category),
     )
     .sort((a, b) => a.en.localeCompare(b.en));

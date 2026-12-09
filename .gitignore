@@ -10,4 +10,6 @@ scripts/preview-sketches.html
 __pycache__/
 *.pyc
 *.log
+banco-matto-assets/
+generated-assets/
 

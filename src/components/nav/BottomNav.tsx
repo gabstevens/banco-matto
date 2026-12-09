@@ -12,7 +12,7 @@ const TABS: Array<{
   Icon: typeof Store;
 }> = [
   { id: 'banco', label: 'Banco', Icon: Store },
-  { id: 'map', label: 'Map', Icon: Map },
+  { id: 'map', label: 'Mappa', Icon: Map },
   { id: 'dictionary', label: 'Words', Icon: BookOpen },
 ];
 

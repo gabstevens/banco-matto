@@ -10,17 +10,20 @@ import { soundEngine } from '../../engine/audio';
 import { genderAccent } from '../../engine/italian';
 import { CATALOG } from '../../store/useGameStore';
 import type { VocabWord, WordProgress } from '../../types/game';
+import { AssetImage } from '../common/AssetImage';
 import { WordDetailModal } from '../overlays/WordDetailModal';
 import { AdjectiveBadge } from '../sketch/AdjectiveBadge';
 import { QuickDrawSvg } from '../sketch/QuickDrawSvg';
 
 interface DictionaryViewProps {
   progressMap: Record<string, WordProgress>;
+  unlockedWordIds?: string[];
 }
 
 const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'food', label: 'Food' },
+  { id: 'azione', label: 'Azioni' },
   { id: 'animal', label: 'Animals' },
   { id: 'home', label: 'Home' },
   { id: 'town', label: 'Town' },
@@ -29,14 +32,20 @@ const FILTERS = [
 ];
 
 type AlbumEntry =
-  | { kind: 'word'; word: VocabWord; orderRank: number; prog?: WordProgress }
-  | { kind: 'adjective'; adj: AdjectiveSpec; orderRank: number; prog?: WordProgress };
+  | { kind: 'word'; word: VocabWord; orderRank: number; prog?: WordProgress; isUnlocked: boolean }
+  | { kind: 'adjective'; adj: AdjectiveSpec; orderRank: number; prog?: WordProgress; isUnlocked: boolean };
 
-export function DictionaryView({ progressMap }: DictionaryViewProps) {
+export function DictionaryView({
+  progressMap,
+  unlockedWordIds = [],
+}: DictionaryViewProps) {
   const [filter, setFilter] = useState('all');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const unlockedSet = useMemo(() => new Set(unlockedWordIds), [unlockedWordIds]);
 
-  const discoveredWords = CATALOG.filter((w) => Boolean(progressMap[w.id])).length;
+  const discoveredWords = CATALOG.filter(
+    (w) => Boolean(progressMap[w.id]) || unlockedSet.has(w.id),
+  ).length;
   const discoveredAdjs = ADJECTIVES.filter((a) =>
     Boolean(progressMap[adjProgressKey(a.id)]),
   ).length;
@@ -55,37 +64,40 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
             : CATALOG.filter((w) => w.category === filter);
 
       for (const word of words) {
+        const prog = progressMap[word.id];
         items.push({
           kind: 'word',
           word,
-          orderRank: word.tier,
-          prog: progressMap[word.id],
+          orderRank: word.kind === 'infinitive' ? 50 + word.tier : word.tier,
+          prog,
+          isUnlocked: Boolean(prog) || unlockedSet.has(word.id),
         });
       }
     }
 
     if (filter === 'all' || filter === 'adjectives') {
       ADJECTIVES.forEach((adj, idx) => {
+        const prog = progressMap[adjProgressKey(adj.id)];
         items.push({
           kind: 'adjective',
           adj,
           orderRank: 100 + idx,
-          prog: progressMap[adjProgressKey(adj.id)],
+          prog,
+          isUnlocked: Boolean(prog),
         });
       });
     }
 
     return items.sort((a, b) => {
-      if (Boolean(a.prog) !== Boolean(b.prog)) return a.prog ? -1 : 1;
+      if (a.isUnlocked !== b.isUnlocked) return a.isUnlocked ? -1 : 1;
       const lvlDiff = (b.prog?.level ?? -1) - (a.prog?.level ?? -1);
       if (lvlDiff !== 0) return lvlDiff;
       return a.orderRank - b.orderRank;
     });
-  }, [filter, progressMap]);
+  }, [filter, progressMap, unlockedSet]);
 
   return (
     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden bg-[#FBF2E1]/94">
-      {/* Header & Stamp Count */}
       <div className="shrink-0 px-4 pt-3 pb-2 border-b-2 border-[#DECAB0] bg-[#FFF8E7]">
         <div className="flex items-center justify-between">
           <div>
@@ -98,7 +110,6 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
           </div>
         </div>
 
-        {/* Category filter pills */}
         <div className="chip-scroller mt-2.5 pb-0.5">
           {FILTERS.map((f) => (
             <button
@@ -117,14 +128,13 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
         </div>
       </div>
 
-      {/* Stamp Album Grid */}
       <div data-modal-scroll="" className="flex-1 min-h-0 p-3 pb-6">
         <div className="grid grid-cols-2 gap-2.5">
           {entries.map((entry) => {
             if (entry.kind === 'adjective') {
-              const { adj, prog } = entry;
+              const { adj, prog, isUnlocked } = entry;
               const entryKey = adjProgressKey(adj.id);
-              if (!prog) {
+              if (!isUnlocked) {
                 return (
                   <div
                     key={entryKey}
@@ -163,7 +173,7 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
                         {adj.en}
                       </p>
                       <div className="flex items-center gap-1 mt-0.5">
-                        {prog.level === 0 ? (
+                        {!prog || prog.level === 0 ? (
                           <span className="rounded-full bg-[#FFE08A] text-[#5C3824] px-1.5 py-0 text-[9px] font-extrabold">
                             Novità
                           </span>
@@ -201,10 +211,13 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
               );
             }
 
-            const { word: w, prog } = entry;
-            const theme = genderAccent(w.gender);
+            const { word: w, prog, isUnlocked } = entry;
+            const isInfinitive = w.kind === 'infinitive';
+            const theme = isInfinitive
+              ? { bg: '#FFF7E8', border: '#C85A32' }
+              : genderAccent(w.gender);
 
-            if (!prog) {
+            if (!isUnlocked) {
               return (
                 <div
                   key={w.id}
@@ -214,7 +227,7 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
                     ???
                   </span>
                   <span className="text-[10px] font-bold text-[#9C826C] uppercase tracking-wider mt-0.5">
-                    {w.category}
+                    {isInfinitive ? 'azione' : w.category}
                   </span>
                 </div>
               );
@@ -230,21 +243,34 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
                   type="button"
                   onClick={() => setSelectedKey(w.id)}
                   className="flex-1 min-w-0 p-2 pr-8 flex items-center gap-2 text-left active:scale-[0.98]"
-                  aria-label={`Open dictionary details for ${w.articleDef}${w.it} (${w.en})`}
+                  aria-label={`Open dictionary details for ${isInfinitive ? w.it : `${w.articleDef}${w.it}`} (${w.en})`}
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[#FAF3E3] border border-[#3B2316]/20 p-1 shrink-0">
-                    <QuickDrawSvg wordId={w.id} variantIndex={0} />
+                  <div className="w-11 h-11 rounded-xl bg-[#FAF3E3] border border-[#3B2316]/20 p-1 shrink-0 flex items-center justify-center">
+                    {isInfinitive && w.stampAssetPath ? (
+                      <AssetImage
+                        src={w.stampAssetPath}
+                        alt=""
+                        className="w-full h-full object-contain"
+                        fallback={<QuickDrawSvg wordId={w.id} variantIndex={0} />}
+                      />
+                    ) : (
+                      <QuickDrawSvg wordId={w.id} variantIndex={0} />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <span className="block font-display font-bold text-xs text-[#3B2316] truncate">
-                      {w.articleDef}
-                      {w.it}
+                      {isInfinitive ? w.it : `${w.articleDef}${w.it}`}
                     </span>
                     <p className="text-[11px] font-semibold text-[#6E4F3D] truncate">
                       {w.en}
                     </p>
                     <div className="flex items-center gap-1 mt-0.5">
-                      {prog.level === 0 ? (
+                      {isInfinitive && (
+                        <span className="rounded-full bg-[#C85A32]/15 text-[#9A3E20] px-1.5 py-0 text-[8.5px] font-black uppercase">
+                          azione
+                        </span>
+                      )}
+                      {!prog || prog.level === 0 ? (
                         <span className="rounded-full bg-[#FFE08A] text-[#5C3824] px-1.5 py-0 text-[9px] font-extrabold">
                           Novità
                         </span>
@@ -273,10 +299,13 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
                 <button
                   type="button"
                   onClick={() =>
-                    soundEngine.playWordSolo(w.id, `${w.articleDef}${w.it}`)
+                    soundEngine.playWordSolo(
+                      w.id,
+                      isInfinitive ? w.it : `${w.articleDef}${w.it}`,
+                    )
                   }
                   className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-[#3B2316]/25 text-[#5C3824] flex items-center justify-center active:scale-90 transition-transform"
-                  aria-label={`Hear ${w.articleDef}${w.it}`}
+                  aria-label={`Hear ${isInfinitive ? w.it : `${w.articleDef}${w.it}`}`}
                 >
                   <Volume2 className="w-3 h-3" aria-hidden="true" />
                 </button>
@@ -286,7 +315,6 @@ export function DictionaryView({ progressMap }: DictionaryViewProps) {
         </div>
       </div>
 
-      {/* Rich Bilingual Dictionary & Visual Gallery Modal */}
       <WordDetailModal
         selectedKey={selectedKey}
         progressMap={progressMap}

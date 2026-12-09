@@ -221,6 +221,33 @@ body {
   box-shadow: 0 1px 0 rgba(59, 35, 22, 0.2);
 }
 
+/* Buoni Azione notched ticket-stub border & gentle invalid-stamp shake */
+.action-ticket-card {
+  background: linear-gradient(165deg, #FFFDF4 0%, #F7E8C3 100%);
+  box-shadow:
+    0 2.5px 0 #C59B56,
+    0 5px 10px rgba(59, 35, 22, 0.22);
+  -webkit-mask-image:
+    radial-gradient(circle at 0% 50%, transparent 6px, black 6.5px),
+    radial-gradient(circle at 100% 50%, transparent 6px, black 6.5px);
+  mask-image:
+    radial-gradient(circle at 0% 50%, transparent 6px, black 6.5px),
+    radial-gradient(circle at 100% 50%, transparent 6px, black 6.5px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+@keyframes gentle-ticket-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) rotate(-1.5deg); }
+  45% { transform: translateX(5px) rotate(1.5deg); }
+  70% { transform: translateX(-3px); }
+}
+
+.animate-ticket-shake {
+  animation: gentle-ticket-shake 0.34s ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

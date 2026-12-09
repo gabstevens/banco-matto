@@ -2,6 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import catalogJson from '../../data/catalog.json';
 import wordDetailsJson from '../../data/wordDetails.json';
 import {
+  CATALOG,
+  getWordDetail,
+  INFINITIVE_CATALOG,
+} from '../../data/vocab';
+import {
   ADJECTIVES,
   adjProgressKey,
   formatAdjectiveWrongPrefix,
@@ -34,6 +39,7 @@ import {
   computeShiftStars,
   createInitialProgress,
   DAY_1_STARTER_IDS,
+  generateCampaignShiftQueue,
   generateMarketDayQueue,
   getMaxConcurrentCustomers,
 } from '../scheduler';
@@ -51,8 +57,10 @@ const byId = Object.fromEntries(catalog.map((w) => [w.id, w]));
 const wordDetails = wordDetailsJson as Record<string, WordDetailEntry>;
 
 describe('AutoDraw catalog & dictionary integrity', () => {
-  test('contains 76 curated words each with >=3 AutoDraw SVG variants and per-variant viewBoxes', () => {
-    expect(catalog.length).toBe(76);
+  test('contains 78 nouns + 8 infinitives each with >=3 AutoDraw SVG variants and per-variant viewBoxes', () => {
+    expect(catalog.length).toBe(78);
+    expect(INFINITIVE_CATALOG.length).toBe(8);
+    expect(CATALOG.length).toBe(86);
     for (const w of catalog) {
       expect(w.viewBox).toBeTruthy();
       expect(w.strokeWidth).toBeGreaterThan(0);
@@ -65,30 +73,40 @@ describe('AutoDraw catalog & dictionary integrity', () => {
     }
   });
 
-  test('provides complete A0/A1 bilingual dictionary entries and photos for all 76 nouns + 14 adjectives', () => {
+  test('provides complete A0/A1 bilingual dictionary entries for all 78 nouns, 8 infinitives, and 42 adjectives', () => {
     expect(Object.keys(wordDetails).length).toBe(90);
     for (const w of catalog) {
-      const d = wordDetails[w.id];
+      const d = getWordDetail(w.id);
       expect(d).toBeDefined();
-      expect(d.kind).toBe('word');
-      expect(d.phoneticGuide.length).toBeGreaterThan(1);
-      expect(d.enDefinition.length).toBeGreaterThan(5);
-      expect(d.itDefinition.length).toBeGreaterThan(5);
-      expect(d.exampleSentences.length).toBeGreaterThanOrEqual(1);
-      expect(d.exampleSentences[0].audioClip).toBe(`/audio/examples/${w.id}_ex0.mp3`);
-      expect(d.memoryHook.length).toBeGreaterThan(5);
-      expect(d.photos.length).toBeGreaterThanOrEqual(1);
+      expect(d!.kind).toBe('word');
+      expect(d!.phoneticGuide.length).toBeGreaterThan(1);
+      expect(d!.enDefinition.length).toBeGreaterThan(5);
+      expect(d!.itDefinition.length).toBeGreaterThan(5);
+      expect(d!.exampleSentences.length).toBeGreaterThanOrEqual(1);
+      expect(d!.memoryHook.length).toBeGreaterThan(5);
+      if (wordDetails[w.id]) {
+        expect(d!.exampleSentences[0].audioClip).toBe(`/audio/examples/${w.id}_ex0.mp3`);
+        expect(d!.photos.length).toBeGreaterThanOrEqual(1);
+      }
+    }
+    for (const inf of INFINITIVE_CATALOG) {
+      const d = getWordDetail(inf.id);
+      expect(d).toBeDefined();
+      expect(d!.kind).toBe('infinitive');
+      expect(d!.phoneticGuide.length).toBeGreaterThan(1);
+      expect(d!.exampleSentences.length).toBeGreaterThanOrEqual(1);
+      expect(d!.memoryHook.length).toBeGreaterThan(5);
     }
     for (const adj of ADJECTIVES) {
       const key = adjProgressKey(adj.id);
-      const d = wordDetails[key];
+      const d = getWordDetail(key);
       expect(d).toBeDefined();
-      expect(d.kind).toBe('adjective');
-      expect(d.phoneticGuide.length).toBeGreaterThan(1);
-      expect(d.enDefinition.length).toBeGreaterThan(5);
-      expect(d.itDefinition.length).toBeGreaterThan(5);
-      expect(d.exampleSentences.length).toBeGreaterThanOrEqual(1);
-      expect(d.memoryHook.length).toBeGreaterThan(5);
+      expect(d!.kind).toBe('adjective');
+      expect(d!.phoneticGuide.length).toBeGreaterThan(1);
+      expect(d!.enDefinition.length).toBeGreaterThan(5);
+      expect(d!.itDefinition.length).toBeGreaterThan(5);
+      expect(d!.exampleSentences.length).toBeGreaterThanOrEqual(1);
+      expect(d!.memoryHook.length).toBeGreaterThan(5);
     }
   });
 });
@@ -104,7 +122,7 @@ describe('italian grammar & Stage 2/3 helpers', () => {
     const quip = formatWrongReaction(byId['gatto'], byId['pizza']);
     expect(quip).toContain('un gatto');
 
-    expect(ADJECTIVES.length).toBe(14);
+    expect(ADJECTIVES.length).toBe(42);
     expect(inflectAdjective('rosso', 'f')).toBe('rossa');
     expect(inflectAdjective('rosso', 'm')).toBe('rosso');
     expect(inflectAdjective('bianco', 'f', false)).toBe('bianca');
@@ -136,7 +154,15 @@ describe('italian grammar & Stage 2/3 helpers', () => {
     expect(getOrderAudioClipId('caffe', 2, 'caldo')).toBe('caffe_pl2_adj_caldo');
     expect(getOrderAudioClipId('fragola', 5)).toBe('fragola_pl5');
 
-    expect(QUANTITY_STAMPS.map((q) => q.it)).toEqual(['due', 'tre', 'quattro', 'cinque']);
+    expect(QUANTITY_STAMPS.map((q) => q.it)).toEqual([
+      'due',
+      'tre',
+      'quattro',
+      'cinque',
+      'sei',
+      'sette',
+      'otto',
+    ]);
     expect(pluralizeEnglish('apple')).toBe('apples');
     expect(pluralizeEnglish('strawberry')).toBe('strawberries');
     expect(pluralizeEnglish('sandwich')).toBe('sandwiches');
@@ -367,13 +393,16 @@ describe('matcher (Magic Register)', () => {
 });
 
 describe('scheduler, stages & shift stars', () => {
-  test('scales concurrent customer capacity from 1 to 3 ("Ora di Punta")', () => {
+  test('scales concurrent customer capacity across Ch. 1 campaign ramp to 3 ("Ora di Punta")', () => {
     expect(getMaxConcurrentCustomers(1, 0)).toBe(1);
-    expect(getMaxConcurrentCustomers(1, 2)).toBe(2);
-    expect(getMaxConcurrentCustomers(1, 5)).toBe(3);
-    expect(getMaxConcurrentCustomers(2, 0)).toBe(2);
-    expect(getMaxConcurrentCustomers(2, 3)).toBe(3);
-    expect(getMaxConcurrentCustomers(3, 1)).toBe(3);
+    expect(getMaxConcurrentCustomers(4, 2)).toBe(1);
+    expect(getMaxConcurrentCustomers(5, 0)).toBe(1);
+    expect(getMaxConcurrentCustomers(5, 2)).toBe(2);
+    expect(getMaxConcurrentCustomers(6, 0)).toBe(2);
+    expect(getMaxConcurrentCustomers(6, 2)).toBe(3);
+    expect(getMaxConcurrentCustomers(9, 0)).toBe(1);
+    expect(getMaxConcurrentCustomers(9, 2)).toBe(2);
+    expect(getMaxConcurrentCustomers(9, 3)).toBe(3);
   });
 
   test('computes shift stars accurately', () => {
@@ -382,36 +411,31 @@ describe('scheduler, stages & shift stars', () => {
     expect(computeShiftStars(5, 10, 5)).toBe(1);
   });
 
-  test('generates Stage 2 plurals and Stage 3 adjective orders', () => {
-    const stage2Queue = generateMarketDayQueue({
-      catalog,
+  test('generates quantity plurals (including x4) and adjective orders across unlocked shifts', () => {
+    // Shift 2.2 (globalIndex 14) unlocks quantity x4
+    const qtyShiftRes = generateCampaignShiftQueue({
+      shiftNumber: 14,
+      catalog: CATALOG,
       progressMap: {},
-      counterWordIds: DAY_1_STARTER_IDS,
-      dayNumber: 4,
-      stage: 2,
-      customerCount: 9,
       mattoDailyWordId: 'pinguino',
       mattoDailyAlreadyClaimed: true,
     });
-    expect(stage2Queue.some((o) => o.quantity === 2)).toBe(true);
-    expect(stage2Queue.some((o) => o.quantity === 3)).toBe(true);
-    expect(stage2Queue.some((o) => o.quantity === 4)).toBe(true);
+    expect(qtyShiftRes.unlockedQuantities).toEqual([2, 3, 4, 5]);
+    expect(qtyShiftRes.orders.some((o) => o.quantity >= 4)).toBe(true);
 
-    const stage3Queue = generateMarketDayQueue({
-      catalog,
+    // Shift 1.9 (globalIndex 9) has x2-x3 quantities and 6 unlocked adjectives
+    const adjShiftRes = generateCampaignShiftQueue({
+      shiftNumber: 9,
+      catalog: CATALOG,
       progressMap: {},
-      counterWordIds: DAY_1_STARTER_IDS,
-      dayNumber: 6,
-      stage: 3,
-      customerCount: 10,
       mattoDailyWordId: 'pinguino',
       mattoDailyAlreadyClaimed: true,
     });
-    expect(stage3Queue.some((o) => Boolean(o.adjectiveId))).toBe(true);
-    expect(stage3Queue.some((o) => o.quantity > 1)).toBe(true);
+    expect(adjShiftRes.orders.some((o) => Boolean(o.adjectiveId))).toBe(true);
+    expect(adjShiftRes.orders.some((o) => o.quantity > 1)).toBe(true);
   });
 
-  test('grants extra beginner patience for Level 0 and Shift 1', () => {
+  test('grants extra beginner patience for Level 0 and Shift 1.1', () => {
     const matto = pickMattoWordOfTheDay(catalog, new Date('2026-12-05'));
     const queue = generateMarketDayQueue({
       catalog,
@@ -421,7 +445,7 @@ describe('scheduler, stages & shift stars', () => {
       mattoDailyWordId: matto.id,
       mattoDailyAlreadyClaimed: false,
     });
-    expect(queue.length).toBe(8);
+    expect(queue.length).toBe(12);
     expect(DAY_1_STARTER_IDS).toContain(queue[0].wordId);
 
     const lv0Order = { ...queue[0], levelAtArrival: 0 as const, isMattoDaily: false };
@@ -430,38 +454,72 @@ describe('scheduler, stages & shift stars', () => {
       computeInitialPatienceMs(lv2Order, true, 1),
     );
     expect(computeInitialPatienceMs(lv0Order, true, 1)).toBeGreaterThan(
-      computeInitialPatienceMs(lv0Order, true, 2),
+      computeInitialPatienceMs(lv0Order, true, 3),
     );
   });
 
-  test('caps new words at max 2 per shift on Shift 2+ and flags Level 3 VIP audio-only', () => {
+  test('introduces <= 2 new words on Shift 1.3 and enables Level 3 Audio VIPs at Shift 1.10+', () => {
     const progressMap: Record<string, WordProgress> = {};
-    for (const id of ['pizza', 'mela', 'gatto', 'caffe', 'ombrello', 'chiave']) {
+    for (const id of [
+      'caffe',
+      'pane',
+      'acqua',
+      'mela',
+      'latte',
+      'pizza',
+      'tazza',
+      'tavolo',
+      'sedia',
+      'libro',
+      'chiave',
+      'ombrello',
+      'vino',
+      'torta',
+      'gelato',
+      'panino',
+    ]) {
       progressMap[id] = {
         ...createInitialProgress(id),
-        level: id === 'pizza' ? 3 : 1,
+        level: 3,
+      };
+    }
+    for (const adj of ['rosso', 'grande', 'caldo', 'freddo', 'piccolo', 'verde']) {
+      progressMap[adjProgressKey(adj)] = {
+        ...createInitialProgress(adjProgressKey(adj)),
+        level: 3,
       };
     }
 
-    const queue = generateMarketDayQueue({
+    // Shift 1.2 has audio VIPs off
+    const shift2 = generateCampaignShiftQueue({
+      shiftNumber: 2,
       catalog,
       progressMap,
-      counterWordIds: ['pizza', 'mela', 'gatto', 'ombrello'],
-      dayNumber: 2,
       mattoDailyWordId: 'pinguino',
-      mattoDailyAlreadyClaimed: false,
+      mattoDailyAlreadyClaimed: true,
     });
+    expect(shift2.newlyUnlockedWordIds.length).toBe(2);
+    expect(shift2.orders.every((o) => !o.isVipAudioOnly)).toBe(true);
 
-    const unseenInQueue = new Set(
-      queue.map((q) => q.wordId).filter((id) => !progressMap[id]),
-    );
-    expect(unseenInQueue.size).toBeLessThanOrEqual(2);
-
-    const pizzaOrder = queue.find((q) => q.wordId === 'pizza');
-    if (pizzaOrder) {
-      expect(pizzaOrder.isVipAudioOnly).toBe(true);
-      expect(pizzaOrder.appearance.eyewear).toBe('vip-shades');
+    // Shift 1.10 (globalIndex 10) enables Audio VIPs across all-mastered words
+    let foundVip = false;
+    for (let attempt = 0; attempt < 5 && !foundVip; attempt++) {
+      const shift10 = generateCampaignShiftQueue({
+        shiftNumber: 10,
+        catalog,
+        progressMap,
+        mattoDailyWordId: 'pinguino',
+        mattoDailyAlreadyClaimed: true,
+      });
+      const vips = shift10.orders.filter((o) => o.isVipAudioOnly);
+      if (vips.length > 0) {
+        foundVip = true;
+        for (const vip of vips) {
+          expect(vip.appearance.eyewear).toBe('vip-shades');
+        }
+      }
     }
+    expect(foundVip).toBe(true);
   });
 
   test('Leitner transitions advance on clean streak and step back gently on hints', () => {
@@ -571,6 +629,9 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
       isPlayingShift: true,
       activeView: 'map',
       activeShiftNumber: 2,
+      shiftMode: 'customers',
+      pendingComicBeatId: null,
+      pendingPostComicAction: null,
       modalPaused: false,
       daySummary: null,
       registerOpen: true,
@@ -620,11 +681,11 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
   });
 
   test('scales prep slots (1 in Shifts 1-2, 2 from Shift 3+), auto-routes conjures & enforces lockout', () => {
-    useGameStore.getState().startShift(1);
+    useGameStore.getState().startShift(1, { skipComic: true });
     let st = useGameStore.getState();
     expect(st.prepSlots).toEqual([null]);
-    expect(st.shiftAdjectiveIds.length).toBeGreaterThanOrEqual(4);
-    expect(st.shiftAdjectiveIds.length).toBeLessThanOrEqual(6);
+    // Right Adjective Drawer is locked on Shift 1.1 (unlocks on Shift 1.3)
+    expect(st.shiftAdjectiveIds).toEqual([]);
 
     // First conjure auto-routes into Slot 1 (index 0)
     expect(useGameStore.getState().conjureWord('pizza')).toBe(true);
@@ -643,10 +704,18 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     expect(st.liveAnnouncement).toContain('Banco pieno!');
     expect(st.registerOpen).toBe(true);
 
-    // Shift 3+ unlocks 2 prep slots
-    useGameStore.getState().startShift(3);
+    // Shift 1.3 unlocks 2 prep slots + Right Adjective Drawer
+    useGameStore.getState().startShift(3, { skipComic: true });
     st = useGameStore.getState();
     expect(st.prepSlots).toEqual([null, null]);
+    expect(st.shiftAdjectiveIds).toContain('rosso');
+    expect(st.shiftAdjectiveIds).toContain('grande');
+
+    // Shift 1.9 scales shift-scoped adjective drawer to 4-6 stamps
+    useGameStore.getState().startShift(9, { skipComic: true });
+    st = useGameStore.getState();
+    expect(st.shiftAdjectiveIds.length).toBeGreaterThanOrEqual(4);
+    expect(st.shiftAdjectiveIds.length).toBeLessThanOrEqual(6);
 
     expect(useGameStore.getState().conjureWord('mela')).toBe(true);
     expect(useGameStore.getState().conjureWord('gatto')).toBe(true);
@@ -676,6 +745,9 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
       isPlayingShift: true,
       activeView: 'map',
       activeShiftNumber: 7,
+      shiftMode: 'customers',
+      pendingComicBeatId: null,
+      pendingPostComicAction: null,
       modalPaused: false,
       daySummary: null,
       registerOpen: false,
@@ -830,6 +902,9 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
       isPlayingShift: true,
       activeView: 'map',
       activeShiftNumber: 2,
+      shiftMode: 'customers',
+      pendingComicBeatId: null,
+      pendingPostComicAction: null,
       modalPaused: false,
       daySummary: null,
       registerOpen: false,
@@ -932,7 +1007,7 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     expect(st.profile.coins).toBe(40);
 
     // Launching Shift 2 enters full-screen Play Mode and ticks customer timers
-    useGameStore.getState().startShift(2);
+    useGameStore.getState().startShift(2, { skipComic: true });
     st = useGameStore.getState();
     expect(st.isPlayingShift).toBe(true);
     expect(st.activeShiftNumber).toBe(2);

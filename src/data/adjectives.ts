@@ -14,9 +14,49 @@ export type AdjectiveId =
   | 'rotto'
   | 'sporco'
   | 'nuovo'
-  | 'vecchio';
+  | 'vecchio'
+  | 'pieno'
+  | 'vuoto'
+  | 'aperto'
+  | 'chiuso'
+  | 'dolce'
+  | 'salato'
+  | 'buono'
+  | 'cattivo'
+  | 'fresco'
+  | 'pronto'
+  | 'bagnato'
+  | 'asciutto'
+  | 'pesante'
+  | 'leggero'
+  | 'pulito'
+  | 'lungo'
+  | 'corto'
+  | 'alto'
+  | 'basso'
+  | 'vicino'
+  | 'lontano'
+  | 'bello'
+  | 'brutto'
+  | 'felice'
+  | 'triste'
+  | 'facile'
+  | 'difficile'
+  | 'libero';
 
-export type AdjectiveCategory = 'color' | 'size' | 'temperature' | 'condition';
+export type AdjectiveCategory =
+  | 'color'
+  | 'size'
+  | 'temperature'
+  | 'condition'
+  | 'state'
+  | 'flavor'
+  | 'quality'
+  | 'weight'
+  | 'dimension'
+  | 'distance'
+  | 'emotion'
+  | 'abstract';
 
 export type AdjectiveEffect =
   | 'steam'
@@ -25,6 +65,8 @@ export type AdjectiveEffect =
   | 'smudge'
   | 'sparkle'
   | 'sepia';
+
+export type AdjectiveRenderMode = 'visual' | 'seal';
 
 export const ADJ_PROGRESS_PREFIX = 'adj:';
 
@@ -35,6 +77,8 @@ export function adjProgressKey(adjId: string): string {
 export interface AdjectiveSpec {
   id: AdjectiveId;
   category: AdjectiveCategory;
+  renderMode: AdjectiveRenderMode;
+  sealAssetPath?: string;
   ms: string;
   fs: string;
   mp: string;
@@ -49,9 +93,11 @@ export interface AdjectiveSpec {
 }
 
 export const ADJECTIVES: AdjectiveSpec[] = [
+  // Visual adjectives (14 original prototype)
   {
     id: 'rosso',
     category: 'color',
+    renderMode: 'visual',
     ms: 'rosso',
     fs: 'rossa',
     mp: 'rossi',
@@ -65,6 +111,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'blu',
     category: 'color',
+    renderMode: 'visual',
     ms: 'blu',
     fs: 'blu',
     mp: 'blu',
@@ -78,6 +125,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'verde',
     category: 'color',
+    renderMode: 'visual',
     ms: 'verde',
     fs: 'verde',
     mp: 'verdi',
@@ -91,6 +139,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'giallo',
     category: 'color',
+    renderMode: 'visual',
     ms: 'giallo',
     fs: 'gialla',
     mp: 'gialli',
@@ -104,6 +153,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'nero',
     category: 'color',
+    renderMode: 'visual',
     ms: 'nero',
     fs: 'nera',
     mp: 'neri',
@@ -117,6 +167,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'bianco',
     category: 'color',
+    renderMode: 'visual',
     ms: 'bianco',
     fs: 'bianca',
     mp: 'bianchi',
@@ -130,30 +181,33 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'grande',
     category: 'size',
+    renderMode: 'visual',
     ms: 'grande',
     fs: 'grande',
     mp: 'grandi',
     fp: 'grandi',
     en: 'big',
-    synonyms: ['large', 'huge', 'giant', 'tall', 'jumbo'],
+    synonyms: ['large', 'huge', 'giant', 'jumbo'],
     swatch: '#6E5494',
     scale: 1.35,
   },
   {
     id: 'piccolo',
     category: 'size',
+    renderMode: 'visual',
     ms: 'piccolo',
     fs: 'piccola',
     mp: 'piccoli',
     fp: 'piccole',
     en: 'small',
-    synonyms: ['little', 'tiny', 'mini', 'miniature', 'short'],
+    synonyms: ['little', 'tiny', 'mini', 'miniature'],
     swatch: '#4C7C8A',
     scale: 0.6,
   },
   {
     id: 'caldo',
     category: 'temperature',
+    renderMode: 'visual',
     ms: 'caldo',
     fs: 'calda',
     mp: 'caldi',
@@ -166,6 +220,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'freddo',
     category: 'temperature',
+    renderMode: 'visual',
     ms: 'freddo',
     fs: 'fredda',
     mp: 'freddi',
@@ -179,6 +234,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'rotto',
     category: 'condition',
+    renderMode: 'visual',
     ms: 'rotto',
     fs: 'rotta',
     mp: 'rotti',
@@ -191,6 +247,7 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'sporco',
     category: 'condition',
+    renderMode: 'visual',
     ms: 'sporco',
     fs: 'sporca',
     mp: 'sporchi',
@@ -203,18 +260,20 @@ export const ADJECTIVES: AdjectiveSpec[] = [
   {
     id: 'nuovo',
     category: 'condition',
+    renderMode: 'visual',
     ms: 'nuovo',
     fs: 'nuova',
     mp: 'nuovi',
     fp: 'nuove',
     en: 'new',
-    synonyms: ['fresh', 'shiny', 'sparkly', 'brand new'],
+    synonyms: ['shiny', 'sparkly', 'brand new'],
     swatch: '#D49A3A',
     effect: 'sparkle',
   },
   {
     id: 'vecchio',
     category: 'condition',
+    renderMode: 'visual',
     ms: 'vecchio',
     fs: 'vecchia',
     mp: 'vecchi',
@@ -225,6 +284,400 @@ export const ADJECTIVES: AdjectiveSpec[] = [
     paperTint: '#E4CEA8',
     swatch: '#8C6B43',
     effect: 'sepia',
+  },
+
+  // 28 Campaign Adjective Seals (Ch. 3–7)
+  {
+    id: 'pieno',
+    category: 'state',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_pieno.webp',
+    ms: 'pieno',
+    fs: 'piena',
+    mp: 'pieni',
+    fp: 'piene',
+    en: 'full',
+    synonyms: ['filled', 'packed', 'brimming'],
+    inkColor: '#2E5B88',
+    swatch: '#2E5B88',
+  },
+  {
+    id: 'vuoto',
+    category: 'state',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_vuoto.webp',
+    ms: 'vuoto',
+    fs: 'vuota',
+    mp: 'vuoti',
+    fp: 'vuote',
+    en: 'empty',
+    synonyms: ['blank', 'hollow'],
+    inkColor: '#6E5A4F',
+    swatch: '#7D6A5E',
+  },
+  {
+    id: 'aperto',
+    category: 'state',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_aperto.webp',
+    ms: 'aperto',
+    fs: 'aperta',
+    mp: 'aperti',
+    fp: 'aperte',
+    en: 'open',
+    synonyms: ['opened', 'unlocked'],
+    inkColor: '#487A40',
+    swatch: '#5B7A47',
+  },
+  {
+    id: 'chiuso',
+    category: 'state',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_chiuso.webp',
+    ms: 'chiuso',
+    fs: 'chiusa',
+    mp: 'chiusi',
+    fp: 'chiuse',
+    en: 'closed',
+    synonyms: ['shut', 'locked'],
+    inkColor: '#A34832',
+    swatch: '#B24B2D',
+  },
+  {
+    id: 'dolce',
+    category: 'flavor',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_dolce.webp',
+    ms: 'dolce',
+    fs: 'dolce',
+    mp: 'dolci',
+    fp: 'dolci',
+    en: 'sweet',
+    synonyms: ['sugary', 'dessert'],
+    inkColor: '#B84B6E',
+    swatch: '#C95D7F',
+  },
+  {
+    id: 'salato',
+    category: 'flavor',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_salato.webp',
+    ms: 'salato',
+    fs: 'salata',
+    mp: 'salati',
+    fp: 'salate',
+    en: 'salty',
+    synonyms: ['savory', 'salted'],
+    inkColor: '#5C6F7E',
+    swatch: '#667D8F',
+  },
+  {
+    id: 'buono',
+    category: 'quality',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_buono.webp',
+    ms: 'buono',
+    fs: 'buona',
+    mp: 'buoni',
+    fp: 'buone',
+    en: 'good',
+    synonyms: ['tasty', 'yummy', 'nice'],
+    inkColor: '#4A7A3E',
+    swatch: '#5B8E4D',
+  },
+  {
+    id: 'cattivo',
+    category: 'quality',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_cattivo.webp',
+    ms: 'cattivo',
+    fs: 'cattiva',
+    mp: 'cattivi',
+    fp: 'cattive',
+    en: 'bad',
+    synonyms: ['nasty', 'awful', 'spoiled'],
+    inkColor: '#9A3E2A',
+    swatch: '#A84A35',
+  },
+  {
+    id: 'fresco',
+    category: 'quality',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_fresco.webp',
+    ms: 'fresco',
+    fs: 'fresca',
+    mp: 'freschi',
+    fp: 'fresche',
+    en: 'fresh',
+    synonyms: ['crisp', 'chilled'],
+    inkColor: '#3D7E5C',
+    swatch: '#4A946E',
+  },
+  {
+    id: 'pronto',
+    category: 'state',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_pronto.webp',
+    ms: 'pronto',
+    fs: 'pronta',
+    mp: 'pronti',
+    fp: 'pronte',
+    en: 'ready',
+    synonyms: ['prepared', 'done'],
+    inkColor: '#B57A14',
+    swatch: '#D49A3A',
+  },
+  {
+    id: 'bagnato',
+    category: 'state',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_bagnato.webp',
+    ms: 'bagnato',
+    fs: 'bagnata',
+    mp: 'bagnati',
+    fp: 'bagnate',
+    en: 'wet',
+    synonyms: ['soaked', 'damp', 'rainy'],
+    inkColor: '#2E628E',
+    swatch: '#3B78AC',
+  },
+  {
+    id: 'asciutto',
+    category: 'state',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_asciutto.webp',
+    ms: 'asciutto',
+    fs: 'asciutta',
+    mp: 'asciutti',
+    fp: 'asciutte',
+    en: 'dry',
+    synonyms: ['dried'],
+    inkColor: '#A87432',
+    swatch: '#C58E4C',
+  },
+  {
+    id: 'pesante',
+    category: 'weight',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_pesante.webp',
+    ms: 'pesante',
+    fs: 'pesante',
+    mp: 'pesanti',
+    fp: 'pesanti',
+    en: 'heavy',
+    synonyms: ['weighty'],
+    inkColor: '#4A433E',
+    swatch: '#5E554F',
+  },
+  {
+    id: 'leggero',
+    category: 'weight',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_leggero.webp',
+    ms: 'leggero',
+    fs: 'leggera',
+    mp: 'leggeri',
+    fp: 'leggere',
+    en: 'light',
+    synonyms: ['lightweight', 'airy'],
+    inkColor: '#5D88A8',
+    swatch: '#78A3C4',
+  },
+  {
+    id: 'pulito',
+    category: 'condition',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_pulito.webp',
+    ms: 'pulito',
+    fs: 'pulita',
+    mp: 'puliti',
+    fp: 'pulite',
+    en: 'clean',
+    synonyms: ['spotless', 'neat', 'tidy'],
+    inkColor: '#3A8291',
+    swatch: '#4C9CAE',
+  },
+  {
+    id: 'lungo',
+    category: 'dimension',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_lungo.webp',
+    ms: 'lungo',
+    fs: 'lunga',
+    mp: 'lunghi',
+    fp: 'lunghe',
+    en: 'long',
+    synonyms: ['lengthy'],
+    inkColor: '#5E4B8A',
+    swatch: '#7560A6',
+  },
+  {
+    id: 'corto',
+    category: 'dimension',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_corto.webp',
+    ms: 'corto',
+    fs: 'corta',
+    mp: 'corti',
+    fp: 'corte',
+    en: 'short',
+    synonyms: ['brief'],
+    inkColor: '#8B5A3C',
+    swatch: '#A66F4D',
+  },
+  {
+    id: 'alto',
+    category: 'dimension',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_alto.webp',
+    ms: 'alto',
+    fs: 'alta',
+    mp: 'alti',
+    fp: 'alte',
+    en: 'tall',
+    synonyms: ['high'],
+    inkColor: '#2E5B88',
+    swatch: '#3E73A8',
+  },
+  {
+    id: 'basso',
+    category: 'dimension',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_basso.webp',
+    ms: 'basso',
+    fs: 'bassa',
+    mp: 'bassi',
+    fp: 'basse',
+    en: 'low',
+    synonyms: ['shallow'],
+    inkColor: '#735847',
+    swatch: '#8F715E',
+  },
+  {
+    id: 'vicino',
+    category: 'distance',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_vicino.webp',
+    ms: 'vicino',
+    fs: 'vicina',
+    mp: 'vicini',
+    fp: 'vicine',
+    en: 'near',
+    synonyms: ['nearby'],
+    inkColor: '#4F7A47',
+    swatch: '#629459',
+  },
+  {
+    id: 'lontano',
+    category: 'distance',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_lontano.webp',
+    ms: 'lontano',
+    fs: 'lontana',
+    mp: 'lontani',
+    fp: 'lontane',
+    en: 'far',
+    synonyms: ['distant', 'faraway'],
+    inkColor: '#5B5F88',
+    swatch: '#7277A3',
+  },
+  {
+    id: 'bello',
+    category: 'quality',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_bello.webp',
+    ms: 'bello',
+    fs: 'bella',
+    mp: 'belli',
+    fp: 'belle',
+    en: 'beautiful',
+    synonyms: ['pretty', 'lovely', 'handsome'],
+    inkColor: '#C45D3E',
+    swatch: '#D87051',
+  },
+  {
+    id: 'brutto',
+    category: 'quality',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_brutto.webp',
+    ms: 'brutto',
+    fs: 'brutta',
+    mp: 'brutti',
+    fp: 'brutte',
+    en: 'ugly',
+    synonyms: ['hideous', 'unpleasant'],
+    inkColor: '#6D5447',
+    swatch: '#826557',
+  },
+  {
+    id: 'felice',
+    category: 'emotion',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_felice.webp',
+    ms: 'felice',
+    fs: 'felice',
+    mp: 'felici',
+    fp: 'felici',
+    en: 'happy',
+    synonyms: ['glad', 'joyful', 'cheerful'],
+    inkColor: '#C48216',
+    swatch: '#E2A83E',
+  },
+  {
+    id: 'triste',
+    category: 'emotion',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_triste.webp',
+    ms: 'triste',
+    fs: 'triste',
+    mp: 'tristi',
+    fp: 'tristi',
+    en: 'sad',
+    synonyms: ['unhappy', 'gloomy'],
+    inkColor: '#436485',
+    swatch: '#577B9E',
+  },
+  {
+    id: 'facile',
+    category: 'abstract',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_facile.webp',
+    ms: 'facile',
+    fs: 'facile',
+    mp: 'facili',
+    fp: 'facili',
+    en: 'easy',
+    synonyms: ['simple'],
+    inkColor: '#487A40',
+    swatch: '#5C9452',
+  },
+  {
+    id: 'difficile',
+    category: 'abstract',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_difficile.webp',
+    ms: 'difficile',
+    fs: 'difficile',
+    mp: 'difficili',
+    fp: 'difficili',
+    en: 'difficult',
+    synonyms: ['hard', 'tricky'],
+    inkColor: '#B24B2D',
+    swatch: '#C85A32',
+  },
+  {
+    id: 'libero',
+    category: 'abstract',
+    renderMode: 'seal',
+    sealAssetPath: '/assets/stamps/adj-seal_libero.webp',
+    ms: 'libero',
+    fs: 'libera',
+    mp: 'liberi',
+    fp: 'libere',
+    en: 'free',
+    synonyms: ['available', 'unoccupied'],
+    inkColor: '#2E5B88',
+    swatch: '#3E75AB',
   },
 ];
 
@@ -375,6 +828,9 @@ export const ITALIAN_NUMBERS: Record<OrderQuantity, string> = {
   3: 'tre',
   4: 'quattro',
   5: 'cinque',
+  6: 'sei',
+  7: 'sette',
+  8: 'otto',
 };
 
 export const ENGLISH_NUMBERS: Record<OrderQuantity, string> = {
@@ -383,6 +839,9 @@ export const ENGLISH_NUMBERS: Record<OrderQuantity, string> = {
   3: 'three',
   4: 'four',
   5: 'five',
+  6: 'six',
+  7: 'seven',
+  8: 'eight',
 };
 
 export const QUANTITY_STAMPS = [
@@ -390,6 +849,9 @@ export const QUANTITY_STAMPS = [
   { quantity: 3 as const, it: 'tre', badge: '×3' },
   { quantity: 4 as const, it: 'quattro', badge: '×4' },
   { quantity: 5 as const, it: 'cinque', badge: '×5' },
+  { quantity: 6 as const, it: 'sei', badge: '×6' },
+  { quantity: 7 as const, it: 'sette', badge: '×7' },
+  { quantity: 8 as const, it: 'otto', badge: '×8' },
 ] as const;
 
 export function formatStampTooltip(
@@ -407,7 +869,13 @@ export function formatStampTooltip(
 
 export function pluralizeEnglish(en: string): string {
   const lower = en.trim().toLowerCase();
-  if (lower === 'grapes' || lower === 'glasses' || lower === 'fish') {
+  if (
+    lower === 'grapes' ||
+    lower === 'glasses' ||
+    lower === 'fish' ||
+    lower === 'water' ||
+    lower === 'milk'
+  ) {
     return en;
   }
   if (lower === 'potato') return 'potatoes';
@@ -418,10 +886,16 @@ export function pluralizeEnglish(en: string): string {
 }
 
 export function formatPrepSlotBilingual(
-  word: Pick<VocabWord, 'id' | 'articleDef' | 'it' | 'pluralIt' | 'gender' | 'en'>,
+  word: Pick<VocabWord, 'id' | 'kind' | 'articleDef' | 'it' | 'pluralIt' | 'gender' | 'en'>,
   quantity: OrderQuantity = 1,
   adjectiveId?: string,
 ): { it: string; en: string; combined: string } {
+  if (word.kind === 'infinitive') {
+    const it = word.it;
+    const en = word.en;
+    return { it, en, combined: `${it} • ${en}` };
+  }
+
   const adjSpec = adjectiveId ? ADJECTIVES_BY_ID[adjectiveId] : undefined;
   const isPlural = quantity > 1 || word.id === 'occhiali';
   const adjIt = adjSpec ? inflectAdjective(adjSpec.id, word.gender, isPlural) : '';
@@ -480,10 +954,14 @@ export function formatAdjectiveDictionaryLabel(spec: AdjectiveSpec): string {
 }
 
 export function formatOrderShortItalian(
-  word: Pick<VocabWord, 'articleIndef' | 'it' | 'pluralIt' | 'gender'>,
+  word: Pick<VocabWord, 'kind' | 'articleIndef' | 'it' | 'pluralIt' | 'gender' | 'requestCarrier'>,
   quantity: OrderQuantity = 1,
   adjectiveId?: string,
+  modalFrame?: string,
 ): string {
+  if (word.kind === 'infinitive') {
+    return modalFrame || word.requestCarrier;
+  }
   if (quantity > 1) {
     const numRaw = ITALIAN_NUMBERS[quantity];
     const numWord = numRaw.charAt(0).toUpperCase() + numRaw.slice(1);
@@ -501,10 +979,14 @@ export function formatOrderShortItalian(
 }
 
 export function formatOrderFullItalian(
-  word: Pick<VocabWord, 'articleIndef' | 'it' | 'pluralIt' | 'gender' | 'requestCarrier'>,
+  word: Pick<VocabWord, 'kind' | 'articleIndef' | 'it' | 'pluralIt' | 'gender' | 'requestCarrier'>,
   quantity: OrderQuantity = 1,
   adjectiveId?: string,
+  modalFrame?: string,
 ): string {
+  if (word.kind === 'infinitive') {
+    return modalFrame || word.requestCarrier;
+  }
   if (quantity > 1) {
     const numWord = ITALIAN_NUMBERS[quantity];
     if (adjectiveId) {
@@ -524,10 +1006,7 @@ export function getOrderAudioClipId(
   adjectiveId?: string,
 ): string {
   if (quantity > 1 && adjectiveId) return `${wordId}_pl${quantity}_adj_${adjectiveId}`;
-  if (quantity === 2) return `${wordId}_pl2`;
-  if (quantity === 3) return `${wordId}_pl3`;
-  if (quantity === 4) return `${wordId}_pl4`;
-  if (quantity === 5) return `${wordId}_pl5`;
+  if (quantity >= 2 && quantity <= 8) return `${wordId}_pl${quantity}`;
   if (adjectiveId) return `${wordId}_adj_${adjectiveId}`;
   return `${wordId}_req`;
 }

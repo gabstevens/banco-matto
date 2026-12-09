@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import wordDetailsJson from '../../data/wordDetails.json';
+import { getWordDetail } from '../../data/vocab';
 import { soundEngine } from '../../engine/audio';
 import {
   getAvailableRegisterCategories,
@@ -21,11 +21,8 @@ import { CATALOG } from '../../store/useGameStore';
 import type {
   OrderQuantity,
   PrepSlotItem,
-  WordDetailEntry,
   WordProgress,
 } from '../../types/game';
-
-const WORD_DETAILS = wordDetailsJson as Record<string, WordDetailEntry>;
 
 interface MagicRegisterDockProps {
   open: boolean;
@@ -33,6 +30,7 @@ interface MagicRegisterDockProps {
   prepSlots: (PrepSlotItem | null)[];
   isCounterFull: boolean;
   progressMap: Record<string, WordProgress>;
+  unlockedWordIds?: string[];
   skirtBg?: string;
   onOpenChange: (open: boolean) => void;
   onConjure: (
@@ -52,6 +50,7 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
   prepSlots,
   isCounterFull,
   progressMap,
+  unlockedWordIds = [],
   skirtBg = '#5E3A24',
   onOpenChange,
   onConjure,
@@ -63,13 +62,14 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const unlockedCount = useMemo(
-    () => CATALOG.filter((w) => Boolean(progressMap[w.id])).length,
-    [progressMap],
-  );
+  const unlockedCount = useMemo(() => {
+    const unlockedSet = new Set(unlockedWordIds);
+    return CATALOG.filter((w) => Boolean(progressMap[w.id]) || unlockedSet.has(w.id)).length;
+  }, [progressMap, unlockedWordIds]);
+
   const categories = useMemo(
-    () => getAvailableRegisterCategories(CATALOG, progressMap),
-    [progressMap],
+    () => getAvailableRegisterCategories(CATALOG, progressMap, unlockedWordIds),
+    [progressMap, unlockedWordIds],
   );
   const activeCategory = categories.some((c) => c.id === selectedCategory)
     ? selectedCategory
@@ -83,8 +83,9 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         category: activeCategory,
         catalog: CATALOG,
         progressMap,
+        unlockedWordIds,
       }),
-    [query, activeCategory, progressMap],
+    [query, activeCategory, progressMap, unlockedWordIds],
   );
 
   const occupiedCount = prepSlots.filter(Boolean).length;
@@ -212,7 +213,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         isKeyboardOpen ? 'pb-2' : 'pb-[max(0.65rem,env(safe-area-inset-bottom))]'
       }`}
     >
-      {/* Drawer Header: Title + Prep Slot Occupancy Pills + Close */}
       <div className="shrink-0 flex items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
           <Sparkles className="w-4 h-4 text-[#FFE08A] shrink-0" aria-hidden="true" />
@@ -248,7 +248,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         </button>
       </div>
 
-      {/* Live English Search Input (keyboard opens only when user taps here) */}
       <form onSubmit={handleSubmit} className="shrink-0 relative flex items-center mb-1.5">
         <Search
           className="pointer-events-none absolute left-3 w-4 h-4 text-[#9D8574]"
@@ -262,7 +261,7 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
             soundEngine.playTypeTick();
             setQuery(e.target.value);
           }}
-          placeholder="Search all words (including new ones)…"
+          placeholder="Search words or actions (e.g. to sleep, coffee)…"
           enterKeyHint="search"
           autoCapitalize="none"
           autoCorrect="off"
@@ -285,7 +284,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         )}
       </form>
 
-      {/* Horizontally Scrollable Category Filter Pills (below search bar) */}
       {categories.length > 0 && (
         <div
           className="shrink-0 chip-scroller pb-1 mb-1.5"
@@ -329,7 +327,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         </div>
       )}
 
-      {/* Full-Counter Guardrail Banner */}
       {isCounterFull && (
         <div
           role="status"
@@ -352,7 +349,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         </div>
       )}
 
-      {/* Scrollable English-Only Word List (Unlocked by default; full catalog when searching) */}
       <div
         ref={listRef}
         data-modal-scroll=""
@@ -395,10 +391,11 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         ) : (
           displayedWords.map((word) => {
             const prog = progressMap[word.id];
-            const isUnlocked = Boolean(prog);
+            const isUnlocked = Boolean(prog) || unlockedWordIds.includes(word.id);
             const level = prog?.level ?? 0;
-            const detail = WORD_DETAILS[word.id];
+            const detail = getWordDetail(word.id);
             const isInfoOpen = expandedInfoId === word.id;
+            const isInfinitive = word.kind === 'infinitive';
 
             return (
               <div
@@ -406,7 +403,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                 className="rounded-xl bg-[#4B2E1E] border border-[#744D36] overflow-hidden"
               >
                 <div className="flex items-center gap-1.5 p-1.5">
-                  {/* Primary Row Tap: Print into first empty prep slot (disabled when counter full) */}
                   <button
                     type="button"
                     disabled={isCounterFull}
@@ -423,10 +419,15 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-display font-bold text-sm text-[#FFF8E7] truncate">
-                          {capitalizeWord(word.en)}
+                          {isInfinitive ? word.en : capitalizeWord(word.en)}
                         </span>
+                        {isInfinitive && (
+                          <span className="shrink-0 rounded-full bg-[#E2A83E]/25 border border-[#E2A83E] px-1.5 py-0 text-[9px] font-black uppercase tracking-wider text-[#FFE08A]">
+                            azione
+                          </span>
+                        )}
                         {isUnlocked ? (
                           <span
                             className="inline-flex items-center gap-0.5 shrink-0"
@@ -472,14 +473,13 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                     </span>
                   </button>
 
-                  {/* Speaker Audio Action (Always active) */}
                   <button
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() =>
                       soundEngine.playWordSolo(
                         word.id,
-                        `${word.articleDef}${word.it}`,
+                        isInfinitive ? word.it : `${word.articleDef}${word.it}`,
                       )
                     }
                     className="shrink-0 w-9 h-9 rounded-lg bg-[#5E3B27] hover:bg-[#704730] border border-[#8E654C] text-[#FFE08A] flex items-center justify-center active:scale-90 transition-transform"
@@ -489,7 +489,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                     <Volume2 className="w-4 h-4" aria-hidden="true" />
                   </button>
 
-                  {/* Info Grammar / Pronunciation Tip Action (Always active, no AutoDraw sketch) */}
                   <button
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
@@ -511,15 +510,14 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                   </button>
                 </div>
 
-                {/* Inline Expandable Grammar & Pronunciation Peek (Zero AutoDraw sketch) */}
                 {isInfoOpen && (
                   <div className="border-t border-[#744D36] bg-[#311C11] px-3 py-2 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <span className="block font-display font-bold text-xs text-[#FFE08A]">
-                          {word.articleDef}
-                          {word.it} → {word.articleDefPl}
-                          {word.pluralIt}
+                          {isInfinitive
+                            ? `${word.it} · ${word.en}`
+                            : `${word.articleDef}${word.it} → ${word.articleDefPl}${word.pluralIt}`}
                         </span>
                         {detail && (
                           <span className="block text-[10px] font-bold text-[#D6C1A6]">
@@ -533,7 +531,7 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                         onClick={() =>
                           soundEngine.playWordSolo(
                             word.id,
-                            `${word.articleDef}${word.it}`,
+                            isInfinitive ? word.it : `${word.articleDef}${word.it}`,
                             true,
                           )
                         }

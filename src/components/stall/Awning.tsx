@@ -1,17 +1,23 @@
-import { Pause, Settings, Volume2, VolumeX } from 'lucide-react';
+import { Clock, Pause, Settings, Volume2, VolumeX } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useEffect } from 'react';
 import type { AppView, HubView } from '../../store/useGameStore';
+import type { ShiftMode } from '../../types/game';
 
 interface AwningProps {
   equippedAwning: string;
   isPlayingShift: boolean;
   shiftNumber: number;
+  shiftId?: string;
+  shiftMode?: ShiftMode;
+  shiftTimeRemainingMs?: number;
+  isEndlessRun?: boolean;
   coins: number;
   combo: number;
   customerStep: number;
   totalCustomers: number;
   isRush: boolean;
+  rushLabel?: string;
   compact?: boolean;
   activeView: AppView;
   hasUpdateAvailable?: boolean;
@@ -32,15 +38,27 @@ export const AWNING_PALETTES: Record<
   'awning-olive': { main: '#4F774B', stripe: '#FAF5E8', trim: '#385735' },
 };
 
+function formatClock(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
 export function Awning({
   equippedAwning,
   isPlayingShift,
   shiftNumber,
+  shiftId,
+  shiftMode = 'customers',
+  shiftTimeRemainingMs = 0,
+  isEndlessRun = false,
   coins,
   combo,
   customerStep,
   totalCustomers,
   isRush,
+  rushLabel = 'Ora di Punta!',
   compact = false,
   activeView,
   hasUpdateAvailable = false,
@@ -63,6 +81,10 @@ export function Awning({
     document.documentElement.style.background = splitBg;
   }, [palette.main]);
 
+  const badgeCode = isEndlessRun ? '∞' : (shiftId ?? `S${shiftNumber}`);
+  const isTimed = shiftMode === 'timed';
+  const lowTime = isTimed && shiftTimeRemainingMs <= 20_000;
+
   return (
     <header className="relative z-20 shrink-0 select-none">
       {/* Striped Mediterranean fabric canopy extending behind iPhone status bar */}
@@ -78,7 +100,7 @@ export function Awning({
       >
         {/* Cream rounded Signboard Banner pinned onto the awning */}
         <div className="flex items-center justify-between gap-1 rounded-2xl bg-[#FFF8E7]/97 border-2 border-[#3B2316] px-2 py-1 shadow-[0_3px_0_rgba(59,35,22,0.28)]">
-          {/* Left: Pause (Play Mode) + Coin pill + Shift step (Play Mode) */}
+          {/* Left: Pause (Play Mode) + Coin pill + Shift step / Timer (Play Mode) */}
           <div className="flex items-center gap-1 shrink-0">
             {isPlayingShift ? (
               <>
@@ -100,9 +122,24 @@ export function Awning({
                   </span>
                   <span>{coins}</span>
                 </span>
-                <span className="hidden min-[380px]:inline-block rounded-full bg-[#F1E2C6] border border-[#3B2316]/30 px-1.5 py-0.5 text-[10px] font-extrabold text-[#5C3824] whitespace-nowrap">
-                  S{shiftNumber}·{Math.min(customerStep + 1, totalCustomers)}/{totalCustomers}
-                </span>
+                {isTimed ? (
+                  <span
+                    className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap ${
+                      lowTime
+                        ? 'bg-[#FFE1D6] border-[#C45D3E] text-[#B23B26] animate-pulse'
+                        : 'bg-[#F1E2C6] border-[#3B2316]/30 text-[#3B2316]'
+                    }`}
+                  >
+                    <Clock className="w-2.5 h-2.5" aria-hidden="true" />
+                    <span>{formatClock(shiftTimeRemainingMs)}</span>
+                    <span className="text-[#7A5B47]">·{customerStep}</span>
+                  </span>
+                ) : (
+                  <span className="hidden min-[360px]:inline-block rounded-full bg-[#F1E2C6] border border-[#3B2316]/30 px-1.5 py-0.5 text-[10px] font-extrabold text-[#5C3824] whitespace-nowrap">
+                    {badgeCode}·{Math.min(customerStep + 1, Math.max(1, totalCustomers))}/
+                    {totalCustomers}
+                  </span>
+                )}
               </>
             ) : (
               <button
@@ -124,7 +161,7 @@ export function Awning({
 
           {/* Center: Hand-lettered Banco Matto Sign */}
           {isPlayingShift ? (
-            <span className="font-sign text-[clamp(1rem,4.3vw,1.3rem)] text-[#3B2316] leading-none tracking-tight truncate px-1">
+            <span className="font-sign text-[clamp(0.95rem,4vw,1.25rem)] text-[#3B2316] leading-none tracking-tight truncate px-1">
               Banco Matto
             </span>
           ) : (
@@ -132,7 +169,7 @@ export function Awning({
               type="button"
               onClick={() => onSelectView('map')}
               className="font-sign text-[clamp(1rem,4.3vw,1.3rem)] text-[#3B2316] leading-none tracking-tight truncate px-1"
-              aria-label="Go to Level Map"
+              aria-label="Go to Mappa"
             >
               Banco Matto
             </button>
@@ -209,7 +246,7 @@ export function Awning({
         </div>
       )}
 
-      {/* Floating hand-lettered "Ora di Punta!" rush banner */}
+      {/* Floating hand-lettered rush banner */}
       <AnimatePresence>
         {isRush && !compact && isPlayingShift && (
           <motion.div
@@ -219,7 +256,7 @@ export function Awning({
             className="pointer-events-none flex justify-center -mt-1"
           >
             <span className="font-sign text-[clamp(1.05rem,4.4vw,1.35rem)] text-[#FFD368] storybook-stroke tracking-wide leading-none">
-              Ora di Punta!
+              {rushLabel}
             </span>
           </motion.div>
         )}

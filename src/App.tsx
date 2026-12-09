@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CustomerQueueStage } from './components/customer/CustomerQueueStage';
 import { BottomNav } from './components/nav/BottomNav';
+import { ComicBeatModal } from './components/overlays/ComicBeatModal';
 import { DaySummaryDialog } from './components/overlays/DaySummaryDialog';
 import { OpenStallSplash } from './components/overlays/OpenStallSplash';
 import { PauseShiftDialog } from './components/overlays/PauseShiftDialog';
 import { UpdateBanner } from './components/overlays/UpdateBanner';
 import { MagicRegisterDock } from './components/register/MagicRegisterDock';
+import { AdjectiveBadge } from './components/sketch/AdjectiveBadge';
 import { Awning } from './components/stall/Awning';
 import { CeramicWall } from './components/stall/CeramicWall';
 import { PrepSlotParcelContent } from './components/stall/PaperSlipItem';
-import { AdjectiveBadge } from './components/sketch/AdjectiveBadge';
 import { BoxStationIcon, WoodenCounter } from './components/stall/WoodenCounter';
 import { BancoStudioView } from './components/views/BancoStudioView';
 import { DictionaryView } from './components/views/DictionaryView';
 import { MapView } from './components/views/MapView';
 import { SettingsView } from './components/views/SettingsView';
+import { getShiftByGlobalIndex } from './data/campaign';
 import { getWoodTheme } from './data/upgrades';
 import { soundEngine } from './engine/audio';
 import { getLocalDateKey } from './engine/mattoDaily';
@@ -26,7 +28,7 @@ import {
   usePointerDrag,
 } from './hooks/usePointerDrag';
 import { useVisualViewport } from './hooks/useVisualViewport';
-import { useGameStore } from './store/useGameStore';
+import { CATALOG_BY_ID, useGameStore } from './store/useGameStore';
 
 export function App() {
   const {
@@ -35,6 +37,14 @@ export function App() {
     isPlayingShift,
     activeView,
     activeShiftNumber,
+    activeShiftId,
+    shiftMode,
+    shiftTimeRemainingMs,
+    shiftDurationMs,
+    isEndlessRun,
+    endlessConfig,
+    activeMechanics,
+    unlockedShiftQuantities,
     profile,
     progressMap,
     mattoDailyWordId,
@@ -43,11 +53,16 @@ export function App() {
     prepSlots,
     shiftAdjectiveIds,
     armedTool,
+    rejectedStampSlotId,
+    rejectedStampSeq,
     totalOrdersToday,
     servedCountToday,
     walkedOffCountToday,
+    pendingComicBeatId,
+    replayingComicBeatId,
     combo,
     coinsEarnedToday,
+    harmonyBannerText,
     daySummary,
     registerOpen,
     bellRinging,
@@ -69,15 +84,22 @@ export function App() {
     wrapPrepSlot,
     discardPrepSlot,
     focusCustomer,
+    wipeSmudge,
     tickTimers,
     replayAudio,
     peekOrHintBubble,
     conjureWord,
     deliverItem,
     startShift,
+    startEndlessRun,
     exitShiftToMap,
     startNextDay,
     buyOrEquipUpgrade,
+    equipPiazza,
+    buyOrEquipPiazzaDecoration,
+    dismissComicBeat,
+    openComicBeatReplay,
+    closeComicBeatReplay,
   } = useGameStore();
 
   const [muted, setMuted] = useState(false);
@@ -150,7 +172,6 @@ export function App() {
     void hydrate();
   }, [hydrate]);
 
-  // 100ms timer loop for multi-customer spawning & patience drain (only runs in active Play Mode)
   useEffect(() => {
     let last = performance.now();
     const id = window.setInterval(() => {
@@ -251,13 +272,28 @@ export function App() {
   }
 
   const resolvedToday = servedCountToday + walkedOffCountToday;
-  const progressRatio =
-    isPlayingShift && totalOrdersToday > 0
-      ? resolvedToday / Math.max(1, totalOrdersToday)
-      : 0;
-  const isRush = isRushWave(activeShiftNumber, resolvedToday);
+  const progressRatio = isPlayingShift
+    ? shiftMode === 'timed' && shiftDurationMs > 0
+      ? 1 - shiftTimeRemainingMs / shiftDurationMs
+      : totalOrdersToday > 0
+        ? resolvedToday / Math.max(1, totalOrdersToday)
+        : 0
+    : 0;
+
+  const shiftCfg = getShiftByGlobalIndex(activeShiftNumber);
+  const isRush = isEndlessRun
+    ? shiftMode === 'timed'
+    : isRushWave(activeShiftNumber, resolvedToday);
+  const rushLabel =
+    !isEndlessRun && shiftCfg.focus === 'ripasso_veloce'
+      ? 'Ripasso Veloce!'
+      : 'Ora di Punta!';
+
   const woodTheme = getWoodTheme(profile.equippedWood ?? 'wood-walnut');
   const isCounterFull = prepSlots.every((s) => s !== null);
+  const activePiazzaId = profile.equippedPiazzaId || 'piazza-del-sole';
+  const activeComicBeatId = pendingComicBeatId ?? replayingComicBeatId;
+  const isReplayingComic = Boolean(!pendingComicBeatId && replayingComicBeatId);
 
   const updateBannerEl = showBanner ? (
     <UpdateBanner
@@ -280,19 +316,28 @@ export function App() {
         {liveAnnouncement}
       </div>
 
-      {/* Hand-illustrated Italian piazza market backdrop + wood frame posts */}
-      <CeramicWall progressRatio={progressRatio} />
+      {/* Equipped Piazza Backdrop + 3 Customization Layers + Wood Frame Posts */}
+      <CeramicWall
+        piazzaId={activePiazzaId}
+        equippedDecorations={profile.equippedPiazzaDecorations?.[activePiazzaId]}
+        progressRatio={progressRatio}
+      />
 
-      {/* Top Awning Signboard Bar (Hub Mode vs Play Mode) */}
+      {/* Top Awning Signboard Bar */}
       <Awning
         equippedAwning={profile.equippedAwning}
         isPlayingShift={isPlayingShift}
         shiftNumber={activeShiftNumber}
+        shiftId={activeShiftId}
+        shiftMode={shiftMode}
+        shiftTimeRemainingMs={shiftTimeRemainingMs}
+        isEndlessRun={isEndlessRun}
         coins={profile.coins}
         combo={combo}
         customerStep={resolvedToday}
         totalCustomers={totalOrdersToday}
         isRush={isRush && activeCustomers.length >= 2}
+        rushLabel={rushLabel}
         compact={isPlayingShift && registerOpen}
         activeView={activeView}
         hasUpdateAvailable={updateStatus === 'update-available'}
@@ -303,7 +348,7 @@ export function App() {
         onToggleMute={toggleMute}
       />
 
-      {/* DEDICATED FULL-SCREEN PLAY MODE (no BottomNav, no update banners) */}
+      {/* DEDICATED FULL-SCREEN PLAY MODE */}
       {isPlayingShift ? (
         <>
           <CustomerQueueStage
@@ -312,9 +357,11 @@ export function App() {
             hoveredOrderId={hoveredOrderId}
             registerOpen={registerOpen}
             isKeyboardOpen={isKeyboardOpen}
+            harmonyBannerText={harmonyBannerText}
             onFocusCustomer={focusCustomer}
             onReplayAudio={replayAudio}
             onPeekOrHint={peekOrHintBubble}
+            onWipeSmudge={wipeSmudge}
             registerDropRef={registerCustomerDropRef}
           />
 
@@ -323,8 +370,12 @@ export function App() {
             focusedOrderId={focusedOrderId}
             prepSlots={prepSlots}
             shiftAdjectiveIds={shiftAdjectiveIds}
+            unlockedShiftQuantities={unlockedShiftQuantities}
+            activeMechanics={activeMechanics}
             armedTool={armedTool}
             activeDragSlotId={activeDragSlotId}
+            rejectedStampSlotId={rejectedStampSlotId}
+            rejectedStampSeq={rejectedStampSeq}
             isDraggingBox={isDraggingBox}
             isDraggingStamp={isDraggingStamp}
             hoveredTrash={hoveredTrash}
@@ -366,13 +417,14 @@ export function App() {
             prepSlots={prepSlots}
             isCounterFull={isCounterFull}
             progressMap={progressMap}
+            unlockedWordIds={profile.unlockedWordIds}
             skirtBg={woodTheme.skirtBg}
             onOpenChange={setRegisterOpen}
             onConjure={conjureWord}
           />
         </>
       ) : (
-        /* 3-TAB APP HUB (+ Settings from header gear) */
+        /* 3-TAB APP HUB */
         <>
           {activeView === 'banco' && (
             <BancoStudioView
@@ -380,6 +432,10 @@ export function App() {
               mattoWordId={mattoDailyWordId}
               mattoClaimedToday={profile.lastMattoClaimedDate === getLocalDateKey()}
               onBuyOrEquip={(id) => void buyOrEquipUpgrade(id)}
+              onEquipPiazza={(piazzaId) => void equipPiazza(piazzaId)}
+              onBuyOrEquipPiazzaDecoration={(piazzaId, slot, decId) =>
+                void buyOrEquipPiazzaDecoration(piazzaId, slot, decId)
+              }
             />
           )}
 
@@ -387,13 +443,19 @@ export function App() {
             <MapView
               profile={profile}
               activeShiftNumber={activeShiftNumber}
+              endlessConfig={endlessConfig}
               onStartShift={(shiftNum) => startShift(shiftNum)}
+              onStartEndlessRun={(cfg) => startEndlessRun(cfg)}
+              onReplayComicBeat={(beatId) => openComicBeatReplay(beatId)}
               updateBanner={updateBannerEl}
             />
           )}
 
           {activeView === 'dictionary' && (
-            <DictionaryView progressMap={progressMap} />
+            <DictionaryView
+              progressMap={progressMap}
+              unlockedWordIds={profile.unlockedWordIds}
+            />
           )}
 
           {activeView === 'settings' && (
@@ -408,7 +470,7 @@ export function App() {
         </>
       )}
 
-      {/* Floating Drag Ghosts: Box, Stamp, or Slip/Boxed Parcel */}
+      {/* Floating Drag Ghosts */}
       {isPlayingShift && ghost && ghost.kind === 'box-station' && (
         <div
           className="pointer-events-none fixed z-50 kraft-box-card rounded-xl border-2 p-1.5 flex flex-col items-center justify-center shadow-2xl"
@@ -471,36 +533,45 @@ export function App() {
           </div>
         )}
 
-      {isPlayingShift && ghost && ghost.kind === 'prep-slot' && ghost.wordId && (
-        <div
-          className={`pointer-events-none fixed z-50 rounded-xl border-2 p-1.5 flex items-center justify-center shadow-2xl overflow-hidden ${
-            ghost.isBoxed ? 'kraft-box-card' : 'paper-slip-card'
-          }`}
-          style={{
-            left: ghost.x,
-            top: ghost.y,
-            width: ghost.width,
-            height: ghost.height,
-            borderColor: ghost.hoveredTrash
-              ? '#E06D4B'
-              : ghost.hoveredOrderId
-                ? '#528A48'
-                : '#3B2316',
-            transform: 'scale(1.08) rotate(-2.5deg)',
-          }}
-          aria-hidden="true"
-        >
-          <PrepSlotParcelContent
-            wordId={ghost.wordId}
-            variantIndex={ghost.variantIndex ?? 0}
-            quantity={ghost.quantity ?? 1}
-            adjectiveId={ghost.adjectiveId}
-            isBoxed={Boolean(ghost.isBoxed)}
-          />
-        </div>
-      )}
+      {isPlayingShift && ghost && ghost.kind === 'prep-slot' && ghost.wordId && (() => {
+        const ghostIsInfinitive = CATALOG_BY_ID[ghost.wordId]?.kind === 'infinitive';
+        return (
+          <div
+            className={`pointer-events-none fixed z-50 rounded-xl border-2 p-1.5 flex items-center justify-center shadow-2xl overflow-hidden ${
+              ghost.isBoxed
+                ? 'kraft-box-card'
+                : ghostIsInfinitive
+                  ? 'action-ticket-card border-dashed'
+                  : 'paper-slip-card'
+            }`}
+            style={{
+              left: ghost.x,
+              top: ghost.y,
+              width: ghost.width,
+              height: ghost.height,
+              borderColor: ghost.hoveredTrash
+                ? '#E06D4B'
+                : ghost.hoveredOrderId
+                  ? '#528A48'
+                  : ghostIsInfinitive && !ghost.isBoxed
+                    ? '#C85A32'
+                    : '#3B2316',
+              transform: 'scale(1.08) rotate(-2.5deg)',
+            }}
+            aria-hidden="true"
+          >
+            <PrepSlotParcelContent
+              wordId={ghost.wordId}
+              variantIndex={ghost.variantIndex ?? 0}
+              quantity={ghost.quantity ?? 1}
+              adjectiveId={ghost.adjectiveId}
+              isBoxed={Boolean(ghost.isBoxed)}
+            />
+          </div>
+        );
+      })()}
 
-      {/* Initial splash overlay unlocking Web Audio cleanly on iOS/Android */}
+      {/* Initial splash overlay */}
       {!stallOpened && (
         <OpenStallSplash
           dayNumber={activeShiftNumber}
@@ -511,15 +582,26 @@ export function App() {
         />
       )}
 
-      {/* Pause / Exit Shift Dialog in Play Mode */}
+      {/* Pause / Exit Shift Dialog */}
       <PauseShiftDialog
         open={isPlayingShift && pauseOpen}
         shiftNumber={activeShiftNumber}
+        shiftId={activeShiftId}
+        shiftMode={shiftMode}
+        shiftTimeRemainingMs={shiftTimeRemainingMs}
+        isEndlessRun={isEndlessRun}
         resolvedCount={resolvedToday}
         totalCustomers={totalOrdersToday}
         coinsEarnedToday={coinsEarnedToday}
         onResume={handleResumePause}
         onExitToMap={handleExitToMap}
+      />
+
+      {/* 2-Panel A1 Italian Comic Beat (Live or Postcard Replay) */}
+      <ComicBeatModal
+        beatId={activeComicBeatId}
+        isReplay={isReplayingComic}
+        onDismiss={isReplayingComic ? closeComicBeatReplay : dismissComicBeat}
       />
 
       {/* End-of-Shift Summary Modal */}
@@ -530,6 +612,7 @@ export function App() {
           useGameStore.setState({
             daySummary: null,
             isPlayingShift: false,
+            isEndlessRun: false,
             activeView: 'banco',
             previousHubView: 'banco',
           });
