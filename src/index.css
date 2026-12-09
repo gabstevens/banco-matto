@@ -66,26 +66,28 @@ body {
 }
 
 /* Modal dialog scroll containment per modern-web-guidance */
-dialog:modal {
-  overscroll-behavior: contain;
-  margin: auto;
-  border: none;
-  padding: 0;
-  background: transparent;
-  max-width: min(94dvw, 440px);
-  max-height: 88dvh;
-}
+@layer base {
+  dialog:modal {
+    overscroll-behavior: contain;
+    margin: auto;
+    border: none;
+    padding: 0;
+    background: transparent;
+    max-width: min(94dvw, 440px);
+    max-height: 88dvh;
+  }
 
-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-  background: rgba(59, 35, 22, 0.54);
-  backdrop-filter: blur(4px);
-}
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(59, 35, 22, 0.54);
+    backdrop-filter: blur(4px);
+  }
 
-dialog[open] {
-  display: flex;
-  flex-direction: column;
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 [data-modal-scroll] {

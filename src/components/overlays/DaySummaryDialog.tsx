@@ -31,7 +31,7 @@ export function DaySummaryDialog({
       closedByAny={false}
     >
       {summary && (
-        <div className="flex flex-col max-h-[84dvh]">
+        <div className="flex flex-col max-h-[84dvh] bg-[#FFF8EE]">
           <div className="shrink-0 bg-gradient-to-r from-[#C45D3E] to-[#DF8B49] px-5 py-4 text-white flex items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-white/90">
