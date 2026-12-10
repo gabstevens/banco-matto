@@ -50,7 +50,7 @@ export function DaySummaryDialog({
                 <Sun className="w-4 h-4" aria-hidden="true" />
                 <span>
                   {summary.isEndless
-                    ? 'Mercato Infinito'
+                    ? 'Open Market'
                     : summary.shiftFocus === 'finale'
                       ? `Chapter ${summary.chapterId} Finale`
                       : 'End of Shift'}
@@ -58,7 +58,7 @@ export function DaySummaryDialog({
               </div>
               <h1 id="day-summary-title" className="font-display font-bold text-2xl mt-0.5">
                 {summary.isEndless
-                  ? 'Endless Shift Complete!'
+                  ? 'Open Market Shift Complete!'
                   : `Shift ${summary.shiftId} Complete!`}
               </h1>
             </div>
@@ -109,12 +109,12 @@ export function DaySummaryDialog({
                 </span>
                 {summary.harmonyCount > 0 && (
                   <span className="rounded-full bg-[#F3FAEE] border border-[#528A48] text-[#2D5B26] px-2.5 py-0.5">
-                    ✨ Harmony ×{summary.harmonyCount}
+                    ✨ Speed Bonus ×{summary.harmonyCount}
                   </span>
                 )}
                 {summary.coupleBonusCount > 0 && (
                   <span className="rounded-full bg-[#FBE6EC] border border-[#C85A32] text-[#9A3E2B] px-2.5 py-0.5">
-                    ❤ Couple Bonus ×{summary.coupleBonusCount}
+                    ❤ Pair Bonus ×{summary.coupleBonusCount}
                   </span>
                 )}
               </div>
@@ -131,7 +131,7 @@ export function DaySummaryDialog({
                   <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
                     <Award className="w-3.5 h-3.5 text-[#C45D3E] shrink-0" aria-hidden="true" />
                     <span>
-                      Unlocked Chapter {summary.awardedPostcardChapter} Postcard on Mappa!
+                      Unlocked Chapter {summary.awardedPostcardChapter} Postcard in Journey!
                     </span>
                   </p>
                 )}
@@ -157,7 +157,7 @@ export function DaySummaryDialog({
                     <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
                       <MapIcon className="w-3.5 h-3.5 text-[#2E5B88] shrink-0" aria-hidden="true" />
                       <span>
-                        Chapter {summary.chapterId + 1} is unlocked on Mappa!
+                        Chapter {summary.chapterId + 1} is unlocked in Journey!
                       </span>
                     </p>
                   )
@@ -165,7 +165,7 @@ export function DaySummaryDialog({
                 {summary.unlockedEndless && (
                   <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
                     <InfinityIcon className="w-3.5 h-3.5 text-[#C45D3E] shrink-0" aria-hidden="true" />
-                    <span>Endless Mode (<em>Mercato Infinito</em>) unlocked!</span>
+                    <span><strong>Open Market</strong> unlocked!</span>
                   </p>
                 )}
               </div>
@@ -216,10 +216,10 @@ export function DaySummaryDialog({
               type="button"
               onClick={onOpenMap}
               className="rounded-2xl bg-[#FFFDF7] border-2 border-[#3B2316]/40 text-[#5C3824] font-extrabold text-xs py-3 px-2.5 inline-flex items-center justify-center gap-1 active:scale-95 transition-transform"
-              aria-label="Open Mappa"
+              aria-label="Open Journey"
             >
               <MapIcon className="w-4 h-4" aria-hidden="true" />
-              <span>Mappa</span>
+              <span>Journey</span>
             </button>
             <button
               type="button"
@@ -240,7 +240,7 @@ export function DaySummaryDialog({
                 ? 'Play Again →'
                 : nextShiftCfg
                   ? `Shift ${nextShiftCfg.id} →`
-                  : 'Mappa →'}
+                  : 'Journey →'}
             </button>
           </div>
         </div>

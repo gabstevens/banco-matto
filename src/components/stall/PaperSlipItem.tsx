@@ -93,7 +93,7 @@ export function PrepSlotParcelContent({
           aria-hidden="true"
           className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-20 rounded-full bg-[#C85A32]/15 border border-[#C85A32]/45 px-1.5 py-0 text-[8px] font-black uppercase tracking-wider text-[#9A3E20]"
         >
-          azione
+          action
         </span>
       )}
 

@@ -705,7 +705,7 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     st = useGameStore.getState();
     expect(st.prepSlots.length).toBe(1);
     expect(st.prepSlots[0]?.wordId).toBe('pizza');
-    expect(st.liveAnnouncement).toContain('Banco pieno!');
+    expect(st.liveAnnouncement).toContain('Counter full!');
     expect(st.registerOpen).toBe(true);
 
     // Shift 1.3 unlocks 2 prep slots + Right Adjective Drawer
@@ -729,7 +729,7 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
 
     // Full-counter lockout on 2-slot shift
     expect(useGameStore.getState().conjureWord('caffe')).toBe(false);
-    expect(useGameStore.getState().liveAnnouncement).toContain('Banco pieno!');
+    expect(useGameStore.getState().liveAnnouncement).toContain('Counter full!');
 
     // Discarding Slot 1 preserves Slot 2 in place and routes next conjure back into Slot 1
     useGameStore.getState().discardPrepSlot(st.prepSlots[0]!.slotId);

@@ -142,7 +142,9 @@ export function CustomerQueueStage({
                     className="pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center whitespace-nowrap"
                   >
                     <span className="font-sign text-lg sm:text-xl text-[#FFE08A] storybook-stroke leading-none">
-                      {c.reactionMessage.split(' ')[0]}
+                      {c.comboHarmonyTriggered
+                        ? c.reactionMessage
+                        : c.reactionMessage.split(' ')[0]}
                     </span>
                     {c.lastCoinDelta !== null && (
                       <span className="mt-0.5 rounded-full bg-[#FFE08A] border-2 border-[#3B2316] text-[#3B2316] px-2 py-0.5 text-[11px] font-black shadow-sm">

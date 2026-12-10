@@ -188,7 +188,7 @@ export function BancoStudioView({
                   type="button"
                   onClick={() => cycleUnlockedPiazza(-1)}
                   className="px-1.5 py-2 text-[#3B2316] hover:bg-[#F3E2C3] border-r border-[#3B2316]/25 active:scale-95 transition-transform shrink-0"
-                  aria-label="Previous unlocked piazza"
+                  aria-label="Previous unlocked location"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -202,7 +202,7 @@ export function BancoStudioView({
                 }}
                 aria-expanded={piazzaMenuOpen}
                 aria-haspopup="listbox"
-                aria-label={`Previewing ${activePiazza.nameIt}. Choose Piazza`}
+                aria-label={`Previewing ${activePiazza.nameIt}. Choose Location`}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 text-left min-w-0 hover:bg-[#FAF0DB] active:scale-[0.99] transition-transform"
               >
                 <MapPin
@@ -225,7 +225,7 @@ export function BancoStudioView({
                   type="button"
                   onClick={() => cycleUnlockedPiazza(1)}
                   className="px-1.5 py-2 text-[#3B2316] hover:bg-[#F3E2C3] border-l border-[#3B2316]/25 active:scale-95 transition-transform shrink-0"
-                  aria-label="Next unlocked piazza"
+                  aria-label="Next unlocked location"
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -235,7 +235,7 @@ export function BancoStudioView({
             {piazzaMenuOpen && (
               <div
                 role="listbox"
-                aria-label="Choose a Piazza to preview"
+                aria-label="Choose a Location to preview"
                 className="absolute left-0 top-full mt-1.5 z-40 w-[264px] max-h-[260px] overflow-y-auto rounded-2xl bg-[#FFF8EE] border-2 border-[#3B2316] shadow-2xl p-1.5 space-y-1"
               >
                 {PIAZZAS.map((p) => {
@@ -317,8 +317,8 @@ export function BancoStudioView({
               setPiazzaMenuOpen(false);
               setCustomizeOpen(true);
             }}
-            aria-label="Customize Banco and Piazzas"
-            title="Customize Banco & Piazzas"
+            aria-label="Customize Banco and Locations"
+            title="Customize Banco & Locations"
             className="w-10 h-10 rounded-2xl bg-[#C45D3E] hover:bg-[#B24B2D] border-2 border-[#3B2316] text-[#FFF8E7] shadow-[0_3px_0_#3B2316] flex items-center justify-center active:translate-y-0.5 transition-all shrink-0"
           >
             <Paintbrush className="w-5 h-5" aria-hidden="true" />

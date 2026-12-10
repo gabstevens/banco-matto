@@ -55,7 +55,7 @@ export function SettingsView({ muted, onToggleMute, onBack }: SettingsViewProps)
               Settings
             </h1>
             <p className="text-xs font-semibold text-[#7A5B47]">
-              Impostazioni · Version &amp; updates
+              Version &amp; updates
             </p>
           </div>
         </div>

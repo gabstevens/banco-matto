@@ -234,7 +234,7 @@ export function WordDetailModal({
                     className="inline-block rounded-full bg-white/80 border px-2 py-0.5 text-[10px] font-extrabold text-[#5C3824] mb-1"
                     style={{ borderColor: headerTheme.border }}
                   >
-                    {detail.partOfSpeechIt} · {detail.partOfSpeechEn}
+                    {detail.partOfSpeechEn}
                   </span>
                 )}
                 <h1
@@ -260,7 +260,7 @@ export function WordDetailModal({
                 )}
                 {word && isInfinitive && word.modalFrames && (
                   <p className="text-xs font-bold text-[#9A3E20] mt-0.5">
-                    Buono Azione · e.g. “{word.modalFrames[0]}”
+                    Action Ticket · e.g. “{word.modalFrames[0]}”
                   </p>
                 )}
               </div>
@@ -335,7 +335,7 @@ export function WordDetailModal({
                 isInfinitive ? (
                   <div className="space-y-1 text-xs font-bold text-[#3B2316]">
                     <p>
-                      Action Ticket (<em>Buono Azione</em>): always invariable{' '}
+                      Action Ticket: always invariable{' '}
                       <strong className="text-[#C85A32]">{word.it}</strong>
                     </p>
                     <p className="text-[11px] font-semibold text-[#7A5B47]">
@@ -496,7 +496,7 @@ export function WordDetailModal({
               <div className="flex items-center gap-2">
                 {level === 0 ? (
                   <span className="rounded-full bg-[#FFE08A] text-[#5C3824] px-2 py-0.5 text-[10px] font-extrabold">
-                    Novità
+                    New
                   </span>
                 ) : (
                   <span

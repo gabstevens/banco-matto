@@ -158,7 +158,7 @@ export function CustomizationModal({
               }`}
             >
               <Store className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Il Banco</span>
+              <span>Banco</span>
             </button>
             <button
               type="button"
@@ -175,7 +175,7 @@ export function CustomizationModal({
               }`}
             >
               <Trees className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Le Piazze</span>
+              <span>Locations</span>
             </button>
           </div>
         </div>
@@ -221,7 +221,7 @@ export function CustomizationModal({
               <div
                 className="chip-scroller pb-0.5"
                 role="group"
-                aria-label="Choose a Piazza"
+                aria-label="Choose a Location"
               >
                 {PIAZZAS.map((p) => {
                   const unlocked = isPiazzaUnlockedForProfile(p.id, profile);
@@ -274,13 +274,13 @@ export function CustomizationModal({
               </div>
 
               <p className="text-[10.5px] font-semibold text-[#7A5B47] px-0.5">
-                Campaign uses each chapter&apos;s Piazza · Tap unlocked items to try on live
+                Campaign uses each chapter&apos;s location · Tap unlocked items to try on live
               </p>
 
               <div
                 className="grid grid-cols-3 gap-1.5"
                 role="tablist"
-                aria-label="Piazza decoration slots"
+                aria-label="Location decoration slots"
               >
                 {PIAZZA_SLOTS.map(({ slot, label }) => {
                   const active = activePiazzaSlot === slot;

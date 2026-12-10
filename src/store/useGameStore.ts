@@ -847,7 +847,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       });
       const reason =
         word.kind === 'infinitive'
-          ? `${word.it} is a Buono Azione — it does not take quantity stamps.`
+          ? `${word.it} is an Action Ticket — it does not take quantity stamps.`
           : word.uncountable
             ? `${word.it} is uncountable in Italian — it does not take quantity stamps.`
             : `${word.it} is always plural — it does not take quantity stamps.`;
@@ -920,7 +920,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         armedTool: null,
         rejectedStampSlotId: slotId,
         rejectedStampSeq: state.rejectedStampSeq + 1,
-        liveAnnouncement: `${word.it} is a Buono Azione — it does not take adjective stamps.`,
+        liveAnnouncement: `${word.it} is an Action Ticket — it does not take adjective stamps.`,
       });
       return;
     }
@@ -1539,7 +1539,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (firstEmptyIdx === -1) {
       soundEngine.playCounterThud();
       set({
-        liveAnnouncement: 'Banco pieno! Consegna o butta un ordine.',
+        liveAnnouncement: 'Counter full! Serve or discard an order.',
       });
       return false;
     }
@@ -2018,7 +2018,7 @@ export const useGameStore = create<GameState>((set, get) => ({
               }
             : c,
         ),
-        liveAnnouncement: `Delivered ${requestedWord.en} (1 of 2)! Serve the second item quickly for Combo Harmony!`,
+        liveAnnouncement: `Delivered ${requestedWord.en} (1 of 2)! Serve the second item quickly for a Speed Bonus!`,
       });
       return;
     }
@@ -2043,10 +2043,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       : (['grazie', 'perfetto', 'bravo'] as const);
     const chosenReaction =
       reactionChoices[(state.servedCountToday + customer.lane) % reactionChoices.length];
+    const dualSpeedExclamations = ['Al volo!', 'Che velocità!', 'Doppietta!'] as const;
+    const pairBannerExclamations = ['Doppia festa!', 'Tutti insieme!', 'Gran festa!'] as const;
+    const dualExclamation =
+      dualSpeedExclamations[(state.harmonyCountToday + customer.lane) % dualSpeedExclamations.length];
+    const pairExclamation =
+      pairBannerExclamations[(state.coupleBonusCountToday + customer.lane) % pairBannerExclamations.length];
     const reactionTextMap = {
-      grazie: comboHarmonyTriggered ? 'Che bontà!' : 'Grazie mille!',
-      perfetto: comboHarmonyTriggered ? 'Che bontà!' : 'Perfetto!',
-      bravo: comboHarmonyTriggered ? 'Che bontà!' : 'Bellissimo, grazie!',
+      grazie: 'Grazie mille!',
+      perfetto: 'Perfetto!',
+      bravo: 'Bellissimo, grazie!',
       matto: 'Che meraviglia! Proprio quello!',
     };
 
@@ -2075,9 +2081,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       harmonyCountToday: nextHarmonyCount,
       coupleBonusCountToday: nextCoupleCount,
       harmonyBannerText: comboHarmonyTriggered
-        ? 'Che bontà! Combo Harmony!'
+        ? dualExclamation
         : coupleBonusTriggered
-          ? 'Evviva! Couple Celebration!'
+          ? pairExclamation
           : null,
       dayResults: nextDayResults,
       activeCustomers: state.activeCustomers.map((c) => {
@@ -2090,7 +2096,9 @@ export const useGameStore = create<GameState>((set, get) => ({
             coupleBonusTriggered,
             status: 'served',
             lastCoinDelta: coinsEarned,
-            reactionMessage: reactionTextMap[chosenReaction],
+            reactionMessage: comboHarmonyTriggered
+              ? dualExclamation
+              : reactionTextMap[chosenReaction],
             reactionSubtext: `${requestedWord.articleDef}${requestedWord.it} = ${requestedWord.en}${leveledUp ? ` · Lv ${nextProgress.level}!` : ''}`,
           };
         }

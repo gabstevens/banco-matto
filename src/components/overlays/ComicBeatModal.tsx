@@ -40,17 +40,17 @@ export function ComicBeatModal({
     >
       {beat && piazza && (
         <div className="flex flex-col max-h-[86dvh] bg-[#FFF8EE]">
-          {/* Header with Skip ("Salta") button */}
+          {/* Header with Skip button */}
           <div className="shrink-0 px-4 py-3 bg-[#3B2316] text-[#FFF8E7] flex items-center justify-between gap-2 border-b-2 border-[#D49A3A]">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#FFE08A]">
                 <BookOpen className="w-3 h-3" aria-hidden="true" />
                 <span>
-                  Storia · Shift {beat.triggerShiftId}
+                  Story · Shift {beat.triggerShiftId}
                 </span>
               </div>
               <h1 id="comic-beat-title" className="font-display font-bold text-base truncate">
-                {beat.titleIt}
+                {beat.titleEn}
               </h1>
             </div>
 
@@ -59,7 +59,7 @@ export function ComicBeatModal({
               onClick={onDismiss}
               className="shrink-0 rounded-full bg-[#543726] hover:bg-[#6A4531] border border-[#D49A3A]/70 px-3 py-1 text-xs font-extrabold text-[#FFE08A] inline-flex items-center gap-1 active:scale-95 transition-transform"
             >
-              <span>Salta</span>
+              <span>Skip</span>
               <FastForward className="w-3 h-3" aria-hidden="true" />
             </button>
           </div>
@@ -153,7 +153,7 @@ export function ComicBeatModal({
               className="w-full rounded-2xl bg-[#C45D3E] hover:bg-[#B24B2D] border-2 border-[#3B2316] text-white font-display font-bold text-base py-2.5 px-4 shadow-[0_2px_0_#3B2316] inline-flex items-center justify-center gap-1.5 active:translate-y-0.5 transition-all"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>Continua →</span>
+              <span>Continue →</span>
             </button>
           </div>
         </div>

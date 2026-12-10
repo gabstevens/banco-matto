@@ -380,10 +380,9 @@ export function App() {
     : isRushWave(activeShiftNumber, resolvedToday);
   const rushLabel =
     !isEndlessRun && shiftCfg.focus === 'ripasso_veloce'
-      ? 'Ripasso Veloce!'
-      : 'Ora di Punta!';
+      ? 'Speed Review!'
+      : 'Rush Hour!';
 
-  const isCounterFull = prepSlots.every((s) => s !== null);
   const gameplayPiazzaId = resolveGameplayPiazzaId({
     isEndlessRun,
     endlessPiazzaId: endlessConfig.piazzaId,
@@ -544,7 +543,6 @@ export function App() {
             <MagicRegisterDock
               isKeyboardOpen={isKeyboardOpen}
               prepSlots={prepSlots}
-              isCounterFull={isCounterFull}
               progressMap={progressMap}
               unlockedWordIds={profile.unlockedWordIds}
               onClose={() => setRegisterOpen(false)}

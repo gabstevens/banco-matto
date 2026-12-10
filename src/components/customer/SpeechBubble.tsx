@@ -250,12 +250,12 @@ export function SpeechBubble({
             <Heart className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
             {isCoupleGlow && coupleGlowRemainingMs
               ? `Bonus ${Math.ceil(coupleGlowRemainingMs / 1000)}s!`
-              : 'Coppia'}
+              : 'Pair'}
           </span>
         )}
         {isAsking && isInfinitive && !order.isMattoDaily && !isFerryActive && (
           <span className="inline-flex items-center rounded-full bg-[#FAF3E3] border border-[#C85A32] text-[#A34525] px-1.5 py-0 text-[8.5px] font-black uppercase tracking-wider shadow-xs">
-            azione
+            action
           </span>
         )}
       </div>
@@ -346,7 +346,7 @@ export function SpeechBubble({
           ) : isCorrect ? (
             <p className="text-xs font-extrabold text-[#2D5B26] text-center leading-tight">
               {comboHarmonyTriggered
-                ? 'Che bontà! ✓'
+                ? `${reactionMessage ?? 'Al volo!'} ✓`
                 : coupleBonusTriggered
                   ? 'Evviva! ×2 ✓'
                   : `${formatOrderShortItalian(word, order.quantity, order.adjectiveId, order.modalFrame).replace(/!$/, '')} ✓`}

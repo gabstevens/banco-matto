@@ -58,7 +58,7 @@ export function Awning({
   customerStep,
   totalCustomers,
   isRush,
-  rushLabel = 'Ora di Punta!',
+  rushLabel = 'Rush Hour!',
   compact = false,
   activeView,
   hasUpdateAvailable = false,
@@ -169,7 +169,7 @@ export function Awning({
               type="button"
               onClick={() => onSelectView('map')}
               className="font-sign text-[clamp(1rem,4.3vw,1.3rem)] text-[#3B2316] leading-none tracking-tight truncate px-1"
-              aria-label="Go to Mappa"
+              aria-label="Go to Journey"
             >
               Banco Matto
             </button>

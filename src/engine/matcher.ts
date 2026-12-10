@@ -495,7 +495,7 @@ export function filterRegisterWords(
 
 export const REGISTER_CATEGORY_META: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'food', label: 'Food' },
-  { id: 'azione', label: 'Azioni' },
+  { id: 'azione', label: 'Actions' },
   { id: 'animal', label: 'Animals' },
   { id: 'home', label: 'Home' },
   { id: 'everyday', label: 'Everyday' },

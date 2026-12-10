@@ -30,7 +30,7 @@ export function PauseShiftDialog({
   onExitToMap,
 }: PauseShiftDialogProps) {
   const titleLabel = isEndlessRun
-    ? 'Mercato Infinito Paused'
+    ? 'Open Market Paused'
     : `Shift ${shiftId ?? shiftNumber} Paused`;
   const secsLeft = Math.max(0, Math.ceil(shiftTimeRemainingMs / 1000));
   const clockStr = `${Math.floor(secsLeft / 60)}:${(secsLeft % 60)
@@ -84,7 +84,7 @@ export function PauseShiftDialog({
             className="w-full rounded-2xl bg-[#FFFDF7] hover:bg-[#FAF0DB] border-2 border-[#3B2316]/40 text-[#5C3824] font-extrabold text-sm py-2.5 px-4 inline-flex items-center justify-center gap-2 active:scale-95 transition-transform"
           >
             <LogOut className="w-4 h-4" aria-hidden="true" />
-            <span>Exit to Mappa</span>
+            <span>Exit to Journey</span>
           </button>
         </div>
       </div>

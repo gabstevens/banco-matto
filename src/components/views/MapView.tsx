@@ -110,7 +110,7 @@ export function MapView({
         <div className="flex items-center justify-between gap-2">
           <div>
             <h1 className="font-display font-bold text-xl text-[#3B2316] leading-tight">
-              Mappa della Piazza
+              Journey
             </h1>
             <p className="text-xs font-semibold text-[#7A5B47]">
               8 Chapters · {ALL_SHIFTS.length} Shifts · {effectiveMaxUnlock}/160 unlocked
@@ -124,8 +124,8 @@ export function MapView({
           </div>
         </div>
 
-        {/* Horizontal 8-Chapter + Endless Mode Strip */}
-        <div className="chip-scroller pb-0.5" role="tablist" aria-label="Chapters and Endless Mode">
+        {/* Horizontal 8-Chapter + Open Market Strip */}
+        <div className="chip-scroller pb-0.5" role="tablist" aria-label="Chapters and Open Market">
           {CHAPTERS.map((ch) => {
             const chUnlocked = effectiveMaxUnlock >= ch.startGlobalIndex;
             const selected = selectedTab === ch.id;
@@ -174,14 +174,14 @@ export function MapView({
           >
             {!isEndlessUnlocked && <Lock className="w-3 h-3" aria-hidden="true" />}
             <InfinityIcon className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Infinito</span>
+            <span>Open Market</span>
           </button>
         </div>
       </div>
 
       {updateBanner && <div className="shrink-0 px-4 pt-3">{updateBanner}</div>}
 
-      {/* BODY: Chapter View OR Endless Mode (*Mercato Infinito*) */}
+      {/* BODY: Chapter View OR Open Market */}
       {selectedTab === 'endless' ? (
         <div data-modal-scroll="" className="flex-1 min-h-0 px-4 pt-4 pb-6 space-y-3.5">
           <div className="rounded-2xl border-2 border-[#3B2316] bg-gradient-to-br from-[#23395B] to-[#365B88] text-[#FFF8E7] p-4 shadow-md">
@@ -192,7 +192,7 @@ export function MapView({
                   Post-Campaign Arena
                 </span>
                 <h2 className="font-display font-bold text-xl leading-tight">
-                  Mercato Infinito
+                  Open Market
                 </h2>
               </div>
               <span className="rounded-full bg-[#FFE08A] text-[#3B2316] px-2.5 py-0.5 text-xs font-black">
@@ -200,7 +200,7 @@ export function MapView({
               </span>
             </div>
             <p className="text-xs text-[#DCEAF7] mt-1 leading-relaxed">
-              Drill spaced-repetition mastery on any unlocked Piazza and drip-unlock{' '}
+              Drill spaced-repetition mastery at any unlocked Location and drip-unlock{' '}
               {remainingBonusWordsCount > 0
                 ? `${remainingBonusWordsCount} remaining bonus catalog words (2–3 per run).`
                 : 'the entire vocabulary catalog!'}
@@ -219,15 +219,15 @@ export function MapView({
                 Complete Chapter 8 (Shift 8.24) to Unlock
               </p>
               <p className="text-xs font-semibold text-[#7A5B47]">
-                Earn the Golden Piazza Key at La Notte Bianca to open Endless Mode across all Piazzas!
+                Earn the Golden Piazza Key at La Notte Bianca to unlock Open Market across all Locations!
               </p>
             </div>
           ) : (
             <div className="space-y-3">
-              {/* Piazza Backdrop Picker */}
+              {/* Location Backdrop Picker */}
               <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#DECAB0] p-3 space-y-2">
                 <span className="block text-[10.5px] font-extrabold uppercase tracking-wider text-[#7A5B47]">
-                  Choose Piazza Backdrop
+                  Choose Location
                 </span>
                 <div className="chip-scroller pb-0.5">
                   {PIAZZAS.filter((p) => isPiazzaUnlockedForProfile(p.id, profile)).map((p) => {
@@ -282,7 +282,7 @@ export function MapView({
                     }`}
                   >
                     <p className="font-display font-bold text-xs text-[#3B2316]">
-                      2.5m Ora di Punta
+                      2.5m Rush Hour
                     </p>
                     <p className="text-[10px] font-semibold text-[#7A5B47]">
                       Timed sprint + bonus coins
@@ -301,7 +301,7 @@ export function MapView({
                     [
                       ['rainSmudged', 'Rain-Smudged'],
                       ['ferryHorn', 'Ferry Horn 2×'],
-                      ['pairedCouples', 'Paired Couples'],
+                      ['pairedCouples', 'Paired Orders'],
                       ['audioVips', 'Audio VIPs'],
                     ] as const
                   ).map(([key, label]) => {
@@ -337,7 +337,7 @@ export function MapView({
                 className="w-full rounded-2xl bg-[#C45D3E] hover:bg-[#B24B2D] border-2 border-[#3B2316] text-white font-display font-bold text-base py-3 px-4 shadow-[0_3px_0_#3B2316] inline-flex items-center justify-center gap-2 active:translate-y-0.5 transition-all"
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                <span>Start Endless Shift →</span>
+                <span>Start Open Market Shift →</span>
               </button>
             </div>
           )}
@@ -363,10 +363,10 @@ export function MapView({
                   Chapter {activeChapter.id} · {activePiazza.nameIt}
                 </p>
                 <h2 className="font-display font-bold text-base text-[#3B2316] truncate">
-                  {activeChapter.nameIt}
+                  {activeChapter.nameEn}
                 </h2>
                 <p className="text-[11px] font-semibold text-[#7A5B47] truncate">
-                  {activeChapter.nameEn} · {chapterStars}/{activeShifts.length * 3}★
+                  {chapterStars}/{activeShifts.length * 3}★
                 </p>
               </div>
 
@@ -475,7 +475,7 @@ export function MapView({
 
                             {shift.focus === 'ripasso' && (
                               <span className="rounded-full bg-[#EBF5E6] text-[#3E5C2F] px-1.5 py-0 text-[9.5px] font-extrabold">
-                                Ripasso
+                                Review
                               </span>
                             )}
 

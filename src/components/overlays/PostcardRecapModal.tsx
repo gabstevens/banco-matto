@@ -38,7 +38,7 @@ export function PostcardRecapModal({
                 Chapter {chapter.id} Postcard
               </p>
               <h1 id="postcard-recap-title" className="font-display font-bold text-lg truncate">
-                {chapter.nameIt}
+                {chapter.nameEn}
               </h1>
             </div>
             <button

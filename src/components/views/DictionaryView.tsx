@@ -24,10 +24,10 @@ interface DictionaryViewProps {
 const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'food', label: 'Food' },
-  { id: 'azione', label: 'Azioni' },
+  { id: 'azione', label: 'Actions' },
   { id: 'animal', label: 'Animals' },
   { id: 'home', label: 'Home' },
-  { id: 'town', label: 'Town' },
+  { id: 'town', label: 'Travel' },
   { id: 'adjectives', label: 'Adjectives' },
   { id: 'matto', label: 'Matto' },
 ];
@@ -176,7 +176,7 @@ export function DictionaryView({
                       <div className="flex items-center gap-1 mt-0.5">
                         {!prog || prog.level === 0 ? (
                           <span className="rounded-full bg-[#FFE08A] text-[#5C3824] px-1.5 py-0 text-[9px] font-extrabold">
-                            Novità
+                            New
                           </span>
                         ) : (
                           <span
@@ -236,7 +236,7 @@ export function DictionaryView({
                     ???
                   </span>
                   <span className="text-[10px] font-bold text-[#9C826C] uppercase tracking-wider mt-0.5">
-                    {isInfinitive ? 'azione' : w.category}
+                    {isInfinitive ? 'action' : w.category === 'town' ? 'travel' : w.category}
                   </span>
                 </div>
               );
@@ -276,12 +276,12 @@ export function DictionaryView({
                     <div className="flex items-center gap-1 mt-0.5">
                       {isInfinitive && (
                         <span className="rounded-full bg-[#C85A32]/15 text-[#9A3E20] px-1.5 py-0 text-[8.5px] font-black uppercase">
-                          azione
+                          action
                         </span>
                       )}
                       {!prog || prog.level === 0 ? (
                         <span className="rounded-full bg-[#FFE08A] text-[#5C3824] px-1.5 py-0 text-[9px] font-extrabold">
-                          Novità
+                          New
                         </span>
                       ) : (
                         <span

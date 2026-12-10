@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "1.2.0",
-  "releaseNotes": "Track detailed learning telemetry across shifts, customer orders, deliveries, register usage, and dictionary study.",
+  "version": "0.2.1",
+  "releaseNotes": "Standardize English UI labels (Journey, Locations, Open Market), natural Italian celebration banners, and remove dead counter-full warning.",
   "type": "module",
   "scripts": {
     "dev": "vite",

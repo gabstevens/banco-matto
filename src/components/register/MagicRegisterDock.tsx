@@ -1,7 +1,5 @@
 import {
-  AlertTriangle,
   Info,
-  Lock,
   Search,
   Sparkles,
   Star,
@@ -29,7 +27,6 @@ import type { ConjureMeta, ConjureSource } from '../../types/telemetry';
 interface MagicRegisterDockProps {
   isKeyboardOpen: boolean;
   prepSlots: (PrepSlotItem | null)[];
-  isCounterFull: boolean;
   progressMap: Record<string, WordProgress>;
   unlockedWordIds?: string[];
   onClose: () => void;
@@ -48,7 +45,6 @@ function capitalizeWord(str: string): string {
 export const MagicRegisterDock = memo(function MagicRegisterDock({
   isKeyboardOpen,
   prepSlots,
-  isCounterFull,
   progressMap,
   unlockedWordIds = [],
   onClose,
@@ -96,12 +92,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
   }, [query, activeCategory]);
 
   const handleConjureRow = (wordId: string, viaSubmit = false) => {
-    if (isCounterFull) {
-      soundEngine.playCounterThud();
-      setNudge(true);
-      setTimeout(() => setNudge(false), 380);
-      return;
-    }
     const chosenQty = parsed.quantity;
     const chosenAdj = parsed.adjectiveId;
     const trimmedQuery = query.trim();
@@ -136,12 +126,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isCounterFull) {
-      soundEngine.playCounterThud();
-      setNudge(true);
-      setTimeout(() => setNudge(false), 380);
-      return;
-    }
     if (query.trim().length === 0) return;
 
     const match = resolveExactOrBest(query, CATALOG);
@@ -304,28 +288,6 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
         </div>
       )}
 
-      {isCounterFull && (
-        <div
-          role="status"
-          className={`shrink-0 mb-2 rounded-xl bg-[#5C291C] border-2 border-[#E06D4B] px-3 py-2 flex items-center gap-2 transition-transform ${
-            nudge ? '-translate-x-1' : ''
-          }`}
-        >
-          <AlertTriangle
-            className="w-4 h-4 text-[#FFE08A] shrink-0"
-            aria-hidden="true"
-          />
-          <div className="min-w-0">
-            <p className="text-xs font-black text-[#FFE08A] leading-tight">
-              Banco pieno! Consegna o butta un ordine
-            </p>
-            <p className="text-[10.5px] font-semibold text-[#F4D9C6] leading-tight mt-0.5">
-              Counter full! Serve or discard an order · Audio & tips still work
-            </p>
-          </div>
-        </div>
-      )}
-
       <div
         ref={listRef}
         data-modal-scroll=""
@@ -382,18 +344,9 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                 <div className="flex items-center gap-1.5 p-1.5">
                   <button
                     type="button"
-                    disabled={isCounterFull}
                     onClick={() => handleConjureRow(word.id)}
-                    aria-label={
-                      isCounterFull
-                        ? `${word.en} (counter full)`
-                        : `Print ${word.en} into prep slot ${nextEmptyIdx + 1}`
-                    }
-                    className={`flex-1 min-w-0 rounded-lg px-2 py-1.5 text-left flex items-center justify-between gap-2 transition-colors ${
-                      isCounterFull
-                        ? 'opacity-55 cursor-not-allowed'
-                        : 'hover:bg-[#5A3825] active:scale-[0.99]'
-                    }`}
+                    aria-label={`Print ${word.en} into prep slot ${nextEmptyIdx + 1}`}
+                    className="flex-1 min-w-0 rounded-lg px-2 py-1.5 text-left flex items-center justify-between gap-2 transition-colors hover:bg-[#5A3825] active:scale-[0.99]"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -402,7 +355,7 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                         </span>
                         {isInfinitive && (
                           <span className="shrink-0 rounded-full bg-[#E2A83E]/25 border border-[#E2A83E] px-1.5 py-0 text-[9px] font-black uppercase tracking-wider text-[#FFE08A]">
-                            azione
+                            action
                           </span>
                         )}
                         {isUnlocked ? (
@@ -435,18 +388,8 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                       )}
                     </div>
 
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black inline-flex items-center gap-1 ${
-                        isCounterFull
-                          ? 'bg-[#3B2316] text-[#B89A82]'
-                          : 'bg-[#FFE08A] text-[#2C1D16]'
-                      }`}
-                    >
-                      {isCounterFull ? (
-                        <Lock className="w-2.5 h-2.5" aria-hidden="true" />
-                      ) : (
-                        <span>+ S{nextEmptyIdx + 1}</span>
-                      )}
+                    <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black inline-flex items-center gap-1 bg-[#FFE08A] text-[#2C1D16]">
+                      <span>+ S{nextEmptyIdx + 1}</span>
                     </span>
                   </button>
 
@@ -514,7 +457,7 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                         </span>
                         {detail && (
                           <span className="block text-[10px] font-bold text-[#D6C1A6]">
-                            {detail.partOfSpeechIt} · [{detail.phoneticGuide}]
+                            {detail.partOfSpeechEn} · [{detail.phoneticGuide}]
                           </span>
                         )}
                       </div>
