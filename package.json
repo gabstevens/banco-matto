@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.2.1",
-  "releaseNotes": "Standardize English UI labels (Journey, Locations, Open Market), natural Italian celebration banners, and remove dead counter-full warning.",
+  "version": "0.2.2",
+  "releaseNotes": "Use transient iOS audio session type to avoid Dynamic Island / Lock Screen player UI.",
   "type": "module",
   "scripts": {
     "dev": "vite",
