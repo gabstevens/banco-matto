@@ -5,6 +5,13 @@ import type {
   PlayerProfile,
   WordProgress,
 } from '../types/game';
+import type {
+  DeliveryAttemptRecord,
+  LearningEventRecord,
+  OrderEncounterRecord,
+  ShiftSessionRecord,
+  TelemetryStorage,
+} from '../types/telemetry';
 
 export const DEFAULT_PROFILE: PlayerProfile = {
   id: 'player',
@@ -44,6 +51,10 @@ class BancoMattoDB extends Dexie {
   playerProfile!: Table<PlayerProfile, string>;
   customWords!: Table<CustomWordRecord, string>;
   customAudio!: Table<CustomAudioRecord, string>;
+  shiftSessions!: Table<ShiftSessionRecord, string>;
+  orderEncounters!: Table<OrderEncounterRecord, string>;
+  deliveryAttempts!: Table<DeliveryAttemptRecord, string>;
+  learningEvents!: Table<LearningEventRecord, string>;
 
   constructor() {
     super('BancoMattoDB');
@@ -52,6 +63,20 @@ class BancoMattoDB extends Dexie {
       playerProfile: '&id',
       customWords: '&id, createdAt',
       customAudio: '&id, wordId',
+    });
+    this.version(2).stores({
+      wordProgress: '&wordId, level, nextReviewAt, lastSeenAt',
+      playerProfile: '&id',
+      customWords: '&id, createdAt',
+      customAudio: '&id, wordId',
+      shiftSessions:
+        '&sessionId, localDate, startedAt, outcome, shiftNumber, chapterId, shiftFocus, updatedAt',
+      orderEncounters:
+        '&encounterId, sessionId, orderId, localDate, arrivedAt, outcome, *wordIds, *adjectiveIds, updatedAt',
+      deliveryAttempts:
+        '&attemptId, sessionId, encounterId, orderId, localDate, timestamp, result, expectedWordId, givenWordId, *expectedWordIds, updatedAt',
+      learningEvents:
+        '&eventId, sessionId, encounterId, localDate, timestamp, eventType, wordId, adjectiveId, updatedAt',
     });
   }
 }
@@ -130,3 +155,56 @@ export async function saveWordProgress(progress: WordProgress): Promise<void> {
   if (typeof indexedDB === 'undefined') return;
   await db.wordProgress.put(progress);
 }
+
+export const dexieTelemetryStorage: TelemetryStorage = {
+  async putShiftSession(record: ShiftSessionRecord): Promise<void> {
+    if (typeof indexedDB === 'undefined') return;
+    try {
+      await db.shiftSessions.put(record);
+    } catch (err) {
+      console.warn('Failed to persist shift session telemetry', err);
+    }
+  },
+  async putOrderEncounter(record: OrderEncounterRecord): Promise<void> {
+    if (typeof indexedDB === 'undefined') return;
+    try {
+      await db.orderEncounters.put(record);
+    } catch (err) {
+      console.warn('Failed to persist order encounter telemetry', err);
+    }
+  },
+  async putDeliveryAttempt(record: DeliveryAttemptRecord): Promise<void> {
+    if (typeof indexedDB === 'undefined') return;
+    try {
+      await db.deliveryAttempts.put(record);
+    } catch (err) {
+      console.warn('Failed to persist delivery attempt telemetry', err);
+    }
+  },
+  async putLearningEvent(record: LearningEventRecord): Promise<void> {
+    if (typeof indexedDB === 'undefined') return;
+    try {
+      await db.learningEvents.put(record);
+    } catch (err) {
+      console.warn('Failed to persist learning event telemetry', err);
+    }
+  },
+  async getInProgressSessions(): Promise<ShiftSessionRecord[]> {
+    if (typeof indexedDB === 'undefined') return [];
+    try {
+      return await db.shiftSessions.where('outcome').equals('in_progress').toArray();
+    } catch (err) {
+      console.warn('Failed to load in-progress telemetry sessions', err);
+      return [];
+    }
+  },
+  async getActiveEncounters(): Promise<OrderEncounterRecord[]> {
+    if (typeof indexedDB === 'undefined') return [];
+    try {
+      return await db.orderEncounters.where('outcome').equals('active').toArray();
+    } catch (err) {
+      console.warn('Failed to load active telemetry encounters', err);
+      return [];
+    }
+  },
+};

@@ -22,6 +22,7 @@ import {
   getUnlockedPiazzaIdsForProfile,
   isPiazzaUnlockedForProfile,
   PIAZZA_DECORATIONS_BY_ID,
+  resolveGameplayPiazzaId,
 } from '../data/piazzas';
 import { getPrepSlotCapacity } from '../data/shifts';
 import { SOUVENIR_BY_CHAPTER, STALL_UPGRADES } from '../data/upgrades';
@@ -44,6 +45,7 @@ import {
   generateTimedRefillOrders,
   getMaxConcurrentCustomers,
 } from '../engine/scheduler';
+import { telemetry } from '../engine/telemetry';
 import { computeCampaignUnlocksUpToShift } from '../engine/wordSelector';
 import type {
   ActiveCustomer,
@@ -61,6 +63,12 @@ import type {
   StampQuantity,
   WordProgress,
 } from '../types/game';
+import type {
+  ConjureMeta,
+  ExpectedItemSnapshot,
+  InteractionMethod,
+  StampRejectReason,
+} from '../types/telemetry';
 
 export { CATALOG, CATALOG_BY_ID };
 
@@ -151,20 +159,33 @@ interface GameState {
   setModalPaused: (paused: boolean) => void;
   selectQuantityStamp: (quantity: StampQuantity) => void;
   selectAdjectiveStamp: (adjectiveId: AdjectiveId) => void;
-  applyQuantityStampToSlot: (slotId: string, quantity: StampQuantity) => void;
-  applyAdjectiveStampToSlot: (slotId: string, adjectiveId: string) => void;
+  applyQuantityStampToSlot: (
+    slotId: string,
+    quantity: StampQuantity,
+    interactionMethod?: InteractionMethod,
+  ) => void;
+  applyAdjectiveStampToSlot: (
+    slotId: string,
+    adjectiveId: string,
+    interactionMethod?: InteractionMethod,
+  ) => void;
   toggleWrapTool: () => void;
   toggleDiscardTool: () => void;
   clearArmedTool: () => void;
   tapPrepSlot: (slotId: string) => void;
-  wrapPrepSlot: (slotId: string) => void;
-  discardPrepSlot: (slotId: string) => void;
+  wrapPrepSlot: (slotId: string, interactionMethod?: InteractionMethod) => void;
+  discardPrepSlot: (slotId: string, interactionMethod?: InteractionMethod) => void;
   focusCustomer: (orderId: string) => void;
   wipeSmudge: (orderId: string) => void;
   tickTimers: (dtMs: number) => void;
   replayAudio: (slow?: boolean, orderId?: string) => void;
   peekOrHintBubble: (orderId?: string) => void;
-  conjureWord: (wordId: string, quantity?: OrderQuantity, adjectiveId?: string) => boolean;
+  conjureWord: (
+    wordId: string,
+    quantity?: OrderQuantity,
+    adjectiveId?: string,
+    meta?: ConjureMeta,
+  ) => boolean;
   deliverItem: (slotId: string, targetOrderId?: string) => void;
   startShift: (shiftNumber: number, options?: { skipComic?: boolean }) => void;
   startEndlessRun: (config: EndlessConfig) => void;
@@ -543,6 +564,8 @@ function completeShiftAndBuildSummary(state: GameState): {
     results: state.dayResults,
   };
 
+  telemetry.completeShiftSession(summary);
+
   return { updatedProfile: nextProfile, summary, finaleComicBeatId };
 }
 
@@ -624,6 +647,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   hydrate: async () => {
     const { profile, progressMap } = await loadOrInitState();
+    void telemetry.recoverOrphanedRecords();
     const todayKey = getLocalDateKey();
     const mattoWord = pickMattoWordOfTheDay(CATALOG);
     const mattoClaimed = profile.lastMattoClaimedDate === todayKey;
@@ -725,11 +749,33 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   setRegisterOpen: (open) => {
+    const state = get();
     set({ registerOpen: open, armedTool: null });
+    if (!state.isPlayingShift || open === state.registerOpen) return;
+    if (open) {
+      telemetry.onRegisterOpen({
+        focusedOrderId: state.focusedOrderId,
+        activeCustomerCount: state.activeCustomers.filter(
+          (c) => c.status === 'waiting' || c.status === 'wrong',
+        ).length,
+        isCounterFull: state.prepSlots.every((s) => s !== null),
+      });
+    } else {
+      telemetry.onRegisterClose('manual');
+    }
   },
 
   setModalPaused: (paused) => {
+    const state = get();
     set({ modalPaused: paused });
+    if (
+      state.isPlayingShift &&
+      !state.pendingComicBeatId &&
+      !state.daySummary &&
+      paused !== state.modalPaused
+    ) {
+      telemetry.onModalPausedChanged(paused, true);
+    }
   },
 
   selectQuantityStamp: (quantity) => {
@@ -773,7 +819,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({ armedTool: null });
   },
 
-  applyQuantityStampToSlot: (slotId, quantity) => {
+  applyQuantityStampToSlot: (slotId, quantity, interactionMethod = 'tap') => {
     const state = get();
     const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
     if (slotIdx < 0) return;
@@ -785,6 +831,20 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     if (!isQuantityAllowed(word)) {
       soundEngine.playInvalidStamp();
+      const rejectReason: StampRejectReason =
+        word.kind === 'infinitive'
+          ? 'infinitive'
+          : word.uncountable
+            ? 'uncountable'
+            : 'always_plural';
+      telemetry.onStampRejected({
+        stampKind: 'quantity',
+        quantity,
+        reason: rejectReason,
+        interactionMethod,
+        slotId,
+        wordId: word.id,
+      });
       const reason =
         word.kind === 'infinitive'
           ? `${word.it} is a Buono Azione — it does not take quantity stamps.`
@@ -816,6 +876,17 @@ export const useGameStore = create<GameState>((set, get) => ({
       nextItem.adjectiveId,
     ).combined;
 
+    telemetry.onStampApplied({
+      stampKind: 'quantity',
+      quantity,
+      action: item.quantity === quantity ? 'cleared' : 'set',
+      resultingQuantity: nextQty,
+      resultingAdjectiveId: nextItem.adjectiveId,
+      interactionMethod,
+      slotId,
+      wordId: word.id,
+    });
+
     soundEngine.playModifierStamp();
     set({
       prepSlots: nextSlots,
@@ -824,7 +895,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
   },
 
-  applyAdjectiveStampToSlot: (slotId, adjectiveId) => {
+  applyAdjectiveStampToSlot: (slotId, adjectiveId, interactionMethod = 'tap') => {
     if (!ADJECTIVES_BY_ID[adjectiveId]) return;
     const state = get();
     const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
@@ -837,6 +908,14 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     if (word.kind === 'infinitive') {
       soundEngine.playInvalidStamp();
+      telemetry.onStampRejected({
+        stampKind: 'adjective',
+        adjectiveId,
+        reason: 'infinitive',
+        interactionMethod,
+        slotId,
+        wordId: word.id,
+      });
       set({
         armedTool: null,
         rejectedStampSlotId: slotId,
@@ -862,6 +941,17 @@ export const useGameStore = create<GameState>((set, get) => ({
       nextItem.adjectiveId,
     ).combined;
 
+    telemetry.onStampApplied({
+      stampKind: 'adjective',
+      adjectiveId,
+      action: item.adjectiveId === adjectiveId ? 'cleared' : 'set',
+      resultingQuantity: nextItem.quantity,
+      resultingAdjectiveId: nextAdj,
+      interactionMethod,
+      slotId,
+      wordId: word.id,
+    });
+
     soundEngine.playModifierStamp();
     set({
       prepSlots: nextSlots,
@@ -876,21 +966,21 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (!tool) return;
 
     if (tool.kind === 'wrap') {
-      state.wrapPrepSlot(slotId);
+      state.wrapPrepSlot(slotId, 'tap');
       return;
     }
     if (tool.kind === 'discard') {
-      state.discardPrepSlot(slotId);
+      state.discardPrepSlot(slotId, 'tap');
       return;
     }
     if (tool.kind === 'quantity') {
-      state.applyQuantityStampToSlot(slotId, tool.quantity);
+      state.applyQuantityStampToSlot(slotId, tool.quantity, 'tap');
       return;
     }
-    state.applyAdjectiveStampToSlot(slotId, tool.adjectiveId);
+    state.applyAdjectiveStampToSlot(slotId, tool.adjectiveId, 'tap');
   },
 
-  wrapPrepSlot: (slotId) => {
+  wrapPrepSlot: (slotId, interactionMethod = 'tap') => {
     const state = get();
     const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
     if (slotIdx < 0) return;
@@ -907,13 +997,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       return;
     }
 
-    const nextSlots = [...state.prepSlots];
-    nextSlots[slotIdx] = {
+    const wrappedItem: PrepSlotItem = {
       ...item,
       isBoxed: true,
       lastUsedAt: Date.now(),
       isNewConjure: false,
     };
+    const nextSlots = [...state.prepSlots];
+    nextSlots[slotIdx] = wrappedItem;
+
+    telemetry.onSlotWrapped(wrappedItem, interactionMethod);
 
     soundEngine.playBoxWrap();
     set({
@@ -923,12 +1016,23 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
   },
 
-  discardPrepSlot: (slotId) => {
+  discardPrepSlot: (slotId, interactionMethod = 'tap') => {
     const state = get();
     const slotIdx = state.prepSlots.findIndex((s) => s?.slotId === slotId);
     if (slotIdx < 0) return;
     const item = state.prepSlots[slotIdx];
     if (!item) return;
+
+    const wasNeededByActiveCustomer = state.activeCustomers.some(
+      (c) =>
+        (c.status === 'waiting' || c.status === 'wrong') &&
+        getNormalizedItems(c.order).some(
+          (it) =>
+            !(c.deliveredItemIndices ?? []).includes(it.itemIndex) &&
+            it.wordId === item.wordId,
+        ),
+    );
+    telemetry.onSlotDiscarded(item, wasNeededByActiveCustomer, interactionMethod);
 
     const word = CATALOG_BY_ID[item.wordId];
     const nextSlots = [...state.prepSlots];
@@ -948,7 +1052,13 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (!target || target.status === 'served' || target.status === 'walked-off') {
       return;
     }
+    const wasAlreadyFocused = state.focusedOrderId === orderId;
     set({ focusedOrderId: orderId });
+    if (wasAlreadyFocused) {
+      telemetry.onAudioReplay(orderId, false, 'portrait_tap');
+    } else {
+      telemetry.onFocusChanged(orderId);
+    }
     speakOrder(target.order, false);
   },
 
@@ -956,6 +1066,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const state = get();
     const target = state.activeCustomers.find((c) => c.order.orderId === orderId);
     if (!target || !target.order.isRainSmudged || target.smudgeWiped) return;
+    telemetry.onSmudgeWiped(orderId);
     soundEngine.playRainWipe();
     set({
       activeCustomers: state.activeCustomers.map((c) =>
@@ -985,6 +1096,11 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (state.shiftMode === 'timed') {
       nextTimeRemaining = Math.max(0, state.shiftTimeRemainingMs - dtMs);
       if (nextTimeRemaining <= 0) {
+        telemetry.onTick(dtMs, {
+          focusedOrderId: state.focusedOrderId,
+          registerOpen: state.registerOpen,
+          activeCustomers: state.activeCustomers,
+        });
         soundEngine.playDayComplete();
         const { updatedProfile, summary, finaleComicBeatId } =
           completeShiftAndBuildSummary(state);
@@ -1017,6 +1133,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     let nextWalkedOffCount = state.walkedOffCountToday;
     const newlyWalkedOff: ActiveCustomer[] = [];
     const ferryBlewOrderIds: string[] = [];
+    const survivingCoupleOrderIds: string[] = [];
+    let spawnedInTick: ActiveCustomer[] = [];
     let ferryHornJustBlew = false;
     let changed = nextTimeRemaining !== state.shiftTimeRemainingMs;
 
@@ -1158,6 +1276,7 @@ export const useGameStore = create<GameState>((set, get) => ({
             c.order.couplePairId &&
             brokenPairIds.has(c.order.couplePairId)
           ) {
+            survivingCoupleOrderIds.push(c.order.orderId);
             return {
               ...c,
               couplePartnerServed: false,
@@ -1174,6 +1293,22 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
     }
 
+    telemetry.onTick(dtMs, {
+      focusedOrderId: nextFocusedId,
+      registerOpen: state.registerOpen,
+      activeCustomers: nextCustomers,
+    });
+
+    for (const orderId of ferryBlewOrderIds) {
+      telemetry.onFerryHornMissed(orderId);
+    }
+    for (const walked of newlyWalkedOff) {
+      telemetry.onCustomerWalkedOff(walked);
+    }
+    if (survivingCoupleOrderIds.length > 0) {
+      telemetry.onCouplePartnerWalkedOff(survivingCoupleOrderIds);
+    }
+
     // Spawn incoming customer(s)
     if (nextPending.length > 0 && nextCustomers.length < maxConcurrent) {
       if (nextCustomers.length === 0) {
@@ -1184,6 +1319,7 @@ export const useGameStore = create<GameState>((set, get) => ({
           state.activeShiftNumber,
         );
         if (res.spawned.length > 0) {
+          spawnedInTick = res.spawned;
           nextCustomers = [...res.adjustedActive, ...res.spawned];
           nextPending = res.remainingQueue;
           nextFocusedId = res.spawned[0].order.orderId;
@@ -1205,6 +1341,7 @@ export const useGameStore = create<GameState>((set, get) => ({
             state.activeShiftNumber,
           );
           if (res.spawned.length > 0) {
+            spawnedInTick = res.spawned;
             nextCustomers = [...res.adjustedActive, ...res.spawned];
             nextPending = res.remainingQueue;
             nextSpawnCooldown = maxConcurrent >= 3 ? 3600 : 4800;
@@ -1214,6 +1351,15 @@ export const useGameStore = create<GameState>((set, get) => ({
           }
         }
       }
+    }
+
+    if (spawnedInTick.length > 0) {
+      telemetry.onCustomersSpawned(
+        spawnedInTick,
+        nextCustomers,
+        nextFocusedId,
+        state.progressMap,
+      );
     }
 
     if (!changed && newlyWalkedOff.length === 0) return;
@@ -1247,6 +1393,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         );
         let remainingPending = curr.pendingQueue;
         let focusId = curr.focusedOrderId;
+        const prevFocusId = curr.focusedOrderId;
 
         if (remainingActive.length === 0 && remainingPending.length > 0) {
           const res = spawnNextCustomers(
@@ -1264,6 +1411,12 @@ export const useGameStore = create<GameState>((set, get) => ({
             remainingActive = [...res.adjustedActive, ...res.spawned];
             remainingPending = res.remainingQueue;
             focusId = res.spawned[0].order.orderId;
+            telemetry.onCustomersSpawned(
+              res.spawned,
+              remainingActive,
+              focusId,
+              curr.progressMap,
+            );
             soundEngine.playCustomerArrive();
             if (!curr.registerOpen) {
               setTimeout(() => speakOrder(res.spawned[0].order, false), 260);
@@ -1274,6 +1427,9 @@ export const useGameStore = create<GameState>((set, get) => ({
           !remainingActive.some((c) => c.order.orderId === focusId)
         ) {
           focusId = pickNextFocusId(remainingActive);
+          if (focusId && focusId !== prevFocusId) {
+            telemetry.onFocusChanged(focusId);
+          }
           const nextFocus = remainingActive.find((c) => c.order.orderId === focusId);
           if (nextFocus && !curr.registerOpen) {
             setTimeout(() => speakOrder(nextFocus.order, false), 260);
@@ -1315,6 +1471,11 @@ export const useGameStore = create<GameState>((set, get) => ({
     const targetId = orderId ?? state.focusedOrderId;
     const customer = state.activeCustomers.find((c) => c.order.orderId === targetId);
     if (!customer) return;
+    telemetry.onAudioReplay(
+      customer.order.orderId,
+      slow,
+      slow ? 'slow_bell' : 'bubble_tap',
+    );
     if (slow) {
       soundEngine.playBell();
       set({ bellRinging: true });
@@ -1337,24 +1498,30 @@ export const useGameStore = create<GameState>((set, get) => ({
     const adjLevel = customer.order.adjectiveLevelAtArrival;
     let updated: ActiveCustomer | null = null;
     let announcement = '';
+    let hintKind: 'hint_peek' | 'hint_bubble' | 'vip_text_reveal' | null = null;
 
     if ((wordLevel === 1 || adjLevel === 1) && !customer.peekedPicture) {
       updated = { ...customer, peekedPicture: true };
       announcement = 'Hint peeked.';
+      hintKind = 'hint_peek';
     } else if ((wordLevel === 2 || adjLevel === 2) && !customer.usedBubbleHint) {
       updated = { ...customer, usedBubbleHint: true, peekedPicture: true };
       announcement = 'Visual hint revealed.';
+      hintKind = 'hint_bubble';
     } else if (customer.order.isVipAudioOnly) {
       if (!customer.revealedVipText) {
         updated = { ...customer, revealedVipText: true };
         announcement = 'Italian phrase revealed.';
+        hintKind = 'vip_text_reveal';
       } else if (!customer.usedBubbleHint) {
         updated = { ...customer, usedBubbleHint: true, peekedPicture: true };
         announcement = 'Visual hint revealed.';
+        hintKind = 'hint_bubble';
       }
     }
 
-    if (!updated) return;
+    if (!updated || !hintKind) return;
+    telemetry.onHintUsed(customer.order.orderId, hintKind, updated);
     set({
       activeCustomers: state.activeCustomers.map((c) =>
         c.order.orderId === targetId ? updated : c,
@@ -1363,7 +1530,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
   },
 
-  conjureWord: (wordId, quantity = 1, adjectiveId) => {
+  conjureWord: (wordId, quantity = 1, adjectiveId, meta) => {
     const state = get();
     const word = CATALOG_BY_ID[wordId];
     if (!word) return false;
@@ -1390,14 +1557,34 @@ export const useGameStore = create<GameState>((set, get) => ({
     );
     const isTarget = neededWords.has(wordId);
 
-    const nextSlots = [...state.prepSlots];
-    nextSlots[firstEmptyIdx] = makePrepSlotItem(
+    const focusedCustomer = state.activeCustomers.find(
+      (c) =>
+        c.order.orderId === state.focusedOrderId &&
+        (c.status === 'waiting' || c.status === 'wrong'),
+    );
+    const matchedFocusedCustomer = Boolean(
+      focusedCustomer &&
+        getNormalizedItems(focusedCustomer.order).some((it) => it.wordId === wordId),
+    );
+
+    const createdSlot = makePrepSlotItem(
       wordId,
       firstEmptyIdx as 0 | 1,
       targetQty,
       targetAdj,
       !isTarget,
     );
+    const nextSlots = [...state.prepSlots];
+    nextSlots[firstEmptyIdx] = createdSlot;
+
+    telemetry.onRegisterConjure({
+      slot: createdSlot,
+      meta,
+      wasNeededByActiveCustomer: isTarget,
+      matchedFocusedCustomer,
+      focusedOrderId: state.focusedOrderId,
+      closedRegister: state.registerOpen,
+    });
 
     soundEngine.playConjure();
     set({
@@ -1435,9 +1622,43 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (!deliveredWord) return;
 
     const orderId = customer.order.orderId;
+    const expectedItemsSnapshot: ExpectedItemSnapshot[] = undelivered.map((it) => ({
+      itemIndex: it.itemIndex,
+      wordId: it.wordId,
+      wordKind: CATALOG_BY_ID[it.wordId]?.kind ?? 'noun',
+      quantity: it.quantity,
+      ...(it.adjectiveId ? { adjectiveId: it.adjectiveId } : {}),
+      levelAtArrival: it.levelAtArrival,
+      ...(it.adjectiveLevelAtArrival !== undefined
+        ? { adjectiveLevelAtArrival: it.adjectiveLevelAtArrival }
+        : {}),
+    }));
+    const wasFocusedCustomer = customer.order.orderId === state.focusedOrderId;
 
     // 1. Must be wrapped in a box first
     if (!deliveredSlot.isBoxed) {
+      const unboxedMatch =
+        expectedItemsSnapshot.find((it) => it.wordId === deliveredSlot.wordId) ?? null;
+      telemetry.onDeliveryAttempt({
+        customer,
+        slot: deliveredSlot,
+        wasFocusedCustomer,
+        expectedItems: expectedItemsSnapshot,
+        matchedItem: unboxedMatch,
+        result: 'unboxed',
+        isOrderCompleting: false,
+        coinsEarned: 0,
+        comboAfter: state.combo,
+        masteryBefore: null,
+        masteryAfter: null,
+        leveledUp: false,
+        adjectiveMasteryBefore: null,
+        adjectiveMasteryAfter: null,
+        adjectiveLeveledUp: false,
+        comboHarmonyTriggered: false,
+        coupleBonusTriggered: false,
+        ferryBonusEarned: false,
+      });
       soundEngine.playWrong();
       set({
         activeCustomers: state.activeCustomers.map((c) =>
@@ -1461,6 +1682,26 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (wordMatches.length === 0) {
       const requestedWord = CATALOG_BY_ID[undelivered[0].wordId];
       if (!requestedWord) return;
+      telemetry.onDeliveryAttempt({
+        customer,
+        slot: deliveredSlot,
+        wasFocusedCustomer,
+        expectedItems: expectedItemsSnapshot,
+        matchedItem: null,
+        result: 'wrong_word',
+        isOrderCompleting: false,
+        coinsEarned: 0,
+        comboAfter: 0,
+        masteryBefore: null,
+        masteryAfter: null,
+        leveledUp: false,
+        adjectiveMasteryBefore: null,
+        adjectiveMasteryAfter: null,
+        adjectiveLeveledUp: false,
+        comboHarmonyTriggered: false,
+        coupleBonusTriggered: false,
+        ferryBonusEarned: false,
+      });
       soundEngine.playWrong();
       const wrongPhraseKey = customer.wrongAttempts % 2 === 0 ? 'wrong_1' : 'wrong_2';
       setTimeout(() => {
@@ -1493,9 +1734,32 @@ export const useGameStore = create<GameState>((set, get) => ({
           (it.adjectiveId ?? undefined) === (deliveredSlot.adjectiveId ?? undefined),
       ) ?? wordMatches[0];
     const requestedWord = CATALOG_BY_ID[matchedItem.wordId]!;
+    const matchedSnapshot =
+      expectedItemsSnapshot.find((it) => it.itemIndex === matchedItem.itemIndex) ??
+      expectedItemsSnapshot[0];
 
     // 3. Quantity check (skipped for infinitives which always expect 1)
     if (deliveredSlot.quantity !== matchedItem.quantity) {
+      telemetry.onDeliveryAttempt({
+        customer,
+        slot: deliveredSlot,
+        wasFocusedCustomer,
+        expectedItems: expectedItemsSnapshot,
+        matchedItem: matchedSnapshot,
+        result: 'wrong_quantity',
+        isOrderCompleting: false,
+        coinsEarned: 0,
+        comboAfter: state.combo,
+        masteryBefore: matchedItem.levelAtArrival,
+        masteryAfter: matchedItem.levelAtArrival,
+        leveledUp: false,
+        adjectiveMasteryBefore: matchedItem.adjectiveLevelAtArrival ?? null,
+        adjectiveMasteryAfter: matchedItem.adjectiveLevelAtArrival ?? null,
+        adjectiveLeveledUp: false,
+        comboHarmonyTriggered: false,
+        coupleBonusTriggered: false,
+        ferryBonusEarned: false,
+      });
       soundEngine.playWrong();
       const qtyMsg = formatQuantityWrongReaction(
         matchedItem.quantity,
@@ -1522,6 +1786,26 @@ export const useGameStore = create<GameState>((set, get) => ({
     const expectedAdj = matchedItem.adjectiveId ?? undefined;
     const actualAdj = deliveredSlot.adjectiveId ?? undefined;
     if (expectedAdj !== actualAdj) {
+      telemetry.onDeliveryAttempt({
+        customer,
+        slot: deliveredSlot,
+        wasFocusedCustomer,
+        expectedItems: expectedItemsSnapshot,
+        matchedItem: matchedSnapshot,
+        result: 'wrong_adjective',
+        isOrderCompleting: false,
+        coinsEarned: 0,
+        comboAfter: state.combo,
+        masteryBefore: matchedItem.levelAtArrival,
+        masteryAfter: matchedItem.levelAtArrival,
+        leveledUp: false,
+        adjectiveMasteryBefore: matchedItem.adjectiveLevelAtArrival ?? null,
+        adjectiveMasteryAfter: matchedItem.adjectiveLevelAtArrival ?? null,
+        adjectiveLeveledUp: false,
+        comboHarmonyTriggered: false,
+        coupleBonusTriggered: false,
+        ferryBonusEarned: false,
+      });
       soundEngine.playWrong();
       const isPl = matchedItem.quantity > 1;
       const reactionMessage = expectedAdj
@@ -1688,6 +1972,30 @@ export const useGameStore = create<GameState>((set, get) => ({
       void saveWordProgress(adjResult.next);
     }
 
+    const ferryBonusEarned = Boolean(
+      isOrderComplete && customer.order.isFerryHorn && !customer.ferryHornMissed,
+    );
+    telemetry.onDeliveryAttempt({
+      customer,
+      slot: deliveredSlot,
+      wasFocusedCustomer,
+      expectedItems: expectedItemsSnapshot,
+      matchedItem: matchedSnapshot,
+      result: 'correct',
+      isOrderCompleting: isOrderComplete,
+      coinsEarned,
+      comboAfter: nextCombo,
+      masteryBefore: matchedItem.levelAtArrival,
+      masteryAfter: nextProgress.level,
+      leveledUp,
+      adjectiveMasteryBefore: matchedItem.adjectiveLevelAtArrival ?? null,
+      adjectiveMasteryAfter: adjResult ? adjResult.next.level : null,
+      adjectiveLeveledUp: adjResult ? adjResult.leveledUp : false,
+      comboHarmonyTriggered,
+      coupleBonusTriggered,
+      ferryBonusEarned,
+    });
+
     if (!isOrderComplete) {
       // Partial delivery on Dual-Item Order: keep customer on stage & start Harmony window
       soundEngine.playCoin(Math.max(1, state.combo));
@@ -1816,6 +2124,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       );
       let remainingPending = curr.pendingQueue;
       let focusId = curr.focusedOrderId;
+      const prevFocusId = curr.focusedOrderId;
 
       if (remainingActive.length === 0 && remainingPending.length > 0) {
         const res = spawnNextCustomers(
@@ -1833,6 +2142,12 @@ export const useGameStore = create<GameState>((set, get) => ({
           remainingActive = [...res.adjustedActive, ...res.spawned];
           remainingPending = res.remainingQueue;
           focusId = res.spawned[0].order.orderId;
+          telemetry.onCustomersSpawned(
+            res.spawned,
+            remainingActive,
+            focusId,
+            curr.progressMap,
+          );
           soundEngine.playCustomerArrive();
           if (!curr.registerOpen) {
             setTimeout(() => speakOrder(res.spawned[0].order, false), 260);
@@ -1843,6 +2158,9 @@ export const useGameStore = create<GameState>((set, get) => ({
         !remainingActive.some((c) => c.order.orderId === focusId)
       ) {
         focusId = pickNextFocusId(remainingActive);
+        if (focusId && focusId !== prevFocusId) {
+          telemetry.onFocusChanged(focusId);
+        }
         const nextFocus = remainingActive.find((c) => c.order.orderId === focusId);
         if (nextFocus && !curr.registerOpen) {
           setTimeout(() => speakOrder(nextFocus.order, false), 260);
@@ -1941,6 +2259,31 @@ export const useGameStore = create<GameState>((set, get) => ({
       : [];
 
     const durationMs = shiftCfg.durationSeconds * 1000;
+    const piazzaId = resolveGameplayPiazzaId({
+      isEndlessRun: false,
+      chapterId: shiftCfg.chapterId,
+    });
+
+    telemetry.startShiftSession({
+      shiftNumber: clampedShift,
+      shiftId: shiftCfg.id,
+      chapterId: shiftCfg.chapterId,
+      piazzaId,
+      shiftFocus: shiftCfg.focus,
+      shiftMode: shiftCfg.mode,
+      isEndless: false,
+      shiftDurationMs: durationMs,
+      shiftAdjectiveIds,
+      unlockedQuantities,
+      totalCustomers: orders.length,
+      audioMutedAtStart: soundEngine.isMuted(),
+    });
+    telemetry.onCustomersSpawned(
+      initialActive,
+      initialActive,
+      first?.orderId ?? null,
+      state.progressMap,
+    );
 
     set({
       isPlayingShift: true,
@@ -2027,6 +2370,33 @@ export const useGameStore = create<GameState>((set, get) => ({
     const first = orders[0];
     const initialActive = first ? [createActiveCustomer(first, 1, 160)] : [];
     const durationMs = config.mode === 'timed' ? 150_000 : 0;
+    const piazzaId = resolveGameplayPiazzaId({
+      isEndlessRun: true,
+      endlessPiazzaId: config.piazzaId,
+      chapterId: 8,
+    });
+
+    telemetry.startShiftSession({
+      shiftNumber: 160,
+      shiftId: '∞',
+      chapterId: 8,
+      piazzaId,
+      shiftFocus: 'endless',
+      shiftMode: config.mode,
+      isEndless: true,
+      endlessTwists: config.twists,
+      shiftDurationMs: durationMs,
+      shiftAdjectiveIds,
+      unlockedQuantities,
+      totalCustomers: orders.length,
+      audioMutedAtStart: soundEngine.isMuted(),
+    });
+    telemetry.onCustomersSpawned(
+      initialActive,
+      initialActive,
+      first?.orderId ?? null,
+      state.progressMap,
+    );
 
     set({
       isPlayingShift: true,
@@ -2075,6 +2445,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   exitShiftToMap: () => {
+    telemetry.abandonShiftSession();
     set({
       isPlayingShift: false,
       isEndlessRun: false,

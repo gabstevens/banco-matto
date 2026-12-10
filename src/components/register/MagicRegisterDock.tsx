@@ -17,12 +17,14 @@ import {
   parseQuantityAndQuery,
   resolveExactOrBest,
 } from '../../engine/matcher';
-import { CATALOG } from '../../store/useGameStore';
+import { telemetry } from '../../engine/telemetry';
+import { CATALOG, useGameStore } from '../../store/useGameStore';
 import type {
   OrderQuantity,
   PrepSlotItem,
   WordProgress,
 } from '../../types/game';
+import type { ConjureMeta, ConjureSource } from '../../types/telemetry';
 
 interface MagicRegisterDockProps {
   isKeyboardOpen: boolean;
@@ -35,6 +37,7 @@ interface MagicRegisterDockProps {
     wordId: string,
     quantity?: OrderQuantity,
     adjectiveId?: string,
+    meta?: ConjureMeta,
   ) => boolean;
 }
 
@@ -92,7 +95,7 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
     }
   }, [query, activeCategory]);
 
-  const handleConjureRow = (wordId: string) => {
+  const handleConjureRow = (wordId: string, viaSubmit = false) => {
     if (isCounterFull) {
       soundEngine.playCounterThud();
       setNudge(true);
@@ -101,7 +104,22 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
     }
     const chosenQty = parsed.quantity;
     const chosenAdj = parsed.adjectiveId;
-    const ok = onConjure(wordId, chosenQty, chosenAdj);
+    const trimmedQuery = query.trim();
+    const source: ConjureSource = viaSubmit
+      ? 'typed_submit'
+      : mode === 'search'
+        ? 'search_tap'
+        : activeCategory !== 'all'
+          ? 'category_browse'
+          : 'unlocked_browse';
+    const meta: ConjureMeta = {
+      source,
+      ...(trimmedQuery ? { rawQuery: trimmedQuery } : {}),
+      ...(mode === 'unlocked' ? { selectedCategory: activeCategory } : {}),
+      parsedExplicitQty: parsed.hasExplicitQty,
+      parsedExplicitAdj: parsed.hasExplicitAdj,
+    };
+    const ok = onConjure(wordId, chosenQty, chosenAdj, meta);
     if (ok) {
       setQuery('');
       setSelectedCategory('all');
@@ -128,10 +146,35 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
 
     const match = resolveExactOrBest(query, CATALOG);
     if (match) {
-      handleConjureRow(match.wordId);
+      handleConjureRow(match.wordId, true);
     } else if (displayedWords.length === 1) {
-      handleConjureRow(displayedWords[0].id);
+      handleConjureRow(displayedWords[0].id, true);
     } else {
+      const storeState = useGameStore.getState();
+      const waitingCustomers = storeState.activeCustomers.filter(
+        (c) => c.status === 'waiting' || c.status === 'wrong',
+      );
+      const activeCustomerWordIds = Array.from(
+        new Set(
+          waitingCustomers.flatMap((c) =>
+            c.order.items && c.order.items.length > 0
+              ? c.order.items.map((it) => it.wordId)
+              : [c.order.wordId],
+          ),
+        ),
+      );
+      const focusedCustomer = waitingCustomers.find(
+        (c) => c.order.orderId === storeState.focusedOrderId,
+      );
+      telemetry.onRegisterSearchMiss({
+        rawQuery: query.trim(),
+        normalizedTerm: parsed.term,
+        parsedQuantity: parsed.quantity,
+        parsedAdjectiveId: parsed.adjectiveId,
+        activeCustomerWordIds,
+        focusedOrderId: storeState.focusedOrderId,
+        focusedWordId: focusedCustomer?.order.wordId ?? null,
+      });
       soundEngine.playWrong();
       setNudge(true);
       setTimeout(() => setNudge(false), 380);
@@ -410,12 +453,18 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                   <button
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() =>
+                    onClick={() => {
+                      telemetry.onRegisterAudioPlay(
+                        word.id,
+                        false,
+                        false,
+                        useGameStore.getState().focusedOrderId,
+                      );
                       soundEngine.playWordSolo(
                         word.id,
                         isInfinitive ? word.it : `${word.articleDef}${word.it}`,
-                      )
-                    }
+                      );
+                    }}
                     className="shrink-0 w-9 h-9 rounded-lg bg-[#5E3B27] hover:bg-[#704730] border border-[#8E654C] text-[#FFE08A] flex items-center justify-center active:scale-90 transition-transform"
                     aria-label={`Hear Italian audio for ${word.en}`}
                     title="Hear Italian pronunciation"
@@ -426,11 +475,17 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                   <button
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() =>
+                    onClick={() => {
+                      if (expandedInfoId !== word.id) {
+                        telemetry.onRegisterTipExpand(
+                          word.id,
+                          useGameStore.getState().focusedOrderId,
+                        );
+                      }
                       setExpandedInfoId((prev) =>
                         prev === word.id ? null : word.id,
-                      )
-                    }
+                      );
+                    }}
                     aria-expanded={isInfoOpen}
                     className={`shrink-0 w-9 h-9 rounded-lg border flex items-center justify-center active:scale-90 transition-transform ${
                       isInfoOpen
@@ -466,13 +521,19 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                       <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() =>
+                        onClick={() => {
+                          telemetry.onRegisterAudioPlay(
+                            word.id,
+                            true,
+                            true,
+                            useGameStore.getState().focusedOrderId,
+                          );
                           soundEngine.playWordSolo(
                             word.id,
                             isInfinitive ? word.it : `${word.articleDef}${word.it}`,
                             true,
-                          )
-                        }
+                          );
+                        }}
                         className="shrink-0 rounded-full bg-[#543726] border border-[#8E654C] px-2 py-1 text-[10px] font-extrabold text-[#FFE08A] inline-flex items-center gap-1 active:scale-95"
                       >
                         <Volume2 className="w-3 h-3" aria-hidden="true" />

@@ -8,6 +8,7 @@ import {
 } from '../../data/adjectives';
 import { soundEngine } from '../../engine/audio';
 import { genderAccent } from '../../engine/italian';
+import { telemetry } from '../../engine/telemetry';
 import { CATALOG } from '../../store/useGameStore';
 import type { VocabWord, WordProgress } from '../../types/game';
 import { AssetImage } from '../common/AssetImage';
@@ -201,7 +202,15 @@ export function DictionaryView({
 
                   <button
                     type="button"
-                    onClick={() => soundEngine.playAdjectiveSolo(adj.id, label)}
+                    onClick={() => {
+                      telemetry.recordDictionaryAudioPlay({
+                        entryKey,
+                        entryKind: 'adjective',
+                        slow: false,
+                        surface: 'album_card',
+                      });
+                      soundEngine.playAdjectiveSolo(adj.id, label);
+                    }}
                     className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-[#9B72AA]/45 text-[#5C3824] flex items-center justify-center active:scale-90 transition-transform"
                     aria-label={`Hear ${label}`}
                   >
@@ -298,12 +307,18 @@ export function DictionaryView({
 
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    telemetry.recordDictionaryAudioPlay({
+                      entryKey: w.id,
+                      entryKind: isInfinitive ? 'infinitive' : 'word',
+                      slow: false,
+                      surface: 'album_card',
+                    });
                     soundEngine.playWordSolo(
                       w.id,
                       isInfinitive ? w.it : `${w.articleDef}${w.it}`,
-                    )
-                  }
+                    );
+                  }}
                   className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-[#3B2316]/25 text-[#5C3824] flex items-center justify-center active:scale-90 transition-transform"
                   aria-label={`Hear ${isInfinitive ? w.it : `${w.articleDef}${w.it}`}`}
                 >

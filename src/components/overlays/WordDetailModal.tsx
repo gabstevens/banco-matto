@@ -7,7 +7,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ADJECTIVES_BY_ID,
   adjProgressKey,
@@ -16,8 +16,9 @@ import {
 import { getWordDetail } from '../../data/vocab';
 import { soundEngine } from '../../engine/audio';
 import { genderAccent } from '../../engine/italian';
+import { telemetry } from '../../engine/telemetry';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
-import type { WordProgress } from '../../types/game';
+import type { MasteryLevel, WordProgress } from '../../types/game';
 import { assetUrl } from '../../utils/assetUrl';
 import { AssetImage } from '../common/AssetImage';
 import { AdjectiveBadge } from '../sketch/AdjectiveBadge';
@@ -100,11 +101,6 @@ export function WordDetailModal({
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
   const [animatingIdx, setAnimatingIdx] = useState<number | null>(null);
 
-  useEffect(() => {
-    setFailedPhotos({});
-    setAnimatingIdx(null);
-  }, [selectedKey]);
-
   const isAdjective = Boolean(selectedKey?.startsWith('adj:'));
   const adjId = isAdjective && selectedKey ? selectedKey.slice(4) : null;
   const word = !isAdjective && selectedKey ? CATALOG_BY_ID[selectedKey] : undefined;
@@ -114,6 +110,60 @@ export function WordDetailModal({
 
   const isInfinitive = word?.kind === 'infinitive';
   const isOpen = Boolean(selectedKey && (word || adj));
+  const level: MasteryLevel = progress?.level ?? 0;
+
+  const levelRef = useRef<MasteryLevel>(level);
+  levelRef.current = level;
+  const studySessionRef = useRef<{
+    entryKey: string;
+    entryKind: 'word' | 'adjective' | 'infinitive';
+    masteryLevel: MasteryLevel;
+    openedAt: number;
+    audioPlayCount: number;
+    slowAudioPlayCount: number;
+    examplePlayCount: number;
+  } | null>(null);
+
+  useEffect(() => {
+    setFailedPhotos({});
+    setAnimatingIdx(null);
+
+    if (!isOpen || !selectedKey) {
+      studySessionRef.current = null;
+      return;
+    }
+
+    const entryKind: 'word' | 'adjective' | 'infinitive' = isAdjective
+      ? 'adjective'
+      : isInfinitive
+        ? 'infinitive'
+        : 'word';
+
+    studySessionRef.current = {
+      entryKey: selectedKey,
+      entryKind,
+      masteryLevel: levelRef.current,
+      openedAt: Date.now(),
+      audioPlayCount: 0,
+      slowAudioPlayCount: 0,
+      examplePlayCount: 0,
+    };
+
+    return () => {
+      const active = studySessionRef.current;
+      if (!active) return;
+      studySessionRef.current = null;
+      telemetry.recordDictionaryViewWord({
+        entryKey: active.entryKey,
+        entryKind: active.entryKind,
+        dwellMs: Math.max(0, Date.now() - active.openedAt),
+        masteryLevel: active.masteryLevel,
+        audioPlayCount: active.audioPlayCount,
+        slowAudioPlayCount: active.slowAudioPlayCount,
+        examplePlayCount: active.examplePlayCount,
+      });
+    };
+  }, [isOpen, selectedKey, isAdjective, isInfinitive]);
 
   const headerTheme = word
     ? isInfinitive
@@ -126,6 +176,26 @@ export function WordDetailModal({
   );
 
   const playMainAudio = (slow: boolean) => {
+    if (selectedKey && (word || adj)) {
+      const entryKind: 'word' | 'adjective' | 'infinitive' = isAdjective
+        ? 'adjective'
+        : isInfinitive
+          ? 'infinitive'
+          : 'word';
+      if (studySessionRef.current) {
+        if (slow) {
+          studySessionRef.current.slowAudioPlayCount += 1;
+        } else {
+          studySessionRef.current.audioPlayCount += 1;
+        }
+      }
+      telemetry.recordDictionaryAudioPlay({
+        entryKey: selectedKey,
+        entryKind,
+        slow,
+        surface: 'detail_modal',
+      });
+    }
     if (word) {
       soundEngine.playWordSolo(
         word.id,
@@ -140,8 +210,6 @@ export function WordDetailModal({
       );
     }
   };
-
-  const level = progress?.level ?? 0;
 
   return (
     <ModalDialog
@@ -376,11 +444,27 @@ export function WordDetailModal({
                     </div>
                     <button
                       type="button"
-                      onClick={() =>
-                        ex.audioClip
-                          ? soundEngine.playExampleSentence(ex.audioClip, ex.it)
-                          : soundEngine.playWordSolo(word?.id ?? '', ex.it)
-                      }
+                      onClick={() => {
+                        if (selectedKey) {
+                          if (studySessionRef.current) {
+                            studySessionRef.current.examplePlayCount += 1;
+                          }
+                          telemetry.recordDictionaryExamplePlay({
+                            entryKey: selectedKey,
+                            entryKind: isAdjective
+                              ? 'adjective'
+                              : isInfinitive
+                                ? 'infinitive'
+                                : 'word',
+                            exampleIndex: idx,
+                          });
+                        }
+                        if (ex.audioClip) {
+                          soundEngine.playExampleSentence(ex.audioClip, ex.it);
+                        } else {
+                          soundEngine.playWordSolo(word?.id ?? '', ex.it);
+                        }
+                      }}
                       className="shrink-0 w-8 h-8 rounded-full bg-[#FFFDF7] hover:bg-[#FFE9AC] border border-[#3B2316]/50 text-[#3B2316] flex items-center justify-center active:scale-95 transition-transform"
                       aria-label={`Listen to example sentence: ${ex.it}`}
                     >

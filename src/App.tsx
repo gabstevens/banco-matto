@@ -26,6 +26,7 @@ import {
 import { STALL_UPGRADES } from './data/upgrades';
 import { soundEngine } from './engine/audio';
 import { isRushWave } from './engine/scheduler';
+import { telemetry } from './engine/telemetry';
 import { useAppUpdate } from './hooks/useAppUpdate';
 import {
   type DragKind,
@@ -181,6 +182,25 @@ export function App() {
   }, [hydrate]);
 
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        telemetry.onAppHidden();
+      } else {
+        telemetry.onAppVisible();
+      }
+    };
+    const handlePageHide = () => {
+      void telemetry.flushActiveState();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, []);
+
+  useEffect(() => {
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
@@ -244,16 +264,18 @@ export function App() {
     onTapQuantityStamp: selectQuantityStamp,
     onTapAdjectiveStamp: selectAdjectiveStamp,
     onDeliver: deliverItem,
-    onWrapPrepSlot: wrapPrepSlot,
-    onDiscardPrepSlot: discardPrepSlot,
-    onDropQuantityStamp: applyQuantityStampToSlot,
-    onDropAdjectiveStamp: applyAdjectiveStampToSlot,
+    onWrapPrepSlot: (slotId) => wrapPrepSlot(slotId, 'drag'),
+    onDiscardPrepSlot: (slotId) => discardPrepSlot(slotId, 'drag'),
+    onDropQuantityStamp: (slotId, qty) => applyQuantityStampToSlot(slotId, qty, 'drag'),
+    onDropAdjectiveStamp: (slotId, adjId) =>
+      applyAdjectiveStampToSlot(slotId, adjId, 'drag'),
   });
 
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
     soundEngine.setMuted(next);
+    telemetry.onMuteToggled(next, isPlayingShift);
   };
 
   const handleOpenPause = () => {
@@ -512,7 +534,7 @@ export function App() {
                 flashTooltip({ kind: 'prep-slot', slotId: item.slotId });
               }
             }}
-            onKeyboardDiscardSlot={discardPrepSlot}
+            onKeyboardDiscardSlot={(slotId) => discardPrepSlot(slotId, 'keyboard')}
             onClearTooltip={clearTooltip}
             registerPrepSlotDropRef={registerPrepSlotDropRef}
             registerTrashDropRef={registerTrashDropRef}

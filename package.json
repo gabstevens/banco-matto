@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "1.1.4",
-  "releaseNotes": "Fix character voice gender matching, bottom-anchored animations, and uncountable word quantities.",
+  "version": "1.2.0",
+  "releaseNotes": "Track detailed learning telemetry across shifts, customer orders, deliveries, register usage, and dictionary study.",
   "type": "module",
   "scripts": {
     "dev": "vite",
