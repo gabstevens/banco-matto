@@ -89,13 +89,14 @@ export function CustomerQueueStage({
             <motion.div
               key={c.order.orderId}
               layout
-              initial={{ opacity: 0, y: 12, scale: 0.92 }}
+              initial={{ opacity: 0, y: 12, scale: 0.94 }}
               animate={{
                 opacity: c.status === 'walked-off' ? 0.65 : 1,
                 y: 0,
                 scale: isDropHovered ? 1.04 : 1,
               }}
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+              style={{ transformOrigin: 'bottom center' }}
               ref={(el) => registerDropRef(c.order.orderId, el)}
               className={`relative flex flex-col items-center justify-end rounded-t-2xl px-1 pt-1 transition-colors ${
                 ordered.length === 1
@@ -158,7 +159,7 @@ export function CustomerQueueStage({
                   type="button"
                   onPointerDown={(e) => e.preventDefault()}
                   onClick={() => onFocusCustomer(c.order.orderId)}
-                  className="flex flex-col items-center focus-visible:rounded-xl"
+                  className="flex flex-col items-center translate-y-[3px] focus-visible:rounded-xl"
                   aria-label={
                     isFocused
                       ? `Active customer asking for ${word.it}`

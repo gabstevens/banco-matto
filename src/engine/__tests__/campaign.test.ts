@@ -432,7 +432,7 @@ describe('Timed shifts & all 5 chapter twists', () => {
         },
         {
           itemIndex: 1,
-          wordId: 'pane',
+          wordId: 'panino',
           quantity: 2,
           levelAtArrival: 1,
           delivered: false,
@@ -475,9 +475,9 @@ describe('Timed shifts & all 5 chapter twists', () => {
           isNewConjure: false,
         },
         {
-          slotId: 'slot-pane',
+          slotId: 'slot-panino',
           slotIndex: 1,
-          wordId: 'pane',
+          wordId: 'panino',
           variantIndex: 0,
           quantity: 2,
           isBoxed: true,
@@ -502,7 +502,7 @@ describe('Timed shifts & all 5 chapter twists', () => {
     expect(st.servedCountToday).toBe(0);
 
     // Deliver item 2 immediately -> Combo Harmony bonus fires
-    useGameStore.getState().deliverItem('slot-pane', 'ord-dual');
+    useGameStore.getState().deliverItem('slot-panino', 'ord-dual');
     st = useGameStore.getState();
     dualCust = st.activeCustomers.find((c) => c.order.orderId === 'ord-dual')!;
     expect(dualCust.status).toBe('served');

@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "1.1.3",
-  "releaseNotes": "Redesign Banco shop with fixed-size modal, live Piazza preview, and Try-On mode.",
+  "version": "1.1.4",
+  "releaseNotes": "Fix character voice gender matching, bottom-anchored animations, and uncountable word quantities.",
   "type": "module",
   "scripts": {
     "dev": "vite",

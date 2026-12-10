@@ -3,9 +3,13 @@ import catalogJson from '../../data/catalog.json';
 import wordDetailsJson from '../../data/wordDetails.json';
 import {
   CATALOG,
+  CATALOG_BY_ID,
   getWordDetail,
   INFINITIVE_CATALOG,
+  isQuantityAllowed,
 } from '../../data/vocab';
+import { CAST_MEMBERS } from '../../data/cast';
+import { buildWordRequestSrc } from '../audio';
 import {
   ADJECTIVES,
   adjProgressKey,
@@ -1027,5 +1031,75 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     expect(st.activeCustomers.length).toBe(0);
     useGameStore.getState().tickTimers(200);
     expect(useGameStore.getState().isPlayingShift).toBe(false);
+  });
+
+  test('blocks quantity multipliers on uncountable nouns & occhiali across scheduler, conjure, and stamps', () => {
+    for (const id of ['pane', 'latte', 'acqua', 'vino', 'uva', 'occhiali']) {
+      expect(isQuantityAllowed(CATALOG_BY_ID[id])).toBe(false);
+    }
+    expect(isQuantityAllowed(CATALOG_BY_ID['caffe'])).toBe(true);
+    expect(isQuantityAllowed(CATALOG_BY_ID['mela'])).toBe(true);
+
+    // Campaign queues (e.g. Shift 1.2 & Shift 2.2 & Endless) never pair uncountables with qty > 1
+    for (const shiftNum of [2, 9, 14, 40]) {
+      const q = generateCampaignShiftQueue({
+        shiftNumber: shiftNum,
+        catalog: CATALOG,
+        progressMap: {},
+        mattoDailyWordId: 'pinguino',
+        mattoDailyAlreadyClaimed: true,
+      });
+      for (const order of q.orders) {
+        for (const it of order.items) {
+          const w = CATALOG_BY_ID[it.wordId];
+          if (!isQuantityAllowed(w)) {
+            expect(it.quantity).toBe(1);
+          }
+        }
+      }
+    }
+
+    // Direct typed conjure ("3 bread") strips quantity to 1, and quantity stamp bounces off
+    useGameStore.setState({
+      stallOpened: true,
+      isPlayingShift: true,
+      activeShiftNumber: 9,
+      shiftMode: 'customers',
+      pendingComicBeatId: null,
+      modalPaused: false,
+      daySummary: null,
+      rejectedStampSlotId: null,
+      rejectedStampSeq: 0,
+      prepSlots: [null, null],
+      activeCustomers: [],
+    });
+    expect(useGameStore.getState().conjureWord('pane', 3)).toBe(true);
+    const paneSlot = useGameStore.getState().prepSlots[0]!;
+    expect(paneSlot.quantity).toBe(1);
+
+    useGameStore.getState().applyQuantityStampToSlot(paneSlot.slotId, 2);
+    expect(useGameStore.getState().prepSlots[0]?.quantity).toBe(1);
+    expect(useGameStore.getState().rejectedStampSlotId).toBe(paneSlot.slotId);
+    expect(useGameStore.getState().rejectedStampSeq).toBe(1);
+
+    expect(useGameStore.getState().conjureWord('latte', 2)).toBe(true);
+    expect(useGameStore.getState().prepSlots[1]?.quantity).toBe(1);
+  });
+
+  test('routes character voice gender consistently for cast members and order audio clips', () => {
+    for (const member of CAST_MEMBERS) {
+      expect(member.fallbackAppearance.voiceGender).toBe(member.gender);
+    }
+
+    expect(buildWordRequestSrc('caffe_req', false, 'm')).toBe('/audio/words/caffe_req_m.mp3');
+    expect(buildWordRequestSrc('caffe_req', true, 'm')).toBe('/audio/words/caffe_slow_m.mp3');
+    expect(buildWordRequestSrc('caffe_req', false, 'f')).toBe('/audio/words/caffe_req_f.mp3');
+    expect(buildWordRequestSrc('caffe_req', true, 'f')).toBe('/audio/words/caffe_slow_f.mp3');
+    expect(buildWordRequestSrc('mela_pl2', false, 'f')).toBe('/audio/words/mela_pl2_f.mp3');
+    expect(buildWordRequestSrc('mela_pl2', true, 'm')).toBe('/audio/words/mela_pl2_slow_m.mp3');
+    expect(buildWordRequestSrc('mela_adj_rosso', false, 'm')).toBe('/audio/words/mela_adj_rosso_m.mp3');
+    expect(buildWordRequestSrc('mela_adj_rosso', true, 'f')).toBe('/audio/words/mela_adj_rosso_slow_f.mp3');
+    expect(buildWordRequestSrc('mangiare_m1_req', false, 'f')).toBe('/audio/words/mangiare_m1_req_f.mp3');
+    expect(buildWordRequestSrc('mangiare_m1_req', true, 'm')).toBe('/audio/words/mangiare_m1_slow_m.mp3');
   });
 });

@@ -31,3 +31,18 @@ export function getWordDetail(key: string): WordDetailEntry | undefined {
 export function isInfinitiveWord(word: Pick<VocabWord, 'kind'> | undefined): boolean {
   return word?.kind === 'infinitive';
 }
+
+/**
+ * Returns true if a word can meaningfully take bare numeric quantity stamps (2x–8x)
+ * in Italian. Excludes infinitive action tickets, uncountable mass nouns (e.g. pane,
+ * latte, acqua, vino, uva), and pluralia tantum like occhiali.
+ */
+export function isQuantityAllowed(
+  word: Pick<VocabWord, 'id' | 'kind' | 'uncountable'> | undefined,
+): boolean {
+  if (!word) return false;
+  if (word.kind === 'infinitive') return false;
+  if (word.uncountable) return false;
+  if (word.id === 'occhiali') return false;
+  return true;
+}

@@ -451,7 +451,11 @@ export const MagicRegisterDock = memo(function MagicRegisterDock({
                         <span className="block font-display font-bold text-xs text-[#FFE08A]">
                           {isInfinitive
                             ? `${word.it} · ${word.en}`
-                            : `${word.articleDef}${word.it} → ${word.articleDefPl}${word.pluralIt}`}
+                            : word.uncountable
+                              ? `${word.articleDef}${word.it} · uncountable (${word.articleIndef}${word.it})`
+                              : word.id === 'occhiali'
+                                ? `${word.articleDef}${word.pluralIt} · always plural`
+                                : `${word.articleDef}${word.it} → ${word.articleDefPl}${word.pluralIt}`}
                         </span>
                         {detail && (
                           <span className="block text-[10px] font-bold text-[#D6C1A6]">

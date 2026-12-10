@@ -8,6 +8,7 @@ import { getShiftByGlobalIndex, type CampaignShiftConfig } from '../data/campaig
 import { CAST_BY_ID, getChapterCastPool } from '../data/cast';
 import { ECONOMY_CONFIG } from '../data/economyConfig';
 import { computeShiftAdjectives, getShiftConfig } from '../data/shifts';
+import { isQuantityAllowed } from '../data/vocab';
 import type {
   CustomerOrder,
   EndlessConfig,
@@ -191,7 +192,7 @@ function buildOrderItem(
   const prog = progressMap[word.id];
   const level: MasteryLevel = prog?.level ?? 0;
   const isInfinitive = word.kind === 'infinitive';
-  const resolvedQty: OrderQuantity = isInfinitive ? 1 : quantity;
+  const resolvedQty: OrderQuantity = isQuantityAllowed(word) ? quantity : 1;
   const resolvedAdj = isInfinitive ? undefined : adjectiveId;
   const adjLevel: MasteryLevel | undefined = resolvedAdj
     ? (progressMap[adjProgressKey(resolvedAdj)]?.level ?? 0)
@@ -439,7 +440,7 @@ export function generateCampaignShiftQueue(
       const wLeft = nextWord();
       const wRight = nextWord(wLeft.id);
       const qtyLeft =
-        wLeft.kind !== 'infinitive' &&
+        isQuantityAllowed(wLeft) &&
         shiftCfg.mechanics.allowQuantityDrawer &&
         Math.random() < 0.35
           ? chooseOrderQuantity(unlocks.unlockedQuantities)
@@ -451,7 +452,7 @@ export function generateCampaignShiftQueue(
           ? pickRandom(shiftAdjectives)
           : undefined;
       const qtyRight =
-        wRight.kind !== 'infinitive' &&
+        isQuantityAllowed(wRight) &&
         shiftCfg.mechanics.allowQuantityDrawer &&
         Math.random() < 0.35
           ? chooseOrderQuantity(unlocks.unlockedQuantities)
@@ -492,15 +493,16 @@ export function generateCampaignShiftQueue(
 
     const word1 = nextWord(orders[orders.length - 1]?.wordId);
     const isInf1 = word1.kind === 'infinitive';
+    const allowQty1 = isQuantityAllowed(word1);
 
     // Ensure new Shift 1.2 / 2.2 / 3.2 numbers and new Shift adjectives appear nicely
     const forceNewQty =
-      shiftCfg.newQuantities.length > 0 && i % 2 === 1 && !isInf1;
+      shiftCfg.newQuantities.length > 0 && i % 2 === 1 && allowQty1;
     const forceNewAdj =
       shiftCfg.newAdjectives.length > 0 && i % 2 === 1 && !isInf1;
 
     let qty1: OrderQuantity = 1;
-    if (!isInf1 && shiftCfg.mechanics.allowQuantityDrawer) {
+    if (allowQty1 && shiftCfg.mechanics.allowQuantityDrawer) {
       if (forceNewQty) {
         qty1 = shiftCfg.newQuantities[i % shiftCfg.newQuantities.length];
       } else if (Math.random() < (shiftCfg.globalIndex === 2 ? 0.55 : 0.32)) {
@@ -531,7 +533,9 @@ export function generateCampaignShiftQueue(
       const word2 = nextWord(word1.id);
       const isInf2 = word2.kind === 'infinitive';
       const qty2: OrderQuantity =
-        !isInf2 && shiftCfg.mechanics.allowQuantityDrawer && Math.random() < 0.28
+        isQuantityAllowed(word2) &&
+        shiftCfg.mechanics.allowQuantityDrawer &&
+        Math.random() < 0.28
           ? chooseOrderQuantity(unlocks.unlockedQuantities)
           : 1;
       const adj2: string | undefined =
@@ -573,6 +577,46 @@ export function generateCampaignShiftQueue(
       }),
     );
     i++;
+  }
+
+  // Guarantee at least one plural order on shifts with the quantity drawer unlocked
+  if (
+    shiftCfg.mechanics.allowQuantityDrawer &&
+    unlocks.unlockedQuantities.length > 0 &&
+    !orders.some((o) => o.quantity > 1)
+  ) {
+    const candidateIdx = orders.findIndex((o) => {
+      const w = byId.get(o.wordId);
+      return !o.isRainSmudged && !o.isVipAudioOnly && isQuantityAllowed(w);
+    });
+    const fallbackIdx =
+      candidateIdx >= 0
+        ? candidateIdx
+        : orders.findIndex((o) => isQuantityAllowed(byId.get(o.wordId)));
+    if (fallbackIdx >= 0) {
+      const target = orders[fallbackIdx];
+      const w = byId.get(target.wordId)!;
+      const qty: OrderQuantity =
+        shiftCfg.newQuantities.length > 0
+          ? shiftCfg.newQuantities[0]
+          : chooseOrderQuantity(unlocks.unlockedQuantities);
+      const updatedItems = target.items.map((it, idx) =>
+        idx === 0 ? { ...it, quantity: qty } : it,
+      );
+      orders[fallbackIdx] = {
+        ...target,
+        quantity: qty,
+        isVipAudioOnly: false,
+        items: updatedItems,
+        ...(target.isRainSmudged
+          ? {
+              smudgedToken: target.adjectiveId
+                ? inflectAdjective(target.adjectiveId, w.gender, true)
+                : w.pluralIt,
+            }
+          : {}),
+      };
+    }
   }
 
   return {
@@ -662,7 +706,7 @@ export function generateTimedRefillOrders(input: {
     const isInf1 = w1.kind === 'infinitive';
 
     const qty1: OrderQuantity =
-      !isInf1 && unlockedQuantities.length > 0 && Math.random() < 0.32
+      isQuantityAllowed(w1) && unlockedQuantities.length > 0 && Math.random() < 0.32
         ? chooseOrderQuantity(unlockedQuantities)
         : 1;
     const adj1: string | undefined =
@@ -679,7 +723,7 @@ export function generateTimedRefillOrders(input: {
       if (w2.id !== w1.id) {
         const isInf2 = w2.kind === 'infinitive';
         const qty2: OrderQuantity =
-          !isInf2 && unlockedQuantities.length > 0 && Math.random() < 0.25
+          isQuantityAllowed(w2) && unlockedQuantities.length > 0 && Math.random() < 0.25
             ? chooseOrderQuantity(unlockedQuantities)
             : 1;
         const adj2: string | undefined =

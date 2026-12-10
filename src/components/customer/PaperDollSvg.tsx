@@ -33,20 +33,43 @@ export function PaperDollSvg({
     voiceGender,
   } = appearance;
 
+  const hoverScale = isDropHighlighted ? 1.07 : 1;
+
   return (
     <motion.div
-      className="relative flex items-end justify-center select-none pointer-events-none shrink-0 overflow-hidden"
-      animate={{
-        y: mood === 'happy' ? [0, -5, 0] : mood === 'sad' ? 4 : [0, -1, 0],
-        scale: isDropHighlighted ? 1.07 : 1,
-      }}
+      className="relative flex items-end justify-center select-none pointer-events-none shrink-0 overflow-hidden origin-bottom"
+      style={{ transformOrigin: 'bottom center' }}
+      animate={
+        mood === 'happy'
+          ? {
+              scaleX: [hoverScale, 0.97 * hoverScale, 1.02 * hoverScale, hoverScale],
+              scaleY: [hoverScale, 1.06 * hoverScale, 0.98 * hoverScale, hoverScale],
+              y: 0,
+            }
+          : mood === 'sad'
+            ? {
+                scaleX: hoverScale,
+                scaleY: 0.96 * hoverScale,
+                y: 3,
+              }
+            : {
+                scaleX: hoverScale,
+                scaleY: [hoverScale, 1.018 * hoverScale, hoverScale],
+                y: 0,
+              }
+      }
       transition={{
-        y: {
+        scaleY: {
           repeat: mood === 'happy' ? 1 : mood === 'sad' ? 0 : Infinity,
           duration: mood === 'happy' ? 0.35 : mood === 'sad' ? 0.25 : 2.8,
           ease: 'easeInOut',
         },
-        scale: { duration: 0.16 },
+        scaleX: {
+          repeat: mood === 'happy' ? 1 : 0,
+          duration: mood === 'happy' ? 0.35 : 0.16,
+          ease: 'easeInOut',
+        },
+        y: { duration: 0.25, ease: 'easeInOut' },
       }}
     >
       <svg

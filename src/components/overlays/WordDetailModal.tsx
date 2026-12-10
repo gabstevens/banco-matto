@@ -282,6 +282,18 @@ export function WordDetailModal({
                       {word.pluralIt}
                     </span>
                   </p>
+                ) : word.uncountable ? (
+                  <p className="font-display font-bold text-sm text-[#3B2316]">
+                    Uncountable (always singular):{' '}
+                    <span className="text-[#C45D3E]">
+                      {word.articleDef}
+                      {word.it}
+                    </span>{' '}
+                    <span className="text-xs font-semibold text-[#7A5B47]">
+                      ({word.articleIndef}
+                      {word.it})
+                    </span>
+                  </p>
                 ) : (
                   <div className="flex items-center gap-2 font-display font-bold text-sm text-[#3B2316] flex-wrap">
                     <EndingHighlight

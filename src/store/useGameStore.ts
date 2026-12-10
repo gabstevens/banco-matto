@@ -25,7 +25,7 @@ import {
 } from '../data/piazzas';
 import { getPrepSlotCapacity } from '../data/shifts';
 import { SOUVENIR_BY_CHAPTER, STALL_UPGRADES } from '../data/upgrades';
-import { CATALOG, CATALOG_BY_ID } from '../data/vocab';
+import { CATALOG, CATALOG_BY_ID, isQuantityAllowed } from '../data/vocab';
 import {
   DEFAULT_PROFILE,
   loadOrInitState,
@@ -267,8 +267,12 @@ function speakOrder(order: CustomerOrder, slow = false): void {
     .map((it) => {
       const word = CATALOG_BY_ID[it.wordId];
       if (!word) return null;
+      const modalIdx =
+        word.kind === 'infinitive' && word.modalFrames && it.modalFrame
+          ? Math.max(0, word.modalFrames.indexOf(it.modalFrame))
+          : undefined;
       return {
-        clipKey: getOrderAudioClipId(it.wordId, it.quantity, it.adjectiveId),
+        clipKey: getOrderAudioClipId(it.wordId, it.quantity, it.adjectiveId, modalIdx),
         fallbackText: formatOrderFullItalian(
           word,
           it.quantity,
@@ -279,7 +283,7 @@ function speakOrder(order: CustomerOrder, slow = false): void {
     })
     .filter((c): c is { clipKey: string; fallbackText: string } => Boolean(c));
 
-  void soundEngine.playOrderSequence(clips, slow);
+  void soundEngine.playOrderSequence(clips, slow, order.appearance.voiceGender);
 }
 
 function pickNextFocusId(customers: ActiveCustomer[]): string | null {
@@ -779,13 +783,19 @@ export const useGameStore = create<GameState>((set, get) => ({
     const word = CATALOG_BY_ID[item.wordId];
     if (!word) return;
 
-    if (word.kind === 'infinitive') {
+    if (!isQuantityAllowed(word)) {
       soundEngine.playInvalidStamp();
+      const reason =
+        word.kind === 'infinitive'
+          ? `${word.it} is a Buono Azione — it does not take quantity stamps.`
+          : word.uncountable
+            ? `${word.it} is uncountable in Italian — it does not take quantity stamps.`
+            : `${word.it} is always plural — it does not take quantity stamps.`;
       set({
         armedTool: null,
         rejectedStampSlotId: slotId,
         rejectedStampSeq: state.rejectedStampSeq + 1,
-        liveAnnouncement: `${word.it} is a Buono Azione — it does not take quantity stamps.`,
+        liveAnnouncement: reason,
       });
       return;
     }
@@ -1368,7 +1378,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
 
     const isInfinitive = word.kind === 'infinitive';
-    const targetQty: OrderQuantity = isInfinitive
+    const targetQty: OrderQuantity = !isQuantityAllowed(word)
       ? 1
       : (Math.max(1, Math.min(8, quantity)) as OrderQuantity);
     const targetAdj = isInfinitive ? undefined : adjectiveId;

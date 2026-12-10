@@ -1,6 +1,52 @@
 import type { Gender } from '../types/game';
 import { assetUrl } from '../utils/assetUrl';
 
+export function buildWordRequestSrc(
+  clipKey: string,
+  slow: boolean,
+  voiceGender?: Gender,
+): string {
+  const base = clipKey.includes('_') ? clipKey : `${clipKey}_req`;
+  const stem = slow
+    ? base.endsWith('_req')
+      ? `${base.slice(0, -4)}_slow`
+      : `${base}_slow`
+    : base;
+  return voiceGender
+    ? `/audio/words/${stem}_${voiceGender}.mp3`
+    : `/audio/words/${stem}.mp3`;
+}
+
+const FEMALE_IT_VOICE_HINTS = [
+  'elsa',
+  'isabella',
+  'alice',
+  'federica',
+  'giulia',
+  'paola',
+  'silvia',
+  'chiara',
+  'sofia',
+  'bianca',
+  'cosima',
+  'samantha',
+  'female',
+];
+
+const MALE_IT_VOICE_HINTS = [
+  'diego',
+  'giuseppe',
+  'luca',
+  'marco',
+  'matteo',
+  'paolo',
+  'giovanni',
+  'lorenzo',
+  'emanuele',
+  'cosimo',
+  'male',
+];
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private activeVoiceSource: AudioBufferSourceNode | null = null;
@@ -120,10 +166,45 @@ class SoundEngine {
     return promise;
   }
 
+  private speakFallback(
+    fallbackText: string,
+    rate = 1.0,
+    voiceGender?: Gender,
+  ): void {
+    if (this.muted || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(fallbackText);
+      utter.lang = 'it-IT';
+      utter.rate = rate;
+      if (voiceGender && typeof window.speechSynthesis.getVoices === 'function') {
+        const itVoices = window.speechSynthesis
+          .getVoices()
+          .filter((v) => v.lang.toLowerCase().startsWith('it'));
+        const hints = voiceGender === 'f' ? FEMALE_IT_VOICE_HINTS : MALE_IT_VOICE_HINTS;
+        const matched = itVoices.find((v) => {
+          const name = v.name.toLowerCase();
+          return hints.some((h) => name.includes(h));
+        });
+        if (matched) {
+          utter.voice = matched;
+        } else {
+          utter.pitch = voiceGender === 'm' ? 0.88 : 1.08;
+        }
+      }
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore fallback errors
+    }
+  }
+
   async playClip(
     src: string,
     rate = 1.0,
     fallbackText?: string,
+    voiceGender?: Gender,
   ): Promise<void> {
     const ctx = this.ensureCtx();
     if (!ctx) return;
@@ -160,35 +241,30 @@ class SoundEngine {
       }
     }
 
-    if (fallbackText && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(fallbackText);
-        utter.lang = 'it-IT';
-        utter.rate = rate;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        // Ignore fallback errors
-      }
+    if (fallbackText) {
+      this.speakFallback(fallbackText, rate, voiceGender);
     }
   }
 
-  playWordRequest(clipKey: string, rateOrSlow: number | boolean = 1.0, fallbackText?: string): void {
+  playWordRequest(
+    clipKey: string,
+    rateOrSlow: number | boolean = 1.0,
+    fallbackText?: string,
+    voiceGender?: Gender,
+  ): void {
     const isSlow = typeof rateOrSlow === 'boolean' ? rateOrSlow : rateOrSlow < 0.9;
-    const base = clipKey.includes('_') ? clipKey : `${clipKey}_req`;
-    const src = isSlow
-      ? `/audio/words/${base === `${clipKey}_req` ? `${clipKey}_slow` : `${base}_slow`}.mp3`
-      : `/audio/words/${base}.mp3`;
-    void this.playClip(src, 1.0, fallbackText);
+    const src = buildWordRequestSrc(clipKey, isSlow, voiceGender);
+    void this.playClip(src, 1.0, fallbackText, voiceGender);
   }
 
   async playOrderSequence(
     clips: Array<{ clipKey: string; fallbackText: string }>,
     slow = false,
+    voiceGender?: Gender,
   ): Promise<void> {
     if (clips.length === 0) return;
     if (clips.length === 1) {
-      this.playWordRequest(clips[0].clipKey, slow, clips[0].fallbackText);
+      this.playWordRequest(clips[0].clipKey, slow, clips[0].fallbackText, voiceGender);
       return;
     }
 
@@ -198,10 +274,7 @@ class SoundEngine {
     const seq = ++this.playSeq;
     const buffers: Array<{ buf: AudioBuffer | null; fallbackText: string }> = [];
     for (const clip of clips) {
-      const base = clip.clipKey.includes('_') ? clip.clipKey : `${clip.clipKey}_req`;
-      const src = slow
-        ? `/audio/words/${base === `${clip.clipKey}_req` ? `${clip.clipKey}_slow` : `${base}_slow`}.mp3`
-        : `/audio/words/${base}.mp3`;
+      const src = buildWordRequestSrc(clip.clipKey, slow, voiceGender);
       const buf = await this.loadAudioBuffer(assetUrl(src), ctx);
       buffers.push({ buf, fallbackText: clip.fallbackText });
     }
@@ -227,7 +300,7 @@ class SoundEngine {
     }
 
     const combinedFallback = clips.map((c) => c.fallbackText).join(' e ');
-    this.playWordRequest(clips[0].clipKey, slow, combinedFallback);
+    this.speakFallback(combinedFallback, slow ? 0.78 : 1.0, voiceGender);
   }
 
   playWordSolo(wordId: string, fallbackText?: string, slow = false): void {

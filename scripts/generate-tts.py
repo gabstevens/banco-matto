@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -19,6 +20,7 @@ import edge_tts
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "src" / "data" / "catalog.json"
+INFINITIVES_PATH = ROOT / "src" / "data" / "infinitives.ts"
 WORD_DETAILS_PATH = ROOT / "src" / "data" / "wordDetails.json"
 WORDS_AUDIO_DIR = ROOT / "public" / "audio" / "words"
 PHRASES_AUDIO_DIR = ROOT / "public" / "audio" / "phrases"
@@ -104,7 +106,32 @@ ADJ_FORMS = {
     "vecchio": ("vecchio", "vecchia", "vecchi", "vecchie"),
 }
 
-CONCURRENCY = 4
+CONCURRENCY = 8
+
+
+def load_infinitives() -> list[dict]:
+    if not INFINITIVES_PATH.exists():
+        return []
+    text = INFINITIVES_PATH.read_text(encoding="utf-8")
+    blocks = re.split(r"\n  \{\n", text)
+    items: list[dict] = []
+    for blk in blocks[1:]:
+        id_m = re.search(r"id:\s*'([^']+)'", blk)
+        it_m = re.search(r"it:\s*'([^']+)'", blk)
+        vg_m = re.search(r"voiceGender:\s*'([mf])'", blk)
+        mf_m = re.search(r"modalFrames:\s*\[([^\]]+)\]", blk)
+        if not (id_m and it_m and vg_m and mf_m):
+            continue
+        frames = re.findall(r"'([^']+)'", mf_m.group(1))
+        items.append(
+            {
+                "id": id_m.group(1),
+                "it": it_m.group(1),
+                "voiceGender": vg_m.group(1),
+                "modalFrames": frames,
+            }
+        )
+    return items
 
 
 def pick_voice(gender: str, seed_key: str) -> str:
@@ -194,63 +221,82 @@ async def synth_one(
 
 async def main_async() -> None:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    infinitives = load_infinitives()
     WORDS_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     PHRASES_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     EXAMPLES_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
     sem = asyncio.Semaphore(CONCURRENCY)
     jobs: list[tuple[str, str, Path]] = []
+    slow_pairs: list[tuple[Path, Path]] = []
 
     for item in catalog:
-        gender = item.get("voiceGender", "f")
-        voice = pick_voice(gender, item["id"])
-        req_path = WORDS_AUDIO_DIR / f"{item['id']}_req.mp3"
+        # Dictionary solo word uses word's default voiceGender
+        word_voice = pick_voice(item.get("voiceGender", "f"), item["id"])
         word_path = WORDS_AUDIO_DIR / f"{item['id']}_word.mp3"
-
-        req_text = item["requestCarrier"]
         word_text = f"{item['articleDef']}{item['it']}"
-        jobs.append((req_text, voice, req_path))
-        jobs.append((word_text, voice, word_path))
+        jobs.append((word_text, word_voice, word_path))
+        slow_pairs.append((word_path, WORDS_AUDIO_DIR / f"{item['id']}_word_slow.mp3"))
+
+        # Customer request clips are generated in BOTH female and male voices
+        req_text = item["requestCarrier"]
+        for gender in ("f", "m"):
+            voice = pick_voice(gender, item["id"])
+            req_path = WORDS_AUDIO_DIR / f"{item['id']}_req_{gender}.mp3"
+            jobs.append((req_text, voice, req_path))
+            slow_pairs.append((req_path, WORDS_AUDIO_DIR / f"{item['id']}_slow_{gender}.mp3"))
+
+    for inf in infinitives:
+        word_voice = pick_voice(inf["voiceGender"], inf["id"])
+        word_path = WORDS_AUDIO_DIR / f"{inf['id']}_word.mp3"
+        jobs.append((inf["it"], word_voice, word_path))
+        slow_pairs.append((word_path, WORDS_AUDIO_DIR / f"{inf['id']}_word_slow.mp3"))
+
+        for frame_idx, frame_text in enumerate(inf["modalFrames"]):
+            for gender in ("f", "m"):
+                voice = pick_voice(gender, inf["id"])
+                if frame_idx == 0:
+                    req_path = WORDS_AUDIO_DIR / f"{inf['id']}_req_{gender}.mp3"
+                    slow_path = WORDS_AUDIO_DIR / f"{inf['id']}_slow_{gender}.mp3"
+                else:
+                    req_path = WORDS_AUDIO_DIR / f"{inf['id']}_m{frame_idx}_req_{gender}.mp3"
+                    slow_path = WORDS_AUDIO_DIR / f"{inf['id']}_m{frame_idx}_slow_{gender}.mp3"
+                jobs.append((frame_text, voice, req_path))
+                slow_pairs.append((req_path, slow_path))
 
     by_id = {item["id"]: item for item in catalog}
-    slow_pairs: list[tuple[Path, Path]] = [
-        (WORDS_AUDIO_DIR / f"{item['id']}_req.mp3", WORDS_AUDIO_DIR / f"{item['id']}_slow.mp3")
-        for item in catalog
-    ]
-    slow_pairs.extend(
-        (WORDS_AUDIO_DIR / f"{item['id']}_word.mp3", WORDS_AUDIO_DIR / f"{item['id']}_word_slow.mp3")
-        for item in catalog
-    )
 
     for wid in STAGE_2_PLURAL_IDS:
         item = by_id[wid]
-        voice = pick_voice(item.get("voiceGender", "f"), wid)
-        pl2_req = WORDS_AUDIO_DIR / f"{wid}_pl2.mp3"
-        pl3_req = WORDS_AUDIO_DIR / f"{wid}_pl3.mp3"
-        pl4_req = WORDS_AUDIO_DIR / f"{wid}_pl4.mp3"
-        jobs.append((f"Vorrei due {item['pluralIt']}!", voice, pl2_req))
-        jobs.append((f"Vorrei tre {item['pluralIt']}!", voice, pl3_req))
-        jobs.append((f"Vorrei quattro {item['pluralIt']}!", voice, pl4_req))
-        slow_pairs.append((pl2_req, WORDS_AUDIO_DIR / f"{wid}_pl2_slow.mp3"))
-        slow_pairs.append((pl3_req, WORDS_AUDIO_DIR / f"{wid}_pl3_slow.mp3"))
-        slow_pairs.append((pl4_req, WORDS_AUDIO_DIR / f"{wid}_pl4_slow.mp3"))
+        if item.get("uncountable") or wid == "occhiali":
+            continue
+        for gender in ("f", "m"):
+            voice = pick_voice(gender, wid)
+            for qty, num_word in ((2, "due"), (3, "tre"), (4, "quattro")):
+                pl_req = WORDS_AUDIO_DIR / f"{wid}_pl{qty}_{gender}.mp3"
+                jobs.append((f"Vorrei {num_word} {item['pluralIt']}!", voice, pl_req))
+                slow_pairs.append((pl_req, WORDS_AUDIO_DIR / f"{wid}_pl{qty}_slow_{gender}.mp3"))
 
     for wid, adj_id in STAGE_3_PAIRS:
         item = by_id[wid]
-        voice = pick_voice(item.get("voiceGender", "f"), wid)
         adj_word = ADJ_FORMS[adj_id][1 if item["gender"] == "f" else 0]
-        adj_req = WORDS_AUDIO_DIR / f"{wid}_adj_{adj_id}.mp3"
-        jobs.append((f"Vorrei {item['articleIndef']}{item['it']} {adj_word}!", voice, adj_req))
-        slow_pairs.append((adj_req, WORDS_AUDIO_DIR / f"{wid}_adj_{adj_id}_slow.mp3"))
+        for gender in ("f", "m"):
+            voice = pick_voice(gender, wid)
+            adj_req = WORDS_AUDIO_DIR / f"{wid}_adj_{adj_id}_{gender}.mp3"
+            jobs.append((f"Vorrei {item['articleIndef']}{item['it']} {adj_word}!", voice, adj_req))
+            slow_pairs.append((adj_req, WORDS_AUDIO_DIR / f"{wid}_adj_{adj_id}_slow_{gender}.mp3"))
 
     for wid, qty, adj_id in STAGE_3_PLURAL_ADJ_ORDERS:
         item = by_id[wid]
-        voice = pick_voice(item.get("voiceGender", "f"), wid)
+        if item.get("uncountable") or wid == "occhiali":
+            continue
         adj_word = ADJ_FORMS[adj_id][3 if item["gender"] == "f" else 2]
         num_word = {2: "due", 3: "tre", 4: "quattro"}[qty]
-        pl_adj_req = WORDS_AUDIO_DIR / f"{wid}_pl{qty}_adj_{adj_id}.mp3"
-        jobs.append((f"Vorrei {num_word} {item['pluralIt']} {adj_word}!", voice, pl_adj_req))
-        slow_pairs.append((pl_adj_req, WORDS_AUDIO_DIR / f"{wid}_pl{qty}_adj_{adj_id}_slow.mp3"))
+        for gender in ("f", "m"):
+            voice = pick_voice(gender, wid)
+            pl_adj_req = WORDS_AUDIO_DIR / f"{wid}_pl{qty}_adj_{adj_id}_{gender}.mp3"
+            jobs.append((f"Vorrei {num_word} {item['pluralIt']} {adj_word}!", voice, pl_adj_req))
+            slow_pairs.append((pl_adj_req, WORDS_AUDIO_DIR / f"{wid}_pl{qty}_adj_{adj_id}_slow_{gender}.mp3"))
 
     for adj_id, (ms, fs, _mp, _fp) in ADJ_FORMS.items():
         voice = VOICES["f"][0]
@@ -305,7 +351,20 @@ async def main_async() -> None:
         for src_p, dst_p in slow_pairs
     ]
     await asyncio.gather(*slow_tasks)
-    print(f"All {len(jobs)} TTS clips + {len(slow_pairs)} slow 0.72x clips generated and normalized.")
+
+    expected_word_files = {p for _, _, p in jobs if p.parent == WORDS_AUDIO_DIR} | {
+        dst_p for _, dst_p in slow_pairs if dst_p.parent == WORDS_AUDIO_DIR
+    }
+    removed = 0
+    for existing in WORDS_AUDIO_DIR.glob("*.mp3"):
+        if existing not in expected_word_files:
+            existing.unlink()
+            removed += 1
+
+    print(
+        f"All {len(jobs)} TTS clips + {len(slow_pairs)} slow 0.72x clips ready "
+        f"(cleaned {removed} stale ungendered clips)."
+    )
 
 
 if __name__ == "__main__":

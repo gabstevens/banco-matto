@@ -1004,9 +1004,11 @@ export function getOrderAudioClipId(
   wordId: string,
   quantity: OrderQuantity = 1,
   adjectiveId?: string,
+  modalFrameIndex?: number,
 ): string {
   if (quantity > 1 && adjectiveId) return `${wordId}_pl${quantity}_adj_${adjectiveId}`;
   if (quantity >= 2 && quantity <= 8) return `${wordId}_pl${quantity}`;
   if (adjectiveId) return `${wordId}_adj_${adjectiveId}`;
+  if (modalFrameIndex && modalFrameIndex > 0) return `${wordId}_m${modalFrameIndex}_req`;
   return `${wordId}_req`;
 }

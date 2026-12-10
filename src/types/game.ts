@@ -13,6 +13,7 @@ export type ArmedTool =
 export interface VocabWord {
   id: string;
   kind?: WordKind;
+  uncountable?: boolean;
   it: string;
   pluralIt: string;
   gender: Gender;
