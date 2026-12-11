@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.3.2",
-  "releaseNotes": "Disable pinch-zoom across app, request portrait orientation lock, and fit Customize modal inside safe area.",
+  "version": "0.3.3",
+  "releaseNotes": "Ground, resize, and shadow-blend Piazza del Sole decorations across all aspect ratios.",
   "type": "module",
   "scripts": {
     "dev": "vite",

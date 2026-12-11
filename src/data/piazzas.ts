@@ -2,9 +2,19 @@ import type { PiazzaSlot, PlayerProfile } from '../types/game';
 import { CHAPTERS } from './campaign';
 import { ECONOMY_CONFIG } from './economyConfig';
 
+export interface PiazzaGroundShadow {
+  width?: string;
+  height?: string;
+  offsetX?: string;
+  offsetY?: string;
+  opacity?: number;
+}
+
 export interface PiazzaPropPiece {
   assetPath: string;
   anchorClassName?: string;
+  groundShadow?: PiazzaGroundShadow;
+  filter?: string;
   style: {
     left?: string;
     right?: string;
@@ -139,7 +149,9 @@ export const PIAZZAS: PiazzaSpec[] = [
         pieces: [
           {
             assetPath: '/assets/piazzas/piazza-del-sole_landmark_stone-fountain.webp',
-            style: { left: '56%', top: '34%', width: '36%', transform: 'translateX(-50%)', zIndex: 2 },
+            groundShadow: { width: '96%', height: '16%', offsetX: '-4%', offsetY: '35%', opacity: 0.32 },
+            filter: 'brightness(0.97) contrast(0.96) saturate(0.96)',
+            style: { left: '55.5%', bottom: '39.2%', width: '24%', transform: 'translateX(-50%)', zIndex: 2 },
           },
         ],
       }),
@@ -149,6 +161,13 @@ export const PIAZZAS: PiazzaSpec[] = [
         description: 'Carved travertine sundial marking market hours.',
         swatch: '#E2A83E',
         fallbackIcon: 'clock',
+        pieces: [
+          {
+            assetPath: '/assets/piazzas/piazza-del-sole_landmark_sun-sundial.webp',
+            groundShadow: { width: '80%', height: '14%', offsetX: '-4%', offsetY: '35%', opacity: 0.28 },
+            style: { left: '55.5%', bottom: '39.5%', width: '15%', transform: 'translateX(-50%)', zIndex: 2 },
+          },
+        ],
       }),
       dec('piazza-del-sole', 'seating', 'potted-lemon-trees', {
         nameIt: 'Limoni in Vaso',
@@ -160,11 +179,15 @@ export const PIAZZAS: PiazzaSpec[] = [
         pieces: [
           {
             assetPath: '/assets/piazzas/piazza-del-sole_seating_potted-lemon-trees_left.webp',
-            style: { left: '3%', top: '36%', width: '21%', zIndex: 3 },
+            groundShadow: { width: '72%', height: '13%', offsetX: '-6%', offsetY: '36%', opacity: 0.32 },
+            filter: 'brightness(0.97) contrast(0.96) saturate(0.96)',
+            style: { left: '7.2%', bottom: '40.6%', width: '11%', zIndex: 3 },
           },
           {
             assetPath: '/assets/piazzas/piazza-del-sole_seating_potted-lemon-trees_right.webp',
-            style: { right: '3%', top: '36%', width: '21%', zIndex: 3 },
+            groundShadow: { width: '72%', height: '13%', offsetX: '-6%', offsetY: '36%', opacity: 0.34 },
+            filter: 'brightness(0.91) contrast(0.95) saturate(0.9)',
+            style: { right: '9.5%', bottom: '41.2%', width: '10.6%', zIndex: 3 },
           },
         ],
       }),
@@ -174,6 +197,13 @@ export const PIAZZAS: PiazzaSpec[] = [
         description: 'Warm wrought-iron and oak resting bench for regulars.',
         swatch: '#C85A32',
         fallbackIcon: 'bench',
+        pieces: [
+          {
+            assetPath: '/assets/piazzas/piazza-del-sole_seating_terracotta-bench.webp',
+            groundShadow: { width: '90%', height: '24%', offsetX: '-4%', offsetY: '32%', opacity: 0.28 },
+            style: { right: '8%', bottom: '40.5%', width: '18%', zIndex: 3 },
+          },
+        ],
       }),
       dec('piazza-del-sole', 'detail', 'sleeping-tabby-cat', {
         nameIt: 'Gatto Tigrato',
@@ -185,7 +215,9 @@ export const PIAZZAS: PiazzaSpec[] = [
         pieces: [
           {
             assetPath: '/assets/piazzas/piazza-del-sole_detail_sleeping-tabby-cat.webp',
-            style: { left: '10%', top: '53%', width: '18%', zIndex: 4 },
+            groundShadow: { width: '96%', height: '28%', offsetX: '-4%', offsetY: '32%', opacity: 0.3 },
+            filter: 'brightness(0.98) contrast(0.97) saturate(0.96)',
+            style: { left: '22.2%', bottom: '40.5%', width: '6.8%', zIndex: 4 },
           },
         ],
       }),
@@ -195,6 +227,13 @@ export const PIAZZAS: PiazzaSpec[] = [
         description: 'Wooden cart overflowing with red piazza geraniums.',
         swatch: '#C85A32',
         fallbackIcon: 'tables',
+        pieces: [
+          {
+            assetPath: '/assets/piazzas/piazza-del-sole_detail_flower-cart.webp',
+            groundShadow: { width: '90%', height: '24%', offsetX: '-4%', offsetY: '32%', opacity: 0.28 },
+            style: { left: '17%', bottom: '40%', width: '16%', zIndex: 4 },
+          },
+        ],
       }),
     ],
   },

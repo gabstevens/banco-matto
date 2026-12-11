@@ -10,6 +10,7 @@ interface PiazzaBackdropProps {
   piazzaId: string;
   equippedDecorations?: EquippedPiazzaDecorations;
   progressRatio?: number;
+  focalY?: number;
   className?: string;
 }
 
@@ -162,6 +163,7 @@ export function PiazzaBackdrop({
   piazzaId,
   equippedDecorations = {},
   progressRatio = 0,
+  focalY = 0.38,
   className = '',
 }: PiazzaBackdropProps) {
   const piazza = PIAZZAS_BY_ID[piazzaId] ?? PIAZZAS_BY_ID['piazza-del-sole'];
@@ -181,47 +183,77 @@ export function PiazzaBackdrop({
         ? 'linear-gradient(180deg, rgba(255, 240, 212, 0.12) 0%, rgba(250, 226, 188, 0.18) 100%)'
         : 'linear-gradient(180deg, rgba(242, 168, 108, 0.22) 0%, rgba(235, 148, 92, 0.2) 100%)';
 
+  const focalPct = `${Math.round(focalY * 1000) / 10}%`;
+
   return (
     <div
       className={`pointer-events-none relative w-full h-full overflow-hidden select-none ${className}`}
+      style={{ containerType: 'size' }}
       aria-hidden="true"
     >
-      <AssetImage
-        src={piazza.baseAssetPath}
-        alt=""
-        className="w-full h-full object-cover object-[center_26%]"
-        fallback={<PiazzaBaseFallback piazzaId={piazza.id} />}
-      />
+      {/* Locked 9:16 stage so backdrop and anchored props scale & crop identically across all aspect ratios */}
+      <div
+        className="absolute left-1/2 pointer-events-none"
+        style={{
+          width: 'max(100cqw, calc(100cqh * 9 / 16))',
+          height: 'max(100cqh, calc(100cqw * 16 / 9))',
+          top: focalPct,
+          transform: `translate(-50%, -${focalPct})`,
+        }}
+      >
+        <AssetImage
+          src={piazza.baseAssetPath}
+          alt=""
+          className="w-full h-full object-cover"
+          fallback={<PiazzaBaseFallback piazzaId={piazza.id} />}
+        />
 
-      {/* Equipped 3 Piazza decoration layers (landmark, seating, detail) */}
-      {activeDecorations.map((dec) => {
-        if (dec.renderMode === 'full-canvas' && dec.pieces[0]) {
-          return (
-            <AssetImage
-              key={dec.id}
-              src={dec.pieces[0].assetPath}
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover"
-              fallback={null}
-            />
-          );
-        }
+        {/* Equipped 3 Piazza decoration layers (landmark, seating, detail) */}
+        {activeDecorations.map((dec) => {
+          if (dec.renderMode === 'full-canvas' && dec.pieces[0]) {
+            return (
+              <AssetImage
+                key={dec.id}
+                src={dec.pieces[0].assetPath}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover"
+                fallback={null}
+              />
+            );
+          }
 
-        return dec.pieces.map((piece, idx) => (
-          <div
-            key={`${dec.id}-${idx}`}
-            className="absolute pointer-events-none"
-            style={piece.style}
-          >
-            <AssetImage
-              src={piece.assetPath}
-              alt=""
-              className="w-full h-auto object-contain drop-shadow-[0_3px_6px_rgba(44,30,22,0.18)]"
-              fallback={<PiazzaPropFallback kind={dec.fallbackIcon} swatch={dec.swatch} />}
-            />
-          </div>
-        ));
-      })}
+          return dec.pieces.map((piece, idx) => (
+            <div
+              key={`${dec.id}-${idx}`}
+              className="absolute pointer-events-none"
+              style={piece.style}
+            >
+              {piece.groundShadow && (
+                <div
+                  className="pointer-events-none absolute left-1/2 bottom-0"
+                  style={{
+                    width: piece.groundShadow.width ?? '96%',
+                    height: piece.groundShadow.height ?? '18%',
+                    transform: `translate(calc(-50% + ${piece.groundShadow.offsetX ?? '-4%'}), ${piece.groundShadow.offsetY ?? '35%'})`,
+                    background: `radial-gradient(ellipse at center, rgba(58, 42, 34, ${piece.groundShadow.opacity ?? 0.32}) 0%, rgba(58, 42, 34, ${(piece.groundShadow.opacity ?? 0.32) * 0.45}) 52%, transparent 76%)`,
+                  }}
+                />
+              )}
+              <AssetImage
+                src={piece.assetPath}
+                alt=""
+                className={`relative w-full h-auto object-contain ${
+                  piece.groundShadow
+                    ? ''
+                    : 'drop-shadow-[0_3px_6px_rgba(44,30,22,0.18)]'
+                }`}
+                style={piece.filter ? { filter: piece.filter } : undefined}
+                fallback={<PiazzaPropFallback kind={dec.fallbackIcon} swatch={dec.swatch} />}
+              />
+            </div>
+          ));
+        })}
+      </div>
 
       {/* Daylight / night / storm atmosphere wash */}
       <div

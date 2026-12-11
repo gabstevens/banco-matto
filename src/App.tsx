@@ -459,6 +459,7 @@ export function App() {
         piazzaId={displayedPiazzaId}
         equippedDecorations={displayedPiazzaDecorations}
         progressRatio={progressRatio}
+        counterFramed={isPlayingShift || activeView === 'banco'}
       />
 
       {/* Top Awning Signboard Bar */}

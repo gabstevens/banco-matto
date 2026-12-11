@@ -386,6 +386,7 @@ export function ComicBeatModal({
                   <PiazzaBackdrop
                     piazzaId={piazza.id}
                     equippedDecorations={equippedPiazzaDecorations}
+                    focalY={0.47}
                   />
                 </div>
 
