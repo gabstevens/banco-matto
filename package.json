@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.2.2",
-  "releaseNotes": "Use transient iOS audio session type to avoid Dynamic Island / Lock Screen player UI.",
+  "version": "0.2.3",
+  "releaseNotes": "Restore playback iOS audioSession type so game audio bypasses the Silent switch.",
   "type": "module",
   "scripts": {
     "dev": "vite",

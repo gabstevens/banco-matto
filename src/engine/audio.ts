@@ -59,15 +59,15 @@ class SoundEngine {
   unlock(): void {
     if (typeof window === 'undefined') return;
 
-    // Use 'transient' rather than 'playback' so short game SFX/voice cues don't promote
-    // the AudioContext into iOS Dynamic Island / Lock Screen Now Playing UI.
+    // Configure iOS Audio Session so game audio bypasses the hardware silent switch
+    // while avoiding HTMLMediaElement so Now Playing triggers only at the OS audio-session level.
     if (typeof navigator !== 'undefined') {
       const nav = navigator as Navigator & {
         audioSession?: { type: string };
       };
       if (nav.audioSession) {
         try {
-          nav.audioSession.type = 'transient';
+          nav.audioSession.type = 'playback';
         } catch {
           // Ignore on browsers that restrict audioSession mutation
         }
