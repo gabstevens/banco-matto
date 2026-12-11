@@ -236,7 +236,7 @@ export function BancoStudioView({
               <div
                 role="listbox"
                 aria-label="Choose a Location to preview"
-                className="absolute left-0 top-full mt-1.5 z-40 w-[264px] max-h-[260px] overflow-y-auto rounded-2xl bg-[#FFF8EE] border-2 border-[#3B2316] shadow-2xl p-1.5 space-y-1"
+                className="absolute left-0 top-full mt-1.5 z-40 w-[264px] max-h-[260px] overflow-y-auto overscroll-contain touch-pan-y rounded-2xl bg-[#FFF8EE] border-2 border-[#3B2316] shadow-2xl p-1.5 space-y-1"
               >
                 {PIAZZAS.map((p) => {
                   const unlocked = isPiazzaUnlockedForProfile(p.id, profile);

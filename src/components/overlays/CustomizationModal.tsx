@@ -103,7 +103,7 @@ export function CustomizationModal({
       onClose={onClose}
       labelledBy="customization-modal-title"
       closedByAny={true}
-      className="w-[min(94dvw,440px)] h-[min(90dvh,calc(var(--vvh,var(--app-height))-2rem))]"
+      className="w-[min(var(--modal-safe-width),432px)] h-[var(--modal-safe-height)]"
     >
       <div className="flex flex-col flex-1 min-h-0 h-full bg-[#FFF8EE]">
         {/* Header */}

@@ -112,5 +112,61 @@ export function useVisualViewport(): { isKeyboardOpen: boolean } {
     };
   }, []);
 
+  // Prevent browser pinch-zoom across the app and request portrait orientation lock where supported
+  useEffect(() => {
+    const preventPinchZoom = (e: Event) => {
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
+    const preventMultiTouch = (e: TouchEvent) => {
+      if (e.touches.length > 1 && e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
+    const lockPortraitOrientation = async () => {
+      const orientation = screen.orientation as ScreenOrientation & {
+        lock?: (lockType: string) => Promise<void>;
+      };
+      if (typeof orientation?.lock !== 'function') return;
+      try {
+        await orientation.lock('portrait-primary');
+      } catch {
+        try {
+          await orientation.lock('portrait');
+        } catch {
+          // Unsupported in iOS Safari and non-fullscreen browser tabs
+        }
+      }
+    };
+
+    void lockPortraitOrientation();
+
+    const handleFirstGesture = () => {
+      void lockPortraitOrientation();
+    };
+
+    document.addEventListener('gesturestart', preventPinchZoom, { passive: false });
+    document.addEventListener('gesturechange', preventPinchZoom, { passive: false });
+    document.addEventListener('touchstart', preventMultiTouch, { passive: false });
+    document.addEventListener('touchmove', preventMultiTouch, { passive: false });
+    window.addEventListener('pointerdown', handleFirstGesture, {
+      once: true,
+      capture: true,
+    });
+
+    return () => {
+      document.removeEventListener('gesturestart', preventPinchZoom);
+      document.removeEventListener('gesturechange', preventPinchZoom);
+      document.removeEventListener('touchstart', preventMultiTouch);
+      document.removeEventListener('touchmove', preventMultiTouch);
+      window.removeEventListener('pointerdown', handleFirstGesture, {
+        capture: true,
+      });
+    };
+  }, []);
+
   return { isKeyboardOpen };
 }

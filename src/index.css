@@ -17,6 +17,13 @@
   --app-height: 100dvh;
   --vvh: var(--app-height);
   --vv-top: 0px;
+  --modal-margin: 0.875rem;
+  --modal-safe-width: calc(
+    100dvw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - var(--modal-margin) * 2
+  );
+  --modal-safe-height: calc(
+    var(--vvh, var(--app-height)) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--modal-margin) * 2
+  );
   color-scheme: light;
 }
 
@@ -35,6 +42,7 @@ body,
   height: var(--app-height);
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: pan-x pan-y;
   background-color: #5E3A24;
   background-image: linear-gradient(180deg, #C45D3E 0%, #C45D3E 35%, #5E3A24 35%, #5E3A24 100%);
   -webkit-tap-highlight-color: transparent;
@@ -48,7 +56,6 @@ body {
   height: var(--app-height);
   font-family: var(--font-sans);
   color: var(--color-espresso);
-  touch-action: manipulation;
 }
 
 .font-display {
@@ -79,12 +86,16 @@ body {
 @layer base {
   dialog:modal {
     overscroll-behavior: contain;
+    top: calc(env(safe-area-inset-top, 0px) + var(--modal-margin));
+    right: calc(env(safe-area-inset-right, 0px) + var(--modal-margin));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--modal-margin));
+    left: calc(env(safe-area-inset-left, 0px) + var(--modal-margin));
     margin: auto;
     border: none;
     padding: 0;
     background: transparent;
-    max-width: min(94dvw, 440px);
-    max-height: min(92dvh, calc(var(--vvh, var(--app-height)) - 1.5rem));
+    max-width: min(var(--modal-safe-width), 432px);
+    max-height: var(--modal-safe-height);
   }
 
   dialog::backdrop {
