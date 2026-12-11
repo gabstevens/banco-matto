@@ -379,14 +379,19 @@ export function ComicBeatModal({
                 style={{ touchAction: 'pan-y' }}
                 className="relative h-[clamp(235px,37dvh,296px)] rounded-2xl border-[2.5px] border-[#3B2316] shadow-[0_3px_0_#3B2316] overflow-hidden bg-[#FAF3E3] select-none"
               >
-                <PiazzaBackdrop
-                  piazzaId={piazza.id}
-                  equippedDecorations={equippedPiazzaDecorations}
-                />
+                <div
+                  className="pointer-events-none absolute inset-0 z-0"
+                  aria-hidden="true"
+                >
+                  <PiazzaBackdrop
+                    piazzaId={piazza.id}
+                    equippedDecorations={equippedPiazzaDecorations}
+                  />
+                </div>
 
                 {/* Subtle warm comic vignette scrim so foreground portraits pop */}
                 <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3B2316]/32 via-transparent to-[#3B2316]/12"
+                  className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#3B2316]/32 via-transparent to-[#3B2316]/12"
                   aria-hidden="true"
                 />
 
