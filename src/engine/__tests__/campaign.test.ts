@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, test } from 'bun:test';
 import {
   ADJECTIVES,
@@ -11,7 +13,13 @@ import {
   CHAPTERS,
   getShiftById,
 } from '../../data/campaign';
-import { COMIC_BEATS } from '../../data/comics';
+import { CAST_BY_ID } from '../../data/cast';
+import {
+  buildComicAudioSrc,
+  COMIC_BEATS,
+  COMIC_BEATS_BY_ID,
+  resolvePanelStage,
+} from '../../data/comics';
 import { ECONOMY_CONFIG } from '../../data/economyConfig';
 import {
   ALL_PIAZZA_DECORATIONS,
@@ -137,15 +145,31 @@ describe('Campaign structure, decoupled vocabulary, Piazzas & comics', () => {
     }
   });
 
-  test('validates all 31 two-panel comic beats and 8 Piazzas (48 decorations) + 8 Finale Souvenirs', () => {
+  test('validates all 31 story vignettes (Ch. 1-2 enriched 3+ panels) and 8 Piazzas (48 decorations) + 8 Finale Souvenirs', () => {
     expect(COMIC_BEATS.length).toBe(31);
     for (const beat of COMIC_BEATS) {
       const shift = getShiftById(beat.triggerShiftId);
       expect(shift).toBeDefined();
-      expect(beat.panels.length).toBe(2);
+      expect(beat.panels.length).toBeGreaterThanOrEqual(2);
+      if (beat.chapterId <= 2) {
+        expect(beat.panels.length).toBeGreaterThanOrEqual(3);
+      }
+
+      const panelIds = new Set<string>();
       for (const panel of beat.panels) {
+        expect(panel.id.length).toBeGreaterThan(0);
+        expect(panelIds.has(panel.id)).toBe(false);
+        panelIds.add(panel.id);
+
+        expect(CAST_BY_ID[panel.speakerId]).toBeDefined();
+        if (panel.listenerId) {
+          expect(CAST_BY_ID[panel.listenerId]).toBeDefined();
+        }
         expect(panel.italianLine.length).toBeGreaterThan(3);
         expect(panel.englishTranslation.length).toBeGreaterThan(3);
+        if (panel.narratorIt) {
+          expect(panel.narratorEn && panel.narratorEn.length > 0).toBe(true);
+        }
       }
     }
 
@@ -167,6 +191,184 @@ describe('Campaign structure, decoupled vocabulary, Piazzas & comics', () => {
       expect(s.cost).toBe(0);
       expect(s.slot).toBe('trinket');
     }
+  });
+
+  test('resolves 1-character solo & 2-character vignette staging, audio paths, Ch. 1-2 MP3 assets, and store flow', () => {
+    // Solo opening panel on 1.1
+    const beat11 = COMIC_BEATS_BY_ID['comic-1-1']!;
+    expect(resolvePanelStage(beat11, 0)).toEqual([
+      {
+        characterId: 'nonna-rosa',
+        mood: 'impatient',
+        isSpeaking: true,
+        side: 'center',
+      },
+    ]);
+
+    // Consistent 2-character left/right stage across turns with dimmed listener
+    expect(resolvePanelStage(beat11, 1)).toEqual([
+      {
+        characterId: 'nonna-rosa',
+        mood: 'neutral',
+        isSpeaking: false,
+        side: 'left',
+      },
+      {
+        characterId: 'marco-il-postino',
+        mood: 'neutral',
+        isSpeaking: true,
+        side: 'right',
+      },
+    ]);
+    expect(resolvePanelStage(beat11, 2)).toEqual([
+      {
+        characterId: 'nonna-rosa',
+        mood: 'happy',
+        isSpeaking: true,
+        side: 'left',
+      },
+      {
+        characterId: 'marco-il-postino',
+        mood: 'happy',
+        isSpeaking: false,
+        side: 'right',
+      },
+    ]);
+
+    const beat13 = COMIC_BEATS_BY_ID['comic-1-3']!;
+    expect(resolvePanelStage(beat13, 0)).toEqual([
+      {
+        characterId: 'la-sindaca-bernardi',
+        mood: 'impatient',
+        isSpeaking: true,
+        side: 'left',
+      },
+      {
+        characterId: 'nonna-rosa',
+        mood: 'neutral',
+        isSpeaking: false,
+        side: 'right',
+      },
+    ]);
+    expect(resolvePanelStage(beat13, 1)).toEqual([
+      {
+        characterId: 'la-sindaca-bernardi',
+        mood: 'impatient',
+        isSpeaking: false,
+        side: 'left',
+      },
+      {
+        characterId: 'nonna-rosa',
+        mood: 'happy',
+        isSpeaking: true,
+        side: 'right',
+      },
+    ]);
+
+    // Fallback staging on Ch. 3-8 beats without explicit stageCast
+    const beat31 = COMIC_BEATS_BY_ID['comic-3-1']!;
+    expect(resolvePanelStage(beat31, 0)).toEqual([
+      {
+        characterId: 'elena-la-viaggiatrice',
+        mood: 'neutral',
+        isSpeaking: true,
+        side: 'left',
+      },
+      {
+        characterId: 'la-sindaca-bernardi',
+        mood: 'neutral',
+        isSpeaking: false,
+        side: 'right',
+      },
+    ]);
+    expect(resolvePanelStage(beat31, 1)).toEqual([
+      {
+        characterId: 'elena-la-viaggiatrice',
+        mood: 'neutral',
+        isSpeaking: false,
+        side: 'left',
+      },
+      {
+        characterId: 'la-sindaca-bernardi',
+        mood: 'impatient',
+        isSpeaking: true,
+        side: 'right',
+      },
+    ]);
+
+    // Deterministic audio source paths
+    expect(buildComicAudioSrc('comic-1-1', 'p1', 'narrator')).toBe(
+      '/audio/comics/comic-1-1_p1_narrator.mp3',
+    );
+    expect(buildComicAudioSrc('comic-1-1', 'p1', 'narrator', true)).toBe(
+      '/audio/comics/comic-1-1_p1_narrator_slow.mp3',
+    );
+    expect(buildComicAudioSrc('comic-2-16', 'p3', 'line')).toBe(
+      '/audio/comics/comic-2-16_p3_line.mp3',
+    );
+    expect(buildComicAudioSrc('comic-2-16', 'p3', 'line', true)).toBe(
+      '/audio/comics/comic-2-16_p3_line_slow.mp3',
+    );
+
+    // Every Chapter 1 & 2 panel has normal + slow MP3 assets on disk
+    const publicRoot = resolve(import.meta.dir, '../../../public');
+    for (const beat of COMIC_BEATS.filter((b) => b.chapterId <= 2)) {
+      for (const panel of beat.panels) {
+        const linePath = resolve(
+          publicRoot,
+          buildComicAudioSrc(beat.id, panel.id, 'line', false).slice(1),
+        );
+        const lineSlowPath = resolve(
+          publicRoot,
+          buildComicAudioSrc(beat.id, panel.id, 'line', true).slice(1),
+        );
+        expect(existsSync(linePath)).toBe(true);
+        expect(existsSync(lineSlowPath)).toBe(true);
+
+        if (panel.narratorIt) {
+          const narrPath = resolve(
+            publicRoot,
+            buildComicAudioSrc(beat.id, panel.id, 'narrator', false).slice(1),
+          );
+          const narrSlowPath = resolve(
+            publicRoot,
+            buildComicAudioSrc(beat.id, panel.id, 'narrator', true).slice(1),
+          );
+          expect(existsSync(narrPath)).toBe(true);
+          expect(existsSync(narrSlowPath)).toBe(true);
+        }
+      }
+    }
+
+    // Store vignette pre-shift & replay lifecycle
+    useGameStore.setState({
+      stallOpened: true,
+      pendingComicBeatId: null,
+      pendingPostComicAction: null,
+      replayingComicBeatId: null,
+      modalPaused: false,
+      profile: {
+        ...DEFAULT_PROFILE,
+        seenComicBeatIds: [],
+      },
+    });
+
+    useGameStore.getState().startShift(1);
+    let st = useGameStore.getState();
+    expect(st.pendingComicBeatId).toBe('comic-1-1');
+    expect(st.pendingPostComicAction).toBe('start-shift');
+    expect(st.modalPaused).toBe(true);
+
+    useGameStore.getState().dismissComicBeat();
+    st = useGameStore.getState();
+    expect(st.pendingComicBeatId).toBeNull();
+    expect(st.modalPaused).toBe(false);
+    expect(st.profile.seenComicBeatIds).toContain('comic-1-1');
+
+    useGameStore.getState().openComicBeatReplay('comic-1-1');
+    expect(useGameStore.getState().replayingComicBeatId).toBe('comic-1-1');
+    useGameStore.getState().closeComicBeatReplay();
+    expect(useGameStore.getState().replayingComicBeatId).toBeNull();
   });
 });
 

@@ -5,10 +5,11 @@ interface PaperDollSvgProps {
   appearance: CustomerAppearance;
   mood: 'neutral' | 'happy' | 'surprised' | 'sad';
   isDropHighlighted?: boolean;
-  size?: 'lg' | 'md' | 'sm' | 'compact';
+  size?: 'stage' | 'lg' | 'md' | 'sm' | 'compact';
 }
 
 const SIZE_CLASSES: Record<NonNullable<PaperDollSvgProps['size']>, string> = {
+  stage: 'w-[clamp(134px,35vw,166px)] h-[clamp(140px,22dvh,176px)]',
   lg: 'w-[clamp(96px,26vw,118px)] h-[clamp(102px,14dvh,128px)]',
   md: 'w-[clamp(86px,23vw,106px)] h-[clamp(92px,12.5dvh,114px)]',
   sm: 'w-[clamp(74px,21vw,94px)] h-[clamp(80px,11dvh,102px)]',

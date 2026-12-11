@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.2.3",
-  "releaseNotes": "Restore playback iOS audioSession type so game audio bypasses the Silent switch.",
+  "version": "0.3.0",
+  "releaseNotes": "Add interactive story vignettes with Italian voiceovers for Chapters 1-2.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,6 +18,7 @@
     "assets:photos": "python3 scripts/fetch-photos.py",
     "assets:dictionary": "python3 scripts/build-dictionary.py",
     "assets:tts": ".venv/bin/python scripts/generate-tts.py",
+    "assets:comics-tts": ".venv/bin/python scripts/generate-comics-tts.py",
     "assets:preview": "python3 scripts/preview-sketches.py"
   },
   "dependencies": {

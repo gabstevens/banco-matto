@@ -10,10 +10,11 @@ interface CharacterPortraitProps {
   mood: 'neutral' | 'happy' | 'surprised' | 'sad';
   isVipAudioOnly?: boolean;
   isDropHighlighted?: boolean;
-  size?: 'lg' | 'md' | 'sm' | 'compact';
+  size?: 'stage' | 'lg' | 'md' | 'sm' | 'compact';
 }
 
 const PORTRAIT_SIZE_CLASSES: Record<NonNullable<CharacterPortraitProps['size']>, string> = {
+  stage: 'w-[clamp(142px,37vw,176px)] h-[clamp(142px,22.5dvh,180px)]',
   lg: 'w-[clamp(104px,28vw,128px)] h-[clamp(104px,14.5dvh,128px)]',
   md: 'w-[clamp(90px,24vw,112px)] h-[clamp(90px,13dvh,112px)]',
   sm: 'w-[clamp(78px,22vw,98px)] h-[clamp(78px,11.5dvh,98px)]',
@@ -96,9 +97,11 @@ export function CharacterPortrait({
     >
       <div
         className={`relative flex items-end justify-center ${
-          isCouple && size !== 'compact'
-            ? 'w-[clamp(112px,30vw,144px)] h-[clamp(96px,13.5dvh,120px)]'
-            : PORTRAIT_SIZE_CLASSES[size]
+          isCouple && size === 'stage'
+            ? 'w-[clamp(178px,48vw,224px)] h-[clamp(138px,21dvh,174px)]'
+            : isCouple && size !== 'compact'
+              ? 'w-[clamp(112px,30vw,144px)] h-[clamp(96px,13.5dvh,120px)]'
+              : PORTRAIT_SIZE_CLASSES[size]
         }`}
       >
         <AssetImage

@@ -2207,6 +2207,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   startShift: (shiftNumber, options) => {
+    soundEngine.unlock();
     const state = get();
     const clampedShift = Math.max(1, Math.min(160, shiftNumber));
     const shiftCfg = getShiftByGlobalIndex(clampedShift);
@@ -2572,6 +2573,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   dismissComicBeat: () => {
+    soundEngine.stopVoice();
     const state = get();
     const beatId = state.pendingComicBeatId;
     if (!beatId) return;
@@ -2606,11 +2608,13 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   openComicBeatReplay: (beatId) => {
     if (!COMIC_BEATS_BY_ID[beatId]) return;
+    soundEngine.unlock();
     soundEngine.playPickup();
     set({ replayingComicBeatId: beatId });
   },
 
   closeComicBeatReplay: () => {
+    soundEngine.stopVoice();
     set({ replayingComicBeatId: null });
   },
 }));

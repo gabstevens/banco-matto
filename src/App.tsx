@@ -17,6 +17,7 @@ import { DictionaryView } from './components/views/DictionaryView';
 import { MapView } from './components/views/MapView';
 import { SettingsView } from './components/views/SettingsView';
 import { getShiftByGlobalIndex } from './data/campaign';
+import { COMIC_BEATS_BY_ID } from './data/comics';
 import {
   getPiazzaForChapter,
   isPiazzaUnlockedForProfile,
@@ -67,6 +68,7 @@ export function App() {
     servedCountToday,
     walkedOffCountToday,
     pendingComicBeatId,
+    pendingPostComicAction,
     replayingComicBeatId,
     combo,
     coinsEarnedToday,
@@ -419,6 +421,17 @@ export function App() {
       : basePiazzaDecorations;
   const activeComicBeatId = pendingComicBeatId ?? replayingComicBeatId;
   const isReplayingComic = Boolean(!pendingComicBeatId && replayingComicBeatId);
+  const activeComicBeat = activeComicBeatId
+    ? COMIC_BEATS_BY_ID[activeComicBeatId]
+    : undefined;
+  const activeComicPiazzaId = activeComicBeat
+    ? getPiazzaForChapter(activeComicBeat.chapterId).id
+    : undefined;
+  const comicMode = isReplayingComic
+    ? 'replay'
+    : pendingPostComicAction === 'show-summary'
+      ? 'post-shift'
+      : 'pre-shift';
 
   const updateBannerEl = showBanner ? (
     <UpdateBanner
@@ -725,10 +738,17 @@ export function App() {
         onExitToMap={handleExitToMap}
       />
 
-      {/* 2-Panel A1 Italian Comic Beat (Live or Postcard Replay) */}
+      {/* Story Vignette (Live Pre/Post-Shift or Replay) */}
       <ComicBeatModal
         beatId={activeComicBeatId}
-        isReplay={isReplayingComic}
+        mode={comicMode}
+        equippedPiazzaDecorations={
+          activeComicPiazzaId
+            ? profile.equippedPiazzaDecorations?.[activeComicPiazzaId]
+            : undefined
+        }
+        muted={muted}
+        onToggleMute={toggleMute}
         onDismiss={isReplayingComic ? closeComicBeatReplay : dismissComicBeat}
       />
 

@@ -18,6 +18,7 @@ import {
   getShiftByGlobalIndex,
 } from '../../data/campaign';
 import { CAST_BY_ID } from '../../data/cast';
+import { COMIC_BEATS_BY_ID } from '../../data/comics';
 import { ECONOMY_CONFIG } from '../../data/economyConfig';
 import {
   getEffectiveMaxUnlockedShift,
@@ -418,13 +419,34 @@ export function MapView({
                     ? `+${shift.newNounQuota + shift.newAdjectives.length + shift.newQuantities.length + shift.newInfinitives.length} new`
                     : null;
 
+                const beat = shift.comicBeatId
+                  ? COMIC_BEATS_BY_ID[shift.comicBeatId]
+                  : undefined;
+                const canWatchStory = Boolean(
+                  beat &&
+                    unlocked &&
+                    (beat.kind !== 'finale' ||
+                      stars > 0 ||
+                      profile.seenComicBeatIds.includes(beat.id)),
+                );
+                const hasSeenStory = Boolean(
+                  beat && profile.seenComicBeatIds.includes(beat.id),
+                );
+
                 return (
-                  <div key={shift.globalIndex} className={`relative ${indentClass}`}>
+                  <div
+                    key={shift.globalIndex}
+                    className={`relative ${indentClass} ${
+                      canWatchStory ? 'flex items-stretch gap-1.5' : ''
+                    }`}
+                  >
                     <button
                       type="button"
                       disabled={!unlocked}
                       onClick={() => onStartShift(shift.globalIndex)}
-                      className={`w-full text-left rounded-2xl border-2 p-2.5 flex items-center justify-between gap-2.5 transition-transform active:scale-[0.98] ${
+                      className={`${
+                        canWatchStory ? 'flex-1 min-w-0' : 'w-full'
+                      } text-left rounded-2xl border-2 p-2.5 flex items-center justify-between gap-2.5 transition-transform active:scale-[0.98] ${
                         !unlocked
                           ? 'bg-[#EFE4D2]/80 border-[#CBB69D] opacity-75'
                           : isCurrent || isFrontier
@@ -492,7 +514,7 @@ export function MapView({
                               </span>
                             )}
 
-                            {shift.comicBeatId && (
+                            {shift.comicBeatId && !canWatchStory && (
                               <span
                                 className="inline-flex items-center rounded-full bg-[#FBE6EC] text-[#9A3E2B] px-1.5 py-0 text-[9.5px] font-extrabold"
                                 title="Story beat"
@@ -529,6 +551,27 @@ export function MapView({
                         )}
                       </div>
                     </button>
+
+                    {canWatchStory && beat && (
+                      <button
+                        type="button"
+                        onClick={() => onReplayComicBeat(beat.id)}
+                        className="relative w-12 shrink-0 rounded-2xl border-2 border-[#3B2316] bg-[#FFF5DF] hover:bg-[#FFE9B8] flex flex-col items-center justify-center gap-0.5 shadow-sm active:scale-95 transition-transform"
+                        aria-label={`Watch story vignette: ${beat.titleEn}`}
+                        title={`Story: ${beat.titleEn}`}
+                      >
+                        {!hasSeenStory && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E2A83E] border border-[#3B2316]"
+                          />
+                        )}
+                        <BookOpen className="w-4 h-4 text-[#C45D3E]" aria-hidden="true" />
+                        <span className="text-[9px] font-black uppercase tracking-tight text-[#3B2316]">
+                          Story
+                        </span>
+                      </button>
+                    )}
                   </div>
                 );
               })}

@@ -1,9 +1,13 @@
 import type { PortraitMood } from './cast';
 
 export interface ComicPanelSpec {
+  id: string;
   speakerId: string;
   speakerNameIt: string;
   mood: PortraitMood;
+  solo?: boolean;
+  listenerId?: string;
+  listenerMood?: PortraitMood;
   narratorIt?: string;
   narratorEn?: string;
   italianLine: string;
@@ -17,7 +21,119 @@ export interface ComicBeatSpec {
   kind: 'start' | 'turn' | 'finale';
   titleIt: string;
   titleEn: string;
-  panels: [ComicPanelSpec, ComicPanelSpec];
+  stageCast?: [string, string?];
+  panels: ComicPanelSpec[];
+}
+
+export interface PanelStageSlot {
+  characterId: string;
+  mood: PortraitMood;
+  isSpeaking: boolean;
+  side: 'left' | 'right' | 'center';
+}
+
+export function resolvePanelStage(
+  beat: ComicBeatSpec,
+  panelIndex: number,
+): PanelStageSlot[] {
+  const panel = beat.panels[panelIndex];
+  if (!panel) return [];
+  if (panel.solo) {
+    return [
+      {
+        characterId: panel.speakerId,
+        mood: panel.mood,
+        isSpeaking: true,
+        side: 'center',
+      },
+    ];
+  }
+
+  let leftId: string | undefined;
+  let rightId: string | undefined;
+
+  if (beat.stageCast && beat.stageCast.length > 0) {
+    leftId = beat.stageCast[0];
+    rightId = beat.stageCast[1];
+  } else {
+    const distinct: string[] = [];
+    for (const p of beat.panels) {
+      if (!distinct.includes(p.speakerId)) {
+        distinct.push(p.speakerId);
+        if (distinct.length === 2) break;
+      }
+      if (p.listenerId && !distinct.includes(p.listenerId)) {
+        distinct.push(p.listenerId);
+        if (distinct.length === 2) break;
+      }
+    }
+    leftId = distinct[0];
+    rightId = distinct[1];
+  }
+
+  if (!leftId) {
+    leftId = panel.speakerId;
+  }
+
+  const validListener =
+    panel.listenerId && panel.listenerId !== panel.speakerId
+      ? panel.listenerId
+      : undefined;
+
+  if (!rightId) {
+    rightId = validListener && validListener !== leftId ? validListener : undefined;
+  }
+
+  if (!rightId) {
+    return [
+      {
+        characterId: panel.speakerId,
+        mood: panel.mood,
+        isSpeaking: true,
+        side: 'center',
+      },
+    ];
+  }
+
+  if (panel.speakerId !== leftId && panel.speakerId !== rightId) {
+    leftId = panel.speakerId;
+    rightId = validListener ?? rightId;
+  }
+
+  if (validListener) {
+    if (panel.speakerId === leftId && validListener !== rightId) {
+      rightId = validListener;
+    } else if (panel.speakerId === rightId && validListener !== leftId) {
+      leftId = validListener;
+    }
+  }
+
+  const listenerMood = panel.listenerMood ?? 'neutral';
+  const speakerOnLeft = panel.speakerId === leftId;
+
+  return [
+    {
+      characterId: leftId,
+      mood: speakerOnLeft ? panel.mood : listenerMood,
+      isSpeaking: speakerOnLeft,
+      side: 'left',
+    },
+    {
+      characterId: rightId,
+      mood: speakerOnLeft ? listenerMood : panel.mood,
+      isSpeaking: !speakerOnLeft,
+      side: 'right',
+    },
+  ];
+}
+
+export function buildComicAudioSrc(
+  beatId: string,
+  panelId: string,
+  part: 'narrator' | 'line',
+  slow = false,
+): string {
+  return `/audio/comics/${beatId}_${panelId}_${part}${slow ? '_slow' : ''}.mp3`;
 }
 
 export const COMIC_BEATS: ComicBeatSpec[] = [
@@ -29,22 +145,41 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     kind: 'start',
     titleIt: 'Il Risveglio della Piazza',
     titleEn: 'The Piazza Wakes Up',
+    stageCast: ['nonna-rosa', 'marco-il-postino'],
     panels: [
       {
+        id: 'p1',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'impatient',
+        solo: true,
         narratorIt: 'Mattina in Piazza del Sole…',
         narratorEn: 'Morning in Piazza del Sole…',
-        italianLine: 'Un banco nuovo? Vediamo se sai fare un buon caffè!',
-        englishTranslation: "A new stall? Let's see if you know how to make a good coffee!",
+        italianLine: 'Un banco nuovo? Hmm… vediamo se sai fare un buon caffè!',
+        englishTranslation:
+          "A new stall? Hmm… let's see if you know how to make a good coffee!",
       },
       {
+        id: 'p2',
         speakerId: 'marco-il-postino',
         speakerNameIt: 'Marco il Postino',
         mood: 'neutral',
-        italianLine: 'Buongiorno! Ho fame… pane e acqua per iniziare, per favore!',
-        englishTranslation: 'Good morning! I am hungry… bread and water to start, please!',
+        listenerMood: 'neutral',
+        italianLine:
+          'Buongiorno! Che profumo! Ho fame… pane, acqua e un caffè per iniziare, per favore!',
+        englishTranslation:
+          "Good morning! What a lovely aroma! I'm hungry… bread, water, and a coffee to start, please!",
+      },
+      {
+        id: 'p3',
+        speakerId: 'nonna-rosa',
+        speakerNameIt: 'Nonna Rosa',
+        mood: 'happy',
+        listenerMood: 'happy',
+        italianLine:
+          'Ascolta bene i clienti e prepara i pacchi: la piazza si sta svegliando!',
+        englishTranslation:
+          'Listen carefully to the customers and wrap the parcels: the square is waking up!',
       },
     ],
   },
@@ -55,20 +190,41 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     kind: 'turn',
     titleIt: 'I Timbri della Sindaca',
     titleEn: "The Mayor's Stamps",
+    stageCast: ['la-sindaca-bernardi', 'nonna-rosa'],
     panels: [
       {
+        id: 'p1',
         speakerId: 'la-sindaca-bernardi',
         speakerNameIt: 'La Sindaca Bernardi',
         mood: 'impatient',
-        italianLine: 'Emergenza! Voglio una mela rossa e un grande tavolo, subito!',
-        englishTranslation: 'Emergency! I want a red apple and a big table, right now!',
+        listenerMood: 'neutral',
+        narratorIt: 'Arriva la Sindaca di corsa…',
+        narratorEn: 'The Mayor rushes over…',
+        italianLine:
+          'Emergenza in comune! Voglio una mela rossa e un grande tavolo, subito!',
+        englishTranslation:
+          'Emergency at town hall! I want a red apple and a big table, right now!',
       },
       {
+        id: 'p2',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
-        italianLine: 'Usa i timbri a destra e libera un secondo posto sul banco!',
-        englishTranslation: 'Use the stamps on the right and clear a second spot on the counter!',
+        listenerMood: 'impatient',
+        italianLine: 'Calma, Sindaca! Ecco i timbri dei colori e delle misure a destra.',
+        englishTranslation:
+          'Easy, Mayor! Here are the color and size stamps on the right.',
+      },
+      {
+        id: 'p3',
+        speakerId: 'nonna-rosa',
+        speakerNameIt: 'Nonna Rosa',
+        mood: 'happy',
+        listenerMood: 'happy',
+        italianLine:
+          'E abbiamo liberato un secondo posto sul banco: ora puoi preparare due ordini!',
+        englishTranslation:
+          'And we cleared a second spot on the counter: now you can prepare two orders!',
       },
     ],
   },
@@ -79,22 +235,41 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     kind: 'finale',
     titleIt: 'Benvenuto in Piazza!',
     titleEn: 'Welcome to the Square!',
+    stageCast: ['nonna-rosa', 'marco-il-postino'],
     panels: [
       {
+        id: 'p1',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
+        listenerMood: 'happy',
         narratorIt: 'Suonano le campane di mezzogiorno…',
-        narratorEn: 'The noon bells chime…',
-        italianLine: 'Bravissimo! Ecco la campanella del mattino per il tuo banco!',
-        englishTranslation: 'Well done! Here is the morning bell for your stall!',
+        narratorEn: 'The noon bells chime across the square…',
+        italianLine: 'Bravissimo! Il tuo caffè è perfetto e tutta la piazza sorride!',
+        englishTranslation:
+          'Well done! Your coffee is perfect and the whole square is smiling!',
       },
       {
+        id: 'p2',
+        speakerId: 'nonna-rosa',
+        speakerNameIt: 'Nonna Rosa',
+        mood: 'happy',
+        listenerMood: 'happy',
+        italianLine:
+          'Ecco la campanella del mattino: adesso sei davvero parte di Piazza del Sole!',
+        englishTranslation:
+          'Here is the morning bell: now you are truly part of Piazza del Sole!',
+      },
+      {
+        id: 'p3',
         speakerId: 'marco-il-postino',
         speakerNameIt: 'Marco il Postino',
         mood: 'happy',
-        italianLine: 'Evviva! Adesso tutti parlano del Banco Matto!',
-        englishTranslation: 'Hooray! Now everyone is talking about Banco Matto!',
+        listenerMood: 'happy',
+        italianLine:
+          'Evviva! Ho già portato lettere ovunque: tutti parlano del Banco Matto!',
+        englishTranslation:
+          "Hooray! I've already delivered letters everywhere: everyone is talking about Banco Matto!",
       },
     ],
   },
@@ -107,22 +282,42 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     kind: 'start',
     titleIt: 'Arriva il Circo!',
     titleEn: 'The Circus Arrives!',
+    stageCast: ['capitana-tonia', 'beppe-e-pippo'],
     panels: [
       {
+        id: 'p1',
         speakerId: 'capitana-tonia',
         speakerNameIt: 'Capitana Tonia',
         mood: 'impatient',
+        solo: true,
         narratorIt: 'Fuori dal paese, sul Prato del Tendone…',
         narratorEn: 'Outside town, on the Big-Top Meadow…',
-        italianLine: 'Aiuto! Abbiamo perso tutto prima dello spettacolo!',
-        englishTranslation: 'Help! We lost everything before the show!',
+        italianLine:
+          'Aiuto! Siamo arrivati adesso e abbiamo perso tutto prima dello spettacolo!',
+        englishTranslation:
+          'Help! We just arrived and lost everything before the show!',
       },
       {
+        id: 'p2',
         speakerId: 'beppe-e-pippo',
         speakerNameIt: 'Beppe & Pippo',
+        mood: 'happy',
+        listenerMood: 'impatient',
+        italianLine:
+          'Niente paura, Capitana! Pippo e io conosciamo il miglior banco del paese!',
+        englishTranslation:
+          'No fear, Captain! Pippo and I know the best stall in town!',
+      },
+      {
+        id: 'p3',
+        speakerId: 'capitana-tonia',
+        speakerNameIt: 'Capitana Tonia',
         mood: 'neutral',
-        italianLine: 'Niente paura, Capitana! Questo banco trova sempre tutto!',
-        englishTranslation: 'No fear, Captain! This stall always finds everything!',
+        listenerMood: 'happy',
+        italianLine:
+          'Davvero? Allora presto: i miei artisti hanno bisogno di tutto, blu e freddo compreso!',
+        englishTranslation:
+          'Really? Then quick: my performers need everything, blue and cold included!',
       },
     ],
   },
@@ -133,20 +328,37 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     kind: 'turn',
     titleIt: 'Vento sul Prato',
     titleEn: 'Wind on the Meadow',
+    stageCast: ['capitana-tonia', 'la-sindaca-bernardi'],
     panels: [
       {
+        id: 'p1',
         speakerId: 'capitana-tonia',
         speakerNameIt: 'Capitana Tonia',
         mood: 'impatient',
-        italianLine: 'Oh no! Il vento forte ha rotto le cose del circo!',
-        englishTranslation: 'Oh no! The strong wind broke the circus gear!',
+        listenerMood: 'neutral',
+        narratorIt: 'Un vento forte soffia tra i tendoni…',
+        narratorEn: 'A strong gust sweeps across the tents…',
+        italianLine: 'Oh no! Il vento ha rotto metà degli oggetti del circo!',
+        englishTranslation: 'Oh no! The wind broke half the circus gear!',
       },
       {
+        id: 'p2',
         speakerId: 'la-sindaca-bernardi',
         speakerNameIt: 'La Sindaca Bernardi',
-        mood: 'neutral',
-        italianLine: 'Ordiniamo tutto nuovo prima delle prove di stasera!',
-        englishTranslation: "Let's order everything new before tonight's rehearsal!",
+        mood: 'impatient',
+        listenerMood: 'impatient',
+        italianLine: 'Niente panico! Controllo subito la lista delle emergenze!',
+        englishTranslation: "Don't panic! I'm checking the emergency list right away!",
+      },
+      {
+        id: 'p3',
+        speakerId: 'la-sindaca-bernardi',
+        speakerNameIt: 'La Sindaca Bernardi',
+        mood: 'happy',
+        listenerMood: 'neutral',
+        italianLine: 'Ordiniamo tutto nuovo al Banco Matto prima delle prove di stasera!',
+        englishTranslation:
+          "Let's order everything new at Banco Matto before tonight's rehearsal!",
       },
     ],
   },
@@ -157,20 +369,40 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     kind: 'turn',
     titleIt: 'I Buoni Azione',
     titleEn: 'Action Tickets',
+    stageCast: ['capitana-tonia', 'nonna-rosa'],
     panels: [
       {
+        id: 'p1',
         speakerId: 'capitana-tonia',
         speakerNameIt: 'Capitana Tonia',
         mood: 'impatient',
-        italianLine: 'I miei acrobati sono stanchi! Voglio dormire! Voglio mangiare!',
-        englishTranslation: 'My acrobats are tired! I want to sleep! I want to eat!',
+        listenerMood: 'neutral',
+        narratorIt: 'Dopo ore di prove acrobatiche…',
+        narratorEn: 'After hours of acrobatic rehearsals…',
+        italianLine:
+          'I miei acrobati sono stanchi! Gridano solo: voglio dormire, voglio mangiare!',
+        englishTranslation:
+          'My acrobats are exhausted! They only shout: I want to sleep, I want to eat!',
       },
       {
+        id: 'p2',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
-        italianLine: 'Ecco i Buoni Azione! Un timbro solo, veloce e senza numeri!',
-        englishTranslation: 'Here are the Action Tickets! One single stamp, fast and with no numbers!',
+        listenerMood: 'neutral',
+        italianLine: 'Ho l’idea giusta: ecco i Buoni Azione del mercato!',
+        englishTranslation: "I have just the idea: here are the market's Action Tickets!",
+      },
+      {
+        id: 'p3',
+        speakerId: 'nonna-rosa',
+        speakerNameIt: 'Nonna Rosa',
+        mood: 'happy',
+        listenerMood: 'happy',
+        italianLine:
+          'Un biglietto solo, veloce e senza numeri né colori: basta impacchettarlo e consegnarlo!',
+        englishTranslation:
+          'One single ticket, fast and with no numbers or colors: just wrap it up and hand it over!',
       },
     ],
   },
@@ -181,20 +413,36 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     kind: 'finale',
     titleIt: 'Grande Spettacolo!',
     titleEn: 'Opening Night Triumph!',
+    stageCast: ['capitana-tonia', 'beppe-e-pippo'],
     panels: [
       {
+        id: 'p1',
         speakerId: 'capitana-tonia',
         speakerNameIt: 'Capitana Tonia',
         mood: 'happy',
-        italianLine: 'Che trionfo sotto il tendone! Questo birillo è per te!',
-        englishTranslation: 'What a triumph under the big top! This juggling pin is for you!',
+        listenerMood: 'happy',
+        narratorIt: 'Sotto le luci del tendone, gli applausi esplodono…',
+        narratorEn: 'Under the big-top lights, applause erupts…',
+        italianLine: 'Che trionfo! Lo spettacolo è stato magico grazie al tuo Banco!',
+        englishTranslation: 'What a triumph! The show was magical thanks to your Banco!',
       },
       {
+        id: 'p2',
+        speakerId: 'capitana-tonia',
+        speakerNameIt: 'Capitana Tonia',
+        mood: 'happy',
+        listenerMood: 'happy',
+        italianLine: 'Tieni questo birillo da giocoliere come ricordo del nostro circo!',
+        englishTranslation: 'Keep this juggling pin as a souvenir of our circus!',
+      },
+      {
+        id: 'p3',
         speakerId: 'beppe-e-pippo',
         speakerNameIt: 'Beppe & Pippo',
         mood: 'happy',
-        italianLine: 'Bravo! Anche Pippo applaude!',
-        englishTranslation: 'Bravo! Even Pippo is applauding!',
+        listenerMood: 'happy',
+        italianLine: 'Bravo! Senti? Anche Pippo abbaia e applaude!',
+        englishTranslation: 'Bravo! Hear that? Even Pippo is barking and applauding!',
       },
     ],
   },
@@ -209,6 +457,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Night Train',
     panels: [
       {
+        id: 'p1',
         speakerId: 'elena-la-viaggiatrice',
         speakerNameIt: 'Elena la Viaggiatrice',
         mood: 'neutral',
@@ -218,6 +467,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Good morning. I am looking for an old book and a black suitcase.',
       },
       {
+        id: 'p2',
         speakerId: 'la-sindaca-bernardi',
         speakerNameIt: 'La Sindaca Bernardi',
         mood: 'impatient',
@@ -235,6 +485,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Mysterious Errands',
     panels: [
       {
+        id: 'p1',
         speakerId: 'elena-la-viaggiatrice',
         speakerNameIt: 'Elena la Viaggiatrice',
         mood: 'neutral',
@@ -242,6 +493,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Today I would like two things together: an old key and a cup!',
       },
       {
+        id: 'p2',
         speakerId: 'la-professoressa-conti',
         speakerNameIt: 'La Professoressa Conti',
         mood: 'neutral',
@@ -259,6 +511,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Under the Awning',
     panels: [
       {
+        id: 'p1',
         speakerId: 'marco-il-postino',
         speakerNameIt: 'Marco il Postino',
         mood: 'impatient',
@@ -266,6 +519,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'It is raining! Is the station door open or closed?',
       },
       {
+        id: 'p2',
         speakerId: 'elena-la-viaggiatrice',
         speakerNameIt: 'Elena la Viaggiatrice',
         mood: 'happy',
@@ -283,6 +537,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Italy’s Top Guidebook',
     panels: [
       {
+        id: 'p1',
         speakerId: 'elena-la-viaggiatrice',
         speakerNameIt: 'Elena la Viaggiatrice',
         mood: 'happy',
@@ -290,6 +545,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'I write the most famous guidebook in Italy: your Banco is in first place!',
       },
       {
+        id: 'p2',
         speakerId: 'la-sindaca-bernardi',
         speakerNameIt: 'La Sindaca Bernardi',
         mood: 'happy',
@@ -309,6 +565,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Lost Recipes',
     panels: [
       {
+        id: 'p1',
         speakerId: 'chef-lorenza',
         speakerNameIt: 'Chef Lorenza',
         mood: 'impatient',
@@ -318,6 +575,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Disaster! My recipe notebook fell into the fountain!',
       },
       {
+        id: 'p2',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'neutral',
@@ -335,6 +593,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Secret Sauce',
     panels: [
       {
+        id: 'p1',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'impatient',
@@ -342,6 +601,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'My recipe is secret! I am not telling it to anyone!',
       },
       {
+        id: 'p2',
         speakerId: 'chef-lorenza',
         speakerNameIt: 'Chef Lorenza',
         mood: 'happy',
@@ -359,6 +619,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Dessert Emergency!',
     panels: [
       {
+        id: 'p1',
         speakerId: 'beppe-e-pippo',
         speakerNameIt: 'Beppe & Pippo',
         mood: 'impatient',
@@ -366,6 +627,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Sorry! Pippo jumped onto the cake table!',
       },
       {
+        id: 'p2',
         speakerId: 'chef-lorenza',
         speakerNameIt: 'Chef Lorenza',
         mood: 'neutral',
@@ -383,6 +645,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Signature Feast',
     panels: [
       {
+        id: 'p1',
         speakerId: 'chef-lorenza',
         speakerNameIt: 'Chef Lorenza',
         mood: 'happy',
@@ -390,6 +653,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'The feast is a hit! My new dish is named Banco Matto!',
       },
       {
+        id: 'p2',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
@@ -409,6 +673,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Sudden Storm',
     panels: [
       {
+        id: 'p1',
         speakerId: 'zia-marta',
         speakerNameIt: 'Zia Marta',
         mood: 'happy',
@@ -418,6 +683,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'No rain today! I guarantee only warm sunshine!',
       },
       {
+        id: 'p2',
         speakerId: 'marco-il-postino',
         speakerNameIt: 'Marco il Postino',
         mood: 'impatient',
@@ -437,6 +703,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Gale-Force Wind',
     panels: [
       {
+        id: 'p1',
         speakerId: 'zia-marta',
         speakerNameIt: 'Zia Marta',
         mood: 'impatient',
@@ -444,6 +711,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'The wind broke my weather vane! It is too heavy!',
       },
       {
+        id: 'p2',
         speakerId: 'la-sindaca-bernardi',
         speakerNameIt: 'La Sindaca Bernardi',
         mood: 'neutral',
@@ -461,6 +729,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Deep Puddle',
     panels: [
       {
+        id: 'p1',
         speakerId: 'marco-il-postino',
         speakerNameIt: 'Marco il Postino',
         mood: 'impatient',
@@ -468,6 +737,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Look at my shoes: they are dirty with mud!',
       },
       {
+        id: 'p2',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
@@ -485,6 +755,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Double Rainbow',
     panels: [
       {
+        id: 'p1',
         speakerId: 'zia-marta',
         speakerNameIt: 'Zia Marta',
         mood: 'happy',
@@ -492,6 +763,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Look at the sky: a double rainbow! Here is my barometer!',
       },
       {
+        id: 'p2',
         speakerId: 'marco-il-postino',
         speakerNameIt: 'Marco il Postino',
         mood: 'happy',
@@ -511,6 +783,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Down at the Harbor',
     panels: [
       {
+        id: 'p1',
         speakerId: 'capitan-salvo',
         speakerNameIt: 'Capitan Salvo',
         mood: 'neutral',
@@ -520,6 +793,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Welcome to the harbor! My parrot checks every order!',
       },
       {
+        id: 'p2',
         speakerId: 'la-professoressa-conti',
         speakerNameIt: 'La Professoressa Conti',
         mood: 'happy',
@@ -537,6 +811,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Green Thief',
     panels: [
       {
+        id: 'p1',
         speakerId: 'la-sindaca-bernardi',
         speakerNameIt: 'La Sindaca Bernardi',
         mood: 'impatient',
@@ -544,6 +819,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'The parrot took the regatta whistle! It is too high up!',
       },
       {
+        id: 'p2',
         speakerId: 'capitan-salvo',
         speakerNameIt: 'Capitan Salvo',
         mood: 'happy',
@@ -561,6 +837,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Sea Fog on the Pier',
     panels: [
       {
+        id: 'p1',
         speakerId: 'capitan-salvo',
         speakerNameIt: 'Capitan Salvo',
         mood: 'neutral',
@@ -568,6 +845,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'So much fog! Is the lighthouse far or near?',
       },
       {
+        id: 'p2',
         speakerId: 'la-professoressa-conti',
         speakerNameIt: 'La Professoressa Conti',
         mood: 'neutral',
@@ -585,6 +863,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Christening the Boat',
     panels: [
       {
+        id: 'p1',
         speakerId: 'capitan-salvo',
         speakerNameIt: 'Capitan Salvo',
         mood: 'happy',
@@ -592,6 +871,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Victory! My boat is named “Il Banco Matto”! Keep this carved boat!',
       },
       {
+        id: 'p2',
         speakerId: 'beppe-e-pippo',
         speakerNameIt: 'Beppe & Pippo',
         mood: 'happy',
@@ -611,6 +891,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Wedding Emergency',
     panels: [
       {
+        id: 'p1',
         speakerId: 'sofia-e-luca',
         speakerNameIt: 'Sofia & Luca',
         mood: 'impatient',
@@ -620,6 +901,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Help! Our wedding planner is stuck in Florence on the train!',
       },
       {
+        id: 'p2',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
@@ -637,6 +919,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Missing Rings',
     panels: [
       {
+        id: 'p1',
         speakerId: 'sofia-e-luca',
         speakerNameIt: 'Sofia & Luca',
         mood: 'impatient',
@@ -644,6 +927,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Where are the rings? We cannot find the pretty box!',
       },
       {
+        id: 'p2',
         speakerId: 'beppe-e-pippo',
         speakerNameIt: 'Beppe & Pippo',
         mood: 'happy',
@@ -661,6 +945,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Kitchen Dream Team',
     panels: [
       {
+        id: 'p1',
         speakerId: 'chef-lorenza',
         speakerNameIt: 'Chef Lorenza',
         mood: 'happy',
@@ -668,6 +953,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Nonna Rosa! Shall we make the wedding lunch together?',
       },
       {
+        id: 'p2',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
@@ -685,6 +971,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Cheers to the Newlyweds!',
     panels: [
       {
+        id: 'p1',
         speakerId: 'sofia-e-luca',
         speakerNameIt: 'Sofia & Luca',
         mood: 'happy',
@@ -692,6 +979,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Thank you to the whole village! You are our family!',
       },
       {
+        id: 'p2',
         speakerId: 'la-sindaca-bernardi',
         speakerNameIt: 'La Sindaca Bernardi',
         mood: 'happy',
@@ -711,6 +999,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The All-Night Festival',
     panels: [
       {
+        id: 'p1',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
@@ -720,6 +1009,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'All our friends are back for The All-Night Festival!',
       },
       {
+        id: 'p2',
         speakerId: 'capitana-tonia',
         speakerNameIt: 'Capitana Tonia',
         mood: 'happy',
@@ -737,6 +1027,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Dessert Stall-Off',
     panels: [
       {
+        id: 'p1',
         speakerId: 'chef-lorenza',
         speakerNameIt: 'Chef Lorenza',
         mood: 'happy',
@@ -744,6 +1035,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Friendly challenge! My gelato against your Banco sweets!',
       },
       {
+        id: 'p2',
         speakerId: 'capitan-salvo',
         speakerNameIt: 'Capitan Salvo',
         mood: 'happy',
@@ -761,6 +1053,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'Candlelit Acoustic Concert',
     panels: [
       {
+        id: 'p1',
         speakerId: 'beppe-e-pippo',
         speakerNameIt: 'Beppe & Pippo',
         mood: 'happy',
@@ -768,6 +1061,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'Let us dim the lights for music beneath the tower!',
       },
       {
+        id: 'p2',
         speakerId: 'la-professoressa-conti',
         speakerNameIt: 'La Professoressa Conti',
         mood: 'happy',
@@ -785,6 +1079,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
     titleEn: 'The Golden Key',
     panels: [
       {
+        id: 'p1',
         speakerId: 'nonna-rosa',
         speakerNameIt: 'Nonna Rosa',
         mood: 'happy',
@@ -794,6 +1089,7 @@ export const COMIC_BEATS: ComicBeatSpec[] = [
         englishTranslation: 'You are the heart of the market! Here is the Golden Key of the Piazza!',
       },
       {
+        id: 'p2',
         speakerId: 'elena-la-viaggiatrice',
         speakerNameIt: 'Elena la Viaggiatrice',
         mood: 'happy',

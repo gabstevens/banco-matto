@@ -47,9 +47,18 @@ const MALE_IT_VOICE_HINTS = [
   'male',
 ];
 
+export interface SpeechSegment {
+  src: string;
+  slowSrc?: string;
+  fallbackText: string;
+  voiceGender?: Gender;
+  tag?: string;
+}
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
-  private activeVoiceSource: AudioBufferSourceNode | null = null;
+  private activeVoiceSources: AudioBufferSourceNode[] = [];
+  private activeVoiceStopHandlers: Array<() => void> = [];
   private bufferCache = new Map<string, AudioBuffer>();
   private pendingDecodes = new Map<string, Promise<AudioBuffer | null>>();
   private visibilityBound = false;
@@ -98,7 +107,7 @@ class SoundEngine {
       this.visibilityBound = true;
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          this.stopActiveVoice();
+          this.stopVoice();
           if (this.ctx && this.ctx.state === 'running') {
             void this.ctx.suspend();
           }
@@ -110,8 +119,7 @@ class SoundEngine {
   setMuted(mute: boolean): void {
     this.muted = mute;
     if (mute) {
-      this.playSeq += 1;
-      this.stopActiveVoice();
+      this.stopVoice();
     }
   }
 
@@ -119,15 +127,37 @@ class SoundEngine {
     return this.muted;
   }
 
+  stopVoice(): void {
+    this.playSeq += 1;
+    this.stopActiveVoice();
+  }
+
   private stopActiveVoice(): void {
-    if (this.activeVoiceSource) {
+    const handlers = this.activeVoiceStopHandlers.splice(0);
+    for (const stopHandler of handlers) {
       try {
-        this.activeVoiceSource.stop();
-        this.activeVoiceSource.disconnect();
+        stopHandler();
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+
+    const sources = this.activeVoiceSources.splice(0);
+    for (const source of sources) {
+      try {
+        source.stop();
+        source.disconnect();
       } catch {
         // Ignore if already stopped
       }
-      this.activeVoiceSource = null;
+    }
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore speechSynthesis cancel errors
+      }
     }
   }
 
@@ -166,6 +196,32 @@ class SoundEngine {
     return promise;
   }
 
+  private createItalianUtterance(
+    fallbackText: string,
+    rate = 1.0,
+    voiceGender?: Gender,
+  ): SpeechSynthesisUtterance {
+    const utter = new SpeechSynthesisUtterance(fallbackText);
+    utter.lang = 'it-IT';
+    utter.rate = rate;
+    if (voiceGender && typeof window.speechSynthesis.getVoices === 'function') {
+      const itVoices = window.speechSynthesis
+        .getVoices()
+        .filter((v) => v.lang.toLowerCase().startsWith('it'));
+      const hints = voiceGender === 'f' ? FEMALE_IT_VOICE_HINTS : MALE_IT_VOICE_HINTS;
+      const matched = itVoices.find((v) => {
+        const name = v.name.toLowerCase();
+        return hints.some((h) => name.includes(h));
+      });
+      if (matched) {
+        utter.voice = matched;
+      } else {
+        utter.pitch = voiceGender === 'm' ? 0.88 : 1.08;
+      }
+    }
+    return utter;
+  }
+
   private speakFallback(
     fallbackText: string,
     rate = 1.0,
@@ -176,27 +232,203 @@ class SoundEngine {
     }
     try {
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(fallbackText);
-      utter.lang = 'it-IT';
-      utter.rate = rate;
-      if (voiceGender && typeof window.speechSynthesis.getVoices === 'function') {
-        const itVoices = window.speechSynthesis
-          .getVoices()
-          .filter((v) => v.lang.toLowerCase().startsWith('it'));
-        const hints = voiceGender === 'f' ? FEMALE_IT_VOICE_HINTS : MALE_IT_VOICE_HINTS;
-        const matched = itVoices.find((v) => {
-          const name = v.name.toLowerCase();
-          return hints.some((h) => name.includes(h));
-        });
-        if (matched) {
-          utter.voice = matched;
-        } else {
-          utter.pitch = voiceGender === 'm' ? 0.88 : 1.08;
-        }
-      }
+      const utter = this.createItalianUtterance(fallbackText, rate, voiceGender);
       window.speechSynthesis.speak(utter);
     } catch {
       // Ignore fallback errors
+    }
+  }
+
+  private speakFallbackAsync(
+    fallbackText: string,
+    rate: number,
+    voiceGender: Gender | undefined,
+    seq: number,
+  ): Promise<void> {
+    if (
+      this.muted ||
+      seq !== this.playSeq ||
+      typeof window === 'undefined' ||
+      !('speechSynthesis' in window)
+    ) {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve) => {
+      let settled = false;
+      let timerId: number | undefined;
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (timerId !== undefined) {
+          window.clearTimeout(timerId);
+        }
+        const idx = this.activeVoiceStopHandlers.indexOf(finish);
+        if (idx >= 0) this.activeVoiceStopHandlers.splice(idx, 1);
+        resolve();
+      };
+
+      this.activeVoiceStopHandlers.push(finish);
+      const safetyMs = Math.max(2500, Math.round(fallbackText.length * (rate < 0.9 ? 130 : 95) + 1200));
+      timerId = window.setTimeout(finish, safetyMs);
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = this.createItalianUtterance(fallbackText, rate, voiceGender);
+        utter.onend = finish;
+        utter.onerror = finish;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        finish();
+      }
+    });
+  }
+
+  private async playDecodedBufferAndWait(
+    ctx: AudioContext,
+    buffer: AudioBuffer,
+    rate: number,
+    seq: number,
+  ): Promise<void> {
+    if (seq !== this.playSeq || this.muted) return;
+    try {
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+    } catch {
+      return;
+    }
+    if (seq !== this.playSeq || this.muted) return;
+
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.95;
+      source.connect(gain).connect(ctx.destination);
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        const srcIdx = this.activeVoiceSources.indexOf(source);
+        if (srcIdx >= 0) this.activeVoiceSources.splice(srcIdx, 1);
+        const hIdx = this.activeVoiceStopHandlers.indexOf(finish);
+        if (hIdx >= 0) this.activeVoiceStopHandlers.splice(hIdx, 1);
+        try {
+          source.disconnect();
+          gain.disconnect();
+        } catch {
+          // Ignore disconnect errors
+        }
+        resolve();
+      };
+
+      this.activeVoiceSources.push(source);
+      this.activeVoiceStopHandlers.push(finish);
+      source.onended = finish;
+
+      try {
+        source.start(0);
+      } catch {
+        finish();
+      }
+    });
+  }
+
+  private waitWithCancel(ms: number, seq: number): Promise<void> {
+    if (ms <= 0 || seq !== this.playSeq || this.muted) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      let timerId: number | undefined;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (timerId !== undefined && typeof window !== 'undefined') {
+          window.clearTimeout(timerId);
+        }
+        const idx = this.activeVoiceStopHandlers.indexOf(finish);
+        if (idx >= 0) this.activeVoiceStopHandlers.splice(idx, 1);
+        resolve();
+      };
+      this.activeVoiceStopHandlers.push(finish);
+      timerId = window.setTimeout(finish, ms);
+    });
+  }
+
+  async playSpeechSequence(
+    segments: SpeechSegment[],
+    options?: {
+      slow?: boolean;
+      pauseMs?: number;
+      onSegmentChange?: (tag: string | null) => void;
+    },
+  ): Promise<void> {
+    this.stopVoice();
+    const seq = this.playSeq;
+    const slow = Boolean(options?.slow);
+    const pauseMs = options?.pauseMs ?? 260;
+    const onSegmentChange = options?.onSegmentChange;
+
+    if (this.muted || segments.length === 0) {
+      onSegmentChange?.(null);
+      return;
+    }
+
+    const ctx = this.ensureCtx();
+    if (!ctx) {
+      onSegmentChange?.(null);
+      return;
+    }
+
+    try {
+      for (let i = 0; i < segments.length; i++) {
+        if (seq !== this.playSeq || this.muted) break;
+        const seg = segments[i];
+
+        let buffer: AudioBuffer | null = null;
+        let rate = 1.0;
+
+        if (slow && seg.slowSrc) {
+          buffer = await this.loadAudioBuffer(assetUrl(seg.slowSrc), ctx);
+          if (!buffer) {
+            buffer = await this.loadAudioBuffer(assetUrl(seg.src), ctx);
+            rate = 0.78;
+          }
+        } else {
+          buffer = await this.loadAudioBuffer(assetUrl(seg.src), ctx);
+          rate = slow ? 0.78 : 1.0;
+        }
+
+        if (seq !== this.playSeq || this.muted) break;
+
+        onSegmentChange?.(seg.tag ?? null);
+
+        if (buffer) {
+          await this.playDecodedBufferAndWait(ctx, buffer, rate, seq);
+        } else {
+          await this.speakFallbackAsync(
+            seg.fallbackText,
+            slow ? 0.78 : 1.0,
+            seg.voiceGender,
+            seq,
+          );
+        }
+
+        if (seq !== this.playSeq || this.muted) break;
+
+        if (i < segments.length - 1 && pauseMs > 0) {
+          await this.waitWithCancel(pauseMs, seq);
+        }
+      }
+    } finally {
+      if (seq === this.playSeq) {
+        onSegmentChange?.(null);
+      }
     }
   }
 
@@ -227,13 +459,12 @@ class SoundEngine {
         gain.gain.value = 0.95;
         source.connect(gain).connect(ctx.destination);
         source.onended = () => {
-          if (this.activeVoiceSource === source) {
-            this.activeVoiceSource = null;
-          }
+          const idx = this.activeVoiceSources.indexOf(source);
+          if (idx >= 0) this.activeVoiceSources.splice(idx, 1);
           source.disconnect();
           gain.disconnect();
         };
-        this.activeVoiceSource = source;
+        this.activeVoiceSources.push(source);
         source.start(0);
         return;
       } catch {
@@ -290,10 +521,14 @@ class SoundEngine {
         const gain = ctx.createGain();
         gain.gain.value = 0.95;
         source.connect(gain).connect(ctx.destination);
+        source.onended = () => {
+          const idx = this.activeVoiceSources.indexOf(source);
+          if (idx >= 0) this.activeVoiceSources.splice(idx, 1);
+          source.disconnect();
+          gain.disconnect();
+        };
+        this.activeVoiceSources.push(source);
         source.start(offset);
-        if (i === buffers.length - 1) {
-          this.activeVoiceSource = source;
-        }
         offset += b.duration + 0.14;
       }
       return;
