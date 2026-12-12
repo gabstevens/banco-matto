@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.3.6",
-  "releaseNotes": "Refine asset generation prompts and post-processing pipeline",
+  "version": "0.3.7",
+  "releaseNotes": "Add batch 1 generated visual assets",
   "type": "module",
   "scripts": {
     "dev": "vite",
