@@ -254,6 +254,8 @@ PIAZZAS = [
         "ch": 2,
         "slug": "il-prato-del-tendone",
         "name": "Il Prato del Tendone",
+        "style_ref": "piazza-del-sole",
+        "style_ref_label": "Piazza del Sole (`base`)",
         "night": False,
         "forbid": "any circus tents, big-top tents, painted wagons, or bunting flags",
         "base_desc": (
@@ -272,6 +274,8 @@ PIAZZAS = [
         "ch": 3,
         "slug": "piazzale-della-stazione",
         "name": "Piazzale della Stazione",
+        "style_ref": "il-prato-del-tendone",
+        "style_ref_label": "Il Prato del Tendone (`base`)",
         "night": False,
         "forbid": "any clocks, station clocks, cast-iron benches, luggage/suitcases, or cats",
         "base_desc": (
@@ -290,6 +294,8 @@ PIAZZAS = [
         "ch": 4,
         "slug": "la-terrazza-della-sagra",
         "name": "La Terrazza della Sagra",
+        "style_ref": "piazza-del-sole",
+        "style_ref_label": "Piazza del Sole (`base`)",
         "night": False,
         "forbid": "any fountains, wine fountains, dining/feast tables, benches, or paper lanterns",
         "base_desc": (
@@ -308,6 +314,8 @@ PIAZZAS = [
         "ch": 5,
         "slug": "il-portico-vecchio",
         "name": "Il Portico Vecchio",
+        "style_ref": "il-prato-del-tendone",
+        "style_ref_label": "Il Prato del Tendone (`base`)",
         "night": False,
         "forbid": "any stone wells, café/bistro tables, umbrellas, or umbrella stands",
         "base_desc": (
@@ -326,6 +334,8 @@ PIAZZAS = [
         "ch": 6,
         "slug": "il-molo-del-porto",
         "name": "Il Molo del Porto",
+        "style_ref": "piazza-del-sole",
+        "style_ref_label": "Piazza del Sole (`base`)",
         "night": False,
         "forbid": "any lighthouses, deck chairs, beach chairs, or seagulls",
         "base_desc": (
@@ -344,6 +354,8 @@ PIAZZAS = [
         "ch": 7,
         "slug": "il-giardino-degli-ulivi",
         "name": "Il Giardino degli Ulivi",
+        "style_ref": "il-prato-del-tendone",
+        "style_ref_label": "Il Prato del Tendone (`base`)",
         "night": False,
         "forbid": "any wedding arches, floral arches, café tables, scooters/Vespas, or tin cans",
         "base_desc": (
@@ -362,6 +374,8 @@ PIAZZAS = [
         "ch": 8,
         "slug": "piazza-delle-stelle",
         "name": "Piazza delle Stelle",
+        "style_ref": "il-prato-del-tendone",
+        "style_ref_label": "Il Prato del Tendone (`base`)",
         "night": True,
         "forbid": "any clock towers, café/bistro tables, candle lanterns on tables, or fireworks",
         "base_desc": (
@@ -508,12 +522,20 @@ def build_piazza_base_prompt(piazza: dict) -> str:
     """Build prompt for a 9:16 Piazza base backdrop."""
     lines: list[str] = []
     if not piazza.get("is_anchor"):
+        ref_name = (
+            "Il Prato del Tendone"
+            if piazza.get("style_ref") == "il-prato-del-tendone"
+            else "Piazza del Sole"
+        )
         lines.append(
-            "REFERENCE IMAGE INSTRUCTIONS: Use the attached reference image of Piazza del Sole strictly as a visual style, brushwork, and layout-zone anchor. "
-            "Match its exact soft watercolor-and-gouache brushwork (no heavy dark ink outlines on architecture—only delicate muted painterly edges), "
-            "muted ~75-80% color saturation, subtle paper grain, camera perspective (horizon around ~50% down), and vertical composition safe zones "
-            "(airy simple sky in the top 15-20%, focal buildings in the 20%-55% middle band, and calm uncluttered ground across the bottom 45%). "
-            "Do NOT keep the original village buildings—paint the completely new Italian setting described below."
+            f"REFERENCE IMAGE INSTRUCTIONS: Use the attached reference image of {ref_name} ONLY as a watercolor-and-gouache brushwork, "
+            "color-saturation, and lighting style swatch. Treat this as a BRAND-NEW blank canvas painted completely from scratch—"
+            "do NOT edit, keep, copy, or reuse any buildings, framing walls, doors, shutters, balconies, lanterns, vines, hills, paths, "
+            "trees, sky clouds, or cobblestone/ground patterns from the reference image. "
+            "Match ONLY its soft painterly lineless watercolor-and-gouache texture (no heavy dark ink outlines on architecture), "
+            "muted ~75-80% color saturation, subtle paper grain, camera perspective (horizon around ~50% down), "
+            "and vertical safe-zone proportions (simple open sky in the top 15-20%, focal setting in the 20%-55% middle band, "
+            "and calm uncluttered ground across the bottom 45%). Paint the completely new Italian setting described below."
         )
         lines.append("")
 
@@ -544,13 +566,26 @@ def build_piazza_base_prompt(piazza: dict) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
-def build_piazza_prop_prompt(piazza: dict, slot: str, aspect: str, placement: str, prop_desc: str) -> str:
+def build_piazza_prop_prompt(
+    piazza: dict,
+    slot: str,
+    prop_slug: str,
+    aspect: str,
+    placement: str,
+    prop_desc: str,
+) -> str:
     """Build prompt for an isolated Piazza decoration layer prop."""
     lighting = (
         "warm golden festival lantern lighting matching the attached night Piazza"
         if piazza["night"]
         else "warm upper-left sunlight (~45 degrees) matching the attached Piazza"
     )
+    if prop_slug == "white-draped-cafe-tables":
+        bg_phrase = "solid flat pale muted sage-gray (#D6DDD8) background (~12-15% clean sage-gray margin around all sides)"
+    elif prop_slug == "rooftop-fireworks":
+        bg_phrase = "solid flat deep twilight-indigo (#1E3250) background (~12-15% clean dark indigo margin around all sides)"
+    else:
+        bg_phrase = "solid flat pure white background (~12-15% clean white margin around all sides)"
     return (
         "REFERENCE IMAGE INSTRUCTIONS: Use the attached Piazza backdrop strictly as a visual style, color-harmony, camera-angle, and lighting anchor. "
         "Match its exact soft watercolor-and-gouache brushwork (delicate muted edges, NO heavy dark `#2C1E16` ink outlines), "
@@ -558,7 +593,7 @@ def build_piazza_prop_prompt(piazza: dict, slot: str, aspect: str, placement: st
         "Generate ONLY the isolated prop described below—do NOT redraw any piazza buildings, sky, ground tiles, or cast floor shadows.\n\n"
         f"Isolated environment decoration prop ({slot} layer for {piazza['name']}): {prop_desc}. "
         f"Tuned to sit naturally in the {placement}, lit with {lighting}. "
-        "Crisp, clean silhouette centered generously on a solid flat pure white background (~12-15% clean white margin around all sides) for easy transparent cutout. "
+        f"Crisp, clean silhouette centered generously on a {bg_phrase} for easy transparent cutout. "
         "No surrounding scenery, no cobblestone/grass ground patch underneath, no people, no text.\n"
     )
 
@@ -606,30 +641,46 @@ def build_postcard_prompt(ch: int, piazza_name: str, scene_desc: str) -> str:
     )
 
 
-def build_stamp_prompt(kind: str, word_it: str, meaning_en: str, visual_desc: str, is_first: bool) -> str:
+def build_stamp_prompt(
+    kind: str,
+    word_it: str,
+    meaning_en: str,
+    visual_desc: str,
+    is_first: bool,
+    ref_kind: str = "first-stamp",
+) -> str:
     """Build prompt for a 1:1 Buoni Azione infinitive or abstract adjective stamp."""
-    ref_block = (
-        ""
-        if is_first
-        else (
+    if is_first:
+        ref_block = ""
+    elif ref_kind == "adj-seal-pieno":
+        ref_block = (
+            "REFERENCE IMAGE INSTRUCTIONS: Use the attached adjective-seal reference image (pieno) to match exact espresso-ink stroke thickness (#2C1E16), "
+            "slightly distressed rounded rubber-stamp border style, and centered icon scale—completely replacing the interior symbol with the new icon below.\n\n"
+        )
+    else:
+        ref_block = (
             "REFERENCE IMAGE INSTRUCTIONS: Use the attached stamp reference image purely to match exact espresso-ink stroke thickness (#2C1E16), "
             "monoline hand-drawn doodle simplicity, and centered icon scale—completely replacing the symbol with the new icon below.\n\n"
         )
-    )
     if kind == "infinitive":
+        ending = (
+            "Flat monochrome #2C1E16 ink only—no shading gradients, no background clutter, no words or text labels.\n"
+            if word_it == "dormire"
+            else "Flat monochrome #2C1E16 ink only—no shading gradients, no background clutter, no text, no letters.\n"
+        )
         return (
             f"{ref_block}"
             f"Minimalist single-color espresso-ink (#2C1E16) hand-drawn stencil icon representing the Italian verb \"{word_it}\" ({meaning_en}): "
             f"{visual_desc}. "
             "Centered cleanly on a solid flat warm cream (#FAF3E3) background with ~15% clean margin around the icon. "
             "Clean bold monoline hand-drawn brush strokes matching AutoDraw doodle clarity, immediately recognizable at 48px icon size. "
-            "Flat monochrome #2C1E16 ink only—no shading gradients, no background clutter, no text, no letters.\n"
+            f"{ending}"
         )
     return (
         f"{ref_block}"
         f"Minimalist single-color espresso-ink (#2C1E16) rubber-stamp badge icon representing the Italian adjective \"{word_it}\" ({meaning_en}): "
         f"{visual_desc}. "
-        "Enclosed inside a slightly distressed rounded rubber-stamp border in #2C1E16 (or Tuscan terracotta #C85A32), "
+        "Enclosed inside a slightly distressed rounded rubber-stamp border in #2C1E16, "
         "centered cleanly on a solid flat warm cream (#FAF3E3) background with ~12% clean margin. "
         "Clean bold monoline hand-drawn icon strokes immediately readable at 48px stamp size. "
         "Flat ink stamp style—no shading gradients, no background clutter, no text, no letters.\n"
@@ -705,8 +756,9 @@ def main() -> None:
             base_fname = f"{p_num:02d}_{ch_tag}_{p['slug']}_base_9x16_NO-REF.txt"
             ref_label = "None (Style Anchor #2)"
         else:
-            base_fname = f"{p_num:02d}_{ch_tag}_{p['slug']}_base_9x16_REF-piazza-del-sole.txt"
-            ref_label = "Piazza del Sole (`base`)"
+            style_ref = p.get("style_ref", "piazza-del-sole")
+            base_fname = f"{p_num:02d}_{ch_tag}_{p['slug']}_base_9x16_REF-{style_ref}.txt"
+            ref_label = p.get("style_ref_label", "Piazza del Sole (`base`)")
         (OUT_DIR / "piazzas" / base_fname).write_text(build_piazza_base_prompt(p), encoding="utf-8")
         index_lines.append(f"| [{base_fname}](./piazzas/{base_fname}) | `9:16` | {ref_label} |")
         p_num += 1
@@ -714,7 +766,7 @@ def main() -> None:
         for slot, prop_slug, aspect, placement, prop_desc in p["props"]:
             prop_fname = f"{p_num:02d}_{ch_tag}_{p['slug']}_{slot}_{prop_slug}_{aspect}_REF-{p['slug']}-base.txt"
             (OUT_DIR / "piazzas" / prop_fname).write_text(
-                build_piazza_prop_prompt(p, slot, aspect, placement, prop_desc), encoding="utf-8"
+                build_piazza_prop_prompt(p, slot, prop_slug, aspect, placement, prop_desc), encoding="utf-8"
             )
             index_lines.append(f"| [{prop_fname}](./piazzas/{prop_fname}) | `{aspect.replace('x', ':')}` | {p['name']} (`base`) |")
             p_num += 1
@@ -762,11 +814,16 @@ def main() -> None:
         s_num += 1
 
     for word_it, meaning_en, visual_desc in ADJECTIVE_SEALS:
-        fname = f"{s_num:02d}_adj-seal_{word_it}_1x1_REF-first-stamp.txt"
+        is_first_seal = s_num == 9
+        ref_tag = "REF-first-stamp" if is_first_seal else "REF-adj-seal-pieno"
+        ref_human = "First Stamp (`mangiare`)" if is_first_seal else "First Adjective Seal (`pieno`)"
+        ref_kind = "first-stamp" if is_first_seal else "adj-seal-pieno"
+        fname = f"{s_num:02d}_adj-seal_{word_it}_1x1_{ref_tag}.txt"
         (OUT_DIR / "stamps" / fname).write_text(
-            build_stamp_prompt("adjective", word_it, meaning_en, visual_desc, False), encoding="utf-8"
+            build_stamp_prompt("adjective", word_it, meaning_en, visual_desc, False, ref_kind=ref_kind),
+            encoding="utf-8",
         )
-        index_lines.append(f"| [{fname}](./stamps/{fname}) | `1:1` | First Stamp (`mangiare`) |")
+        index_lines.append(f"| [{fname}](./stamps/{fname}) | `1:1` | {ref_human} |")
         s_num += 1
 
     (OUT_DIR / "README.md").write_text("\n".join(index_lines) + "\n", encoding="utf-8")

@@ -59,7 +59,7 @@ Always select **Format: Image** and use the aspect ratio + reference image noted
 | [06_ch2_il-prato-del-tendone_landmark_striped-circus-tent_4x3_REF-il-prato-del-tendone-base.txt](./piazzas/06_ch2_il-prato-del-tendone_landmark_striped-circus-tent_4x3_REF-il-prato-del-tendone-base.txt) | `4:3` | Il Prato del Tendone (`base`) |
 | [07_ch2_il-prato-del-tendone_seating_painted-circus-wagons_4x3_REF-il-prato-del-tendone-base.txt](./piazzas/07_ch2_il-prato-del-tendone_seating_painted-circus-wagons_4x3_REF-il-prato-del-tendone-base.txt) | `4:3` | Il Prato del Tendone (`base`) |
 | [08_ch2_il-prato-del-tendone_detail_bunting-flags_4x3_REF-il-prato-del-tendone-base.txt](./piazzas/08_ch2_il-prato-del-tendone_detail_bunting-flags_4x3_REF-il-prato-del-tendone-base.txt) | `4:3` | Il Prato del Tendone (`base`) |
-| [09_ch3_piazzale-della-stazione_base_9x16_REF-piazza-del-sole.txt](./piazzas/09_ch3_piazzale-della-stazione_base_9x16_REF-piazza-del-sole.txt) | `9:16` | Piazza del Sole (`base`) |
+| [09_ch3_piazzale-della-stazione_base_9x16_REF-il-prato-del-tendone.txt](./piazzas/09_ch3_piazzale-della-stazione_base_9x16_REF-il-prato-del-tendone.txt) | `9:16` | Il Prato del Tendone (`base`) |
 | [10_ch3_piazzale-della-stazione_landmark_arched-station-clock_1x1_REF-piazzale-della-stazione-base.txt](./piazzas/10_ch3_piazzale-della-stazione_landmark_arched-station-clock_1x1_REF-piazzale-della-stazione-base.txt) | `1:1` | Piazzale della Stazione (`base`) |
 | [11_ch3_piazzale-della-stazione_seating_cast-iron-benches_4x3_REF-piazzale-della-stazione-base.txt](./piazzas/11_ch3_piazzale-della-stazione_seating_cast-iron-benches_4x3_REF-piazzale-della-stazione-base.txt) | `4:3` | Piazzale della Stazione (`base`) |
 | [12_ch3_piazzale-della-stazione_detail_station-cat_1x1_REF-piazzale-della-stazione-base.txt](./piazzas/12_ch3_piazzale-della-stazione_detail_station-cat_1x1_REF-piazzale-della-stazione-base.txt) | `1:1` | Piazzale della Stazione (`base`) |
@@ -67,7 +67,7 @@ Always select **Format: Image** and use the aspect ratio + reference image noted
 | [14_ch4_la-terrazza-della-sagra_landmark_stone-wine-fountain_1x1_REF-la-terrazza-della-sagra-base.txt](./piazzas/14_ch4_la-terrazza-della-sagra_landmark_stone-wine-fountain_1x1_REF-la-terrazza-della-sagra-base.txt) | `1:1` | La Terrazza della Sagra (`base`) |
 | [15_ch4_la-terrazza-della-sagra_seating_long-feast-tables_4x3_REF-la-terrazza-della-sagra-base.txt](./piazzas/15_ch4_la-terrazza-della-sagra_seating_long-feast-tables_4x3_REF-la-terrazza-della-sagra-base.txt) | `4:3` | La Terrazza della Sagra (`base`) |
 | [16_ch4_la-terrazza-della-sagra_detail_paper-lanterns_4x3_REF-la-terrazza-della-sagra-base.txt](./piazzas/16_ch4_la-terrazza-della-sagra_detail_paper-lanterns_4x3_REF-la-terrazza-della-sagra-base.txt) | `4:3` | La Terrazza della Sagra (`base`) |
-| [17_ch5_il-portico-vecchio_base_9x16_REF-piazza-del-sole.txt](./piazzas/17_ch5_il-portico-vecchio_base_9x16_REF-piazza-del-sole.txt) | `9:16` | Piazza del Sole (`base`) |
+| [17_ch5_il-portico-vecchio_base_9x16_REF-il-prato-del-tendone.txt](./piazzas/17_ch5_il-portico-vecchio_base_9x16_REF-il-prato-del-tendone.txt) | `9:16` | Il Prato del Tendone (`base`) |
 | [18_ch5_il-portico-vecchio_landmark_carved-stone-well_1x1_REF-il-portico-vecchio-base.txt](./piazzas/18_ch5_il-portico-vecchio_landmark_carved-stone-well_1x1_REF-il-portico-vecchio-base.txt) | `1:1` | Il Portico Vecchio (`base`) |
 | [19_ch5_il-portico-vecchio_seating_covered-bistro-tables_4x3_REF-il-portico-vecchio-base.txt](./piazzas/19_ch5_il-portico-vecchio_seating_covered-bistro-tables_4x3_REF-il-portico-vecchio-base.txt) | `4:3` | Il Portico Vecchio (`base`) |
 | [20_ch5_il-portico-vecchio_detail_brass-umbrella-stand_1x1_REF-il-portico-vecchio-base.txt](./piazzas/20_ch5_il-portico-vecchio_detail_brass-umbrella-stand_1x1_REF-il-portico-vecchio-base.txt) | `1:1` | Il Portico Vecchio (`base`) |
@@ -75,11 +75,11 @@ Always select **Format: Image** and use the aspect ratio + reference image noted
 | [22_ch6_il-molo-del-porto_landmark_striped-harbor-lighthouse_1x1_REF-il-molo-del-porto-base.txt](./piazzas/22_ch6_il-molo-del-porto_landmark_striped-harbor-lighthouse_1x1_REF-il-molo-del-porto-base.txt) | `1:1` | Il Molo del Porto (`base`) |
 | [23_ch6_il-molo-del-porto_seating_blue-white-deck-chairs_4x3_REF-il-molo-del-porto-base.txt](./piazzas/23_ch6_il-molo-del-porto_seating_blue-white-deck-chairs_4x3_REF-il-molo-del-porto-base.txt) | `4:3` | Il Molo del Porto (`base`) |
 | [24_ch6_il-molo-del-porto_detail_pier-seagulls_1x1_REF-il-molo-del-porto-base.txt](./piazzas/24_ch6_il-molo-del-porto_detail_pier-seagulls_1x1_REF-il-molo-del-porto-base.txt) | `1:1` | Il Molo del Porto (`base`) |
-| [25_ch7_il-giardino-degli-ulivi_base_9x16_REF-piazza-del-sole.txt](./piazzas/25_ch7_il-giardino-degli-ulivi_base_9x16_REF-piazza-del-sole.txt) | `9:16` | Piazza del Sole (`base`) |
+| [25_ch7_il-giardino-degli-ulivi_base_9x16_REF-il-prato-del-tendone.txt](./piazzas/25_ch7_il-giardino-degli-ulivi_base_9x16_REF-il-prato-del-tendone.txt) | `9:16` | Il Prato del Tendone (`base`) |
 | [26_ch7_il-giardino-degli-ulivi_landmark_floral-wedding-arch_4x3_REF-il-giardino-degli-ulivi-base.txt](./piazzas/26_ch7_il-giardino-degli-ulivi_landmark_floral-wedding-arch_4x3_REF-il-giardino-degli-ulivi-base.txt) | `4:3` | Il Giardino degli Ulivi (`base`) |
 | [27_ch7_il-giardino-degli-ulivi_seating_white-draped-cafe-tables_4x3_REF-il-giardino-degli-ulivi-base.txt](./piazzas/27_ch7_il-giardino-degli-ulivi_seating_white-draped-cafe-tables_4x3_REF-il-giardino-degli-ulivi-base.txt) | `4:3` | Il Giardino degli Ulivi (`base`) |
 | [28_ch7_il-giardino-degli-ulivi_detail_vintage-vespa-tin-cans_4x3_REF-il-giardino-degli-ulivi-base.txt](./piazzas/28_ch7_il-giardino-degli-ulivi_detail_vintage-vespa-tin-cans_4x3_REF-il-giardino-degli-ulivi-base.txt) | `4:3` | Il Giardino degli Ulivi (`base`) |
-| [29_ch8_piazza-delle-stelle_base_9x16_REF-piazza-del-sole.txt](./piazzas/29_ch8_piazza-delle-stelle_base_9x16_REF-piazza-del-sole.txt) | `9:16` | Piazza del Sole (`base`) |
+| [29_ch8_piazza-delle-stelle_base_9x16_REF-il-prato-del-tendone.txt](./piazzas/29_ch8_piazza-delle-stelle_base_9x16_REF-il-prato-del-tendone.txt) | `9:16` | Il Prato del Tendone (`base`) |
 | [30_ch8_piazza-delle-stelle_landmark_illuminated-clock-tower_1x1_REF-piazza-delle-stelle-base.txt](./piazzas/30_ch8_piazza-delle-stelle_landmark_illuminated-clock-tower_1x1_REF-piazza-delle-stelle-base.txt) | `1:1` | Piazza delle Stelle (`base`) |
 | [31_ch8_piazza-delle-stelle_seating_lantern-bistro-tables_4x3_REF-piazza-delle-stelle-base.txt](./piazzas/31_ch8_piazza-delle-stelle_seating_lantern-bistro-tables_4x3_REF-piazza-delle-stelle-base.txt) | `4:3` | Piazza delle Stelle (`base`) |
 | [32_ch8_piazza-delle-stelle_detail_rooftop-fireworks_4x3_REF-piazza-delle-stelle-base.txt](./piazzas/32_ch8_piazza-delle-stelle_detail_rooftop-fireworks_4x3_REF-piazza-delle-stelle-base.txt) | `4:3` | Piazza delle Stelle (`base`) |
@@ -120,30 +120,30 @@ Always select **Format: Image** and use the aspect ratio + reference image noted
 | [07_infinitive_leggere_1x1_REF-first-stamp.txt](./stamps/07_infinitive_leggere_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
 | [08_infinitive_correre_1x1_REF-first-stamp.txt](./stamps/08_infinitive_correre_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
 | [09_adj-seal_pieno_1x1_REF-first-stamp.txt](./stamps/09_adj-seal_pieno_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [10_adj-seal_vuoto_1x1_REF-first-stamp.txt](./stamps/10_adj-seal_vuoto_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [11_adj-seal_aperto_1x1_REF-first-stamp.txt](./stamps/11_adj-seal_aperto_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [12_adj-seal_chiuso_1x1_REF-first-stamp.txt](./stamps/12_adj-seal_chiuso_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [13_adj-seal_dolce_1x1_REF-first-stamp.txt](./stamps/13_adj-seal_dolce_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [14_adj-seal_salato_1x1_REF-first-stamp.txt](./stamps/14_adj-seal_salato_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [15_adj-seal_buono_1x1_REF-first-stamp.txt](./stamps/15_adj-seal_buono_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [16_adj-seal_cattivo_1x1_REF-first-stamp.txt](./stamps/16_adj-seal_cattivo_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [17_adj-seal_fresco_1x1_REF-first-stamp.txt](./stamps/17_adj-seal_fresco_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [18_adj-seal_pronto_1x1_REF-first-stamp.txt](./stamps/18_adj-seal_pronto_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [19_adj-seal_bagnato_1x1_REF-first-stamp.txt](./stamps/19_adj-seal_bagnato_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [20_adj-seal_asciutto_1x1_REF-first-stamp.txt](./stamps/20_adj-seal_asciutto_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [21_adj-seal_pesante_1x1_REF-first-stamp.txt](./stamps/21_adj-seal_pesante_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [22_adj-seal_leggero_1x1_REF-first-stamp.txt](./stamps/22_adj-seal_leggero_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [23_adj-seal_pulito_1x1_REF-first-stamp.txt](./stamps/23_adj-seal_pulito_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [24_adj-seal_lungo_1x1_REF-first-stamp.txt](./stamps/24_adj-seal_lungo_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [25_adj-seal_corto_1x1_REF-first-stamp.txt](./stamps/25_adj-seal_corto_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [26_adj-seal_alto_1x1_REF-first-stamp.txt](./stamps/26_adj-seal_alto_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [27_adj-seal_basso_1x1_REF-first-stamp.txt](./stamps/27_adj-seal_basso_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [28_adj-seal_vicino_1x1_REF-first-stamp.txt](./stamps/28_adj-seal_vicino_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [29_adj-seal_lontano_1x1_REF-first-stamp.txt](./stamps/29_adj-seal_lontano_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [30_adj-seal_bello_1x1_REF-first-stamp.txt](./stamps/30_adj-seal_bello_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [31_adj-seal_brutto_1x1_REF-first-stamp.txt](./stamps/31_adj-seal_brutto_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [32_adj-seal_felice_1x1_REF-first-stamp.txt](./stamps/32_adj-seal_felice_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [33_adj-seal_triste_1x1_REF-first-stamp.txt](./stamps/33_adj-seal_triste_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [34_adj-seal_facile_1x1_REF-first-stamp.txt](./stamps/34_adj-seal_facile_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [35_adj-seal_difficile_1x1_REF-first-stamp.txt](./stamps/35_adj-seal_difficile_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
-| [36_adj-seal_libero_1x1_REF-first-stamp.txt](./stamps/36_adj-seal_libero_1x1_REF-first-stamp.txt) | `1:1` | First Stamp (`mangiare`) |
+| [10_adj-seal_vuoto_1x1_REF-adj-seal-pieno.txt](./stamps/10_adj-seal_vuoto_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [11_adj-seal_aperto_1x1_REF-adj-seal-pieno.txt](./stamps/11_adj-seal_aperto_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [12_adj-seal_chiuso_1x1_REF-adj-seal-pieno.txt](./stamps/12_adj-seal_chiuso_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [13_adj-seal_dolce_1x1_REF-adj-seal-pieno.txt](./stamps/13_adj-seal_dolce_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [14_adj-seal_salato_1x1_REF-adj-seal-pieno.txt](./stamps/14_adj-seal_salato_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [15_adj-seal_buono_1x1_REF-adj-seal-pieno.txt](./stamps/15_adj-seal_buono_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [16_adj-seal_cattivo_1x1_REF-adj-seal-pieno.txt](./stamps/16_adj-seal_cattivo_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [17_adj-seal_fresco_1x1_REF-adj-seal-pieno.txt](./stamps/17_adj-seal_fresco_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [18_adj-seal_pronto_1x1_REF-adj-seal-pieno.txt](./stamps/18_adj-seal_pronto_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [19_adj-seal_bagnato_1x1_REF-adj-seal-pieno.txt](./stamps/19_adj-seal_bagnato_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [20_adj-seal_asciutto_1x1_REF-adj-seal-pieno.txt](./stamps/20_adj-seal_asciutto_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [21_adj-seal_pesante_1x1_REF-adj-seal-pieno.txt](./stamps/21_adj-seal_pesante_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [22_adj-seal_leggero_1x1_REF-adj-seal-pieno.txt](./stamps/22_adj-seal_leggero_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [23_adj-seal_pulito_1x1_REF-adj-seal-pieno.txt](./stamps/23_adj-seal_pulito_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [24_adj-seal_lungo_1x1_REF-adj-seal-pieno.txt](./stamps/24_adj-seal_lungo_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [25_adj-seal_corto_1x1_REF-adj-seal-pieno.txt](./stamps/25_adj-seal_corto_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [26_adj-seal_alto_1x1_REF-adj-seal-pieno.txt](./stamps/26_adj-seal_alto_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [27_adj-seal_basso_1x1_REF-adj-seal-pieno.txt](./stamps/27_adj-seal_basso_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [28_adj-seal_vicino_1x1_REF-adj-seal-pieno.txt](./stamps/28_adj-seal_vicino_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [29_adj-seal_lontano_1x1_REF-adj-seal-pieno.txt](./stamps/29_adj-seal_lontano_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [30_adj-seal_bello_1x1_REF-adj-seal-pieno.txt](./stamps/30_adj-seal_bello_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [31_adj-seal_brutto_1x1_REF-adj-seal-pieno.txt](./stamps/31_adj-seal_brutto_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [32_adj-seal_felice_1x1_REF-adj-seal-pieno.txt](./stamps/32_adj-seal_felice_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [33_adj-seal_triste_1x1_REF-adj-seal-pieno.txt](./stamps/33_adj-seal_triste_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [34_adj-seal_facile_1x1_REF-adj-seal-pieno.txt](./stamps/34_adj-seal_facile_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [35_adj-seal_difficile_1x1_REF-adj-seal-pieno.txt](./stamps/35_adj-seal_difficile_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |
+| [36_adj-seal_libero_1x1_REF-adj-seal-pieno.txt](./stamps/36_adj-seal_libero_1x1_REF-adj-seal-pieno.txt) | `1:1` | First Adjective Seal (`pieno`) |

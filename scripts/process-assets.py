@@ -22,6 +22,13 @@ PUBLIC_ASSETS_DIR = ROOT / "public" / "assets"
 
 _ASPECT_RE = re.compile(r"_(?:1x1|3x2|4x3|9x16)(?=_|$)")
 
+PIAZZA_SLUG_ALIASES: dict[str, str] = {
+    "il-prato-del-tendone_seating_painted-circus-wagons": "il-prato-del-tendone_seating_painted-wagons",
+    "il-molo-del-porto_seating_blue-white-deck-chairs": "il-molo-del-porto_seating_deck-chairs",
+    "il-giardino-degli-ulivi_seating_white-draped-cafe-tables": "il-giardino-degli-ulivi_seating_white-draped-tables",
+    "il-giardino-degli-ulivi_detail_vintage-vespa-tin-cans": "il-giardino-degli-ulivi_detail_vintage-vespa",
+}
+
 
 def to_semantic_stem(category: str, stem: str) -> str:
     """Convert raw numbered asset stem to clean semantic filename for public/assets/."""
@@ -29,6 +36,8 @@ def to_semantic_stem(category: str, stem: str) -> str:
     if category == "piazzas":
         name = re.sub(r"^ch\d+_", "", name)
     name = _ASPECT_RE.sub("", name)
+    if category == "piazzas":
+        name = PIAZZA_SLUG_ALIASES.get(name, name)
     return name
 
 
@@ -59,58 +68,106 @@ def remove_white_background(
     feather_high: float = 44.0,
     hole_min_area: int = 1000,
 ) -> np.ndarray:
-    """Remove exterior white background + large enclosed white pockets cleanly.
+    """Remove exterior solid background (pure white or sampled flat color) + enclosed pockets.
 
-    Uses exterior connected-component flood-fill so interior cream clothing,
-    white eyes, and paper highlights stay 100% opaque, followed by anti-aliased
-    edge alpha estimation and white-halo color decontamination.
+    Auto-detects whether corners are pure white (preserving the exact white cutout path)
+    or a non-white flat backdrop (such as sage-gray #D6DDD8 or twilight #1E3250), floods from
+    all 4 borders so interior cream clothing/eyes stay 100% opaque, then runs anti-aliased
+    edge alpha estimation and edge color decontamination against the detected background RGB.
     """
     h, w = rgb.shape[:2]
     arr_f = rgb.astype(np.float32)
 
-    # Distance from pure white [255, 255, 255]
-    diff_white = 255.0 - arr_f
-    dist_white = np.sqrt(np.mean(diff_white**2, axis=2))
-    chroma = arr_f.max(axis=2) - arr_f.min(axis=2)
+    corners = np.vstack([
+        arr_f[:20, :20].reshape(-1, 3),
+        arr_f[:20, -20:].reshape(-1, 3),
+        arr_f[-20:, :20].reshape(-1, 3),
+        arr_f[-20:, -20:].reshape(-1, 3),
+    ])
+    bg_rgb = np.median(corners, axis=0).astype(np.float32)
+    is_pure_white = bool(bg_rgb.min() >= 245.0 and (bg_rgb.max() - bg_rgb.min()) <= 6.0)
 
-    # Candidate background pixels: very close to white and low chroma
-    cand = (dist_white <= bg_dist_thresh) & (chroma <= 10.0)
+    if is_pure_white:
+        # Distance from pure white [255, 255, 255]
+        diff_white = 255.0 - arr_f
+        dist_white = np.sqrt(np.mean(diff_white**2, axis=2))
+        chroma = arr_f.max(axis=2) - arr_f.min(axis=2)
 
-    # Flood-fill from all 4 borders through candidate pixels
-    cand_u8 = cand.astype(np.uint8)
-    n_labels, labels = cv2.connectedComponents(cand_u8, connectivity=4)
-    border_labels = (
-        set(np.unique(labels[0, :]))
-        | set(np.unique(labels[-1, :]))
-        | set(np.unique(labels[:, 0]))
-        | set(np.unique(labels[:, -1]))
-    )
-    border_labels.discard(0)
-    bg_mask = np.isin(labels, list(border_labels))
+        # Candidate background pixels: very close to white and low chroma
+        cand = (dist_white <= bg_dist_thresh) & (chroma <= 10.0)
 
-    # Also remove large enclosed neutral-white pockets (e.g. arm-to-torso gaps)
-    # while sparing smaller eye whites / highlights.
-    strict_white = ((arr_f.min(axis=2) >= 249.0) & (chroma <= 4.0) & (~bg_mask)).astype(np.uint8)
-    n_holes, hole_labels, hole_stats, _ = cv2.connectedComponentsWithStats(strict_white, connectivity=4)
-    for idx in range(1, n_holes):
-        if int(hole_stats[idx, cv2.CC_STAT_AREA]) >= hole_min_area:
-            bg_mask |= hole_labels == idx
+        # Flood-fill from all 4 borders through candidate pixels
+        cand_u8 = cand.astype(np.uint8)
+        n_labels, labels = cv2.connectedComponents(cand_u8, connectivity=4)
+        border_labels = (
+            set(np.unique(labels[0, :]))
+            | set(np.unique(labels[-1, :]))
+            | set(np.unique(labels[:, 0]))
+            | set(np.unique(labels[:, -1]))
+        )
+        border_labels.discard(0)
+        bg_mask = np.isin(labels, list(border_labels))
 
-    # Build smooth alpha near the background boundary (3px transition band)
-    bg_u8 = bg_mask.astype(np.uint8)
-    kernel = np.ones((5, 5), np.uint8)
-    near_bg = (cv2.dilate(bg_u8, kernel, iterations=1) > 0) & (~bg_mask)
+        # Also remove large enclosed neutral-white pockets (e.g. arm-to-torso gaps)
+        # while sparing smaller eye whites / highlights.
+        strict_white = ((arr_f.min(axis=2) >= 249.0) & (chroma <= 4.0) & (~bg_mask)).astype(np.uint8)
+        n_holes, hole_labels, hole_stats, _ = cv2.connectedComponentsWithStats(strict_white, connectivity=4)
+        for idx in range(1, n_holes):
+            if int(hole_stats[idx, cv2.CC_STAT_AREA]) >= hole_min_area:
+                bg_mask |= hole_labels == idx
 
-    alpha = np.where(bg_mask, 0.0, 1.0).astype(np.float32)
-    edge_alpha = np.clip((dist_white - feather_low) / (feather_high - feather_low), 0.0, 1.0)
-    alpha = np.where(near_bg, np.minimum(alpha, edge_alpha), alpha)
+        # Build smooth alpha near the background boundary (3px transition band)
+        bg_u8 = bg_mask.astype(np.uint8)
+        kernel = np.ones((5, 5), np.uint8)
+        near_bg = (cv2.dilate(bg_u8, kernel, iterations=1) > 0) & (~bg_mask)
 
-    # Color decontamination: remove white background bleed from semi-transparent edge pixels
-    decontam = arr_f.copy()
-    semi = near_bg & (alpha > 0.02) & (alpha < 0.99)
-    a3 = alpha[semi][:, None]
-    unblended = (arr_f[semi] - (1.0 - a3) * 255.0) / np.maximum(a3, 0.08)
-    decontam[semi] = np.clip(unblended, 0.0, 255.0)
+        alpha = np.where(bg_mask, 0.0, 1.0).astype(np.float32)
+        edge_alpha = np.clip((dist_white - feather_low) / (feather_high - feather_low), 0.0, 1.0)
+        alpha = np.where(near_bg, np.minimum(alpha, edge_alpha), alpha)
+
+        # Color decontamination: remove white background bleed from semi-transparent edge pixels
+        decontam = arr_f.copy()
+        semi = near_bg & (alpha > 0.02) & (alpha < 0.99)
+        a3 = alpha[semi][:, None]
+        unblended = (arr_f[semi] - (1.0 - a3) * 255.0) / np.maximum(a3, 0.08)
+        decontam[semi] = np.clip(unblended, 0.0, 255.0)
+    else:
+        diff_bg = arr_f - bg_rgb
+        dist_bg = np.sqrt(np.mean(diff_bg**2, axis=2))
+        max_ch_diff = np.abs(diff_bg).max(axis=2)
+
+        cand = (dist_bg <= bg_dist_thresh) & (max_ch_diff <= 22.0)
+
+        cand_u8 = cand.astype(np.uint8)
+        n_labels, labels = cv2.connectedComponents(cand_u8, connectivity=4)
+        border_labels = (
+            set(np.unique(labels[0, :]))
+            | set(np.unique(labels[-1, :]))
+            | set(np.unique(labels[:, 0]))
+            | set(np.unique(labels[:, -1]))
+        )
+        border_labels.discard(0)
+        bg_mask = np.isin(labels, list(border_labels))
+
+        strict_bg = ((dist_bg <= 8.0) & (~bg_mask)).astype(np.uint8)
+        n_holes, hole_labels, hole_stats, _ = cv2.connectedComponentsWithStats(strict_bg, connectivity=4)
+        for idx in range(1, n_holes):
+            if int(hole_stats[idx, cv2.CC_STAT_AREA]) >= hole_min_area:
+                bg_mask |= hole_labels == idx
+
+        bg_u8 = bg_mask.astype(np.uint8)
+        kernel = np.ones((5, 5), np.uint8)
+        near_bg = (cv2.dilate(bg_u8, kernel, iterations=1) > 0) & (~bg_mask)
+
+        alpha = np.where(bg_mask, 0.0, 1.0).astype(np.float32)
+        edge_alpha = np.clip((dist_bg - 8.0) / (30.0 - 8.0), 0.0, 1.0)
+        alpha = np.where(near_bg, np.minimum(alpha, edge_alpha), alpha)
+
+        decontam = arr_f.copy()
+        semi = near_bg & (alpha > 0.02) & (alpha < 0.99)
+        a3 = alpha[semi][:, None]
+        unblended = (arr_f[semi] - (1.0 - a3) * bg_rgb) / np.maximum(a3, 0.08)
+        decontam[semi] = np.clip(unblended, 0.0, 255.0)
 
     rgba = np.dstack([decontam.astype(np.uint8), np.clip(alpha * 255.0, 0, 255).astype(np.uint8)])
     return rgba
@@ -216,12 +273,17 @@ def process_all() -> None:
 
     counts: dict[str, int] = {}
 
-    # 1. Characters -> 512x512 RGBA WebP
+    # 1. Characters -> 512x512 (or 768x512 for 3:2 couples) RGBA WebP
     for p in sorted((SRC_DIR / "characters").glob("*.png")):
         rgb = np.array(Image.open(p).convert("RGB"))
         rgba = remove_white_background(rgb, hole_min_area=1000)
         rgba = trim_bottom_to_solid(rgba, min_row_coverage=0.28)
-        out_im = Image.fromarray(rgba).resize((512, 512), Image.Resampling.LANCZOS)
+        target_size = (
+            (768, 512)
+            if ("_3x2" in p.stem or rgba.shape[1] > rgba.shape[0] * 1.2)
+            else (512, 512)
+        )
+        out_im = Image.fromarray(rgba).resize(target_size, Image.Resampling.LANCZOS)
         out_path = OUT_DIR / "characters" / f"{p.stem}.webp"
         out_im.save(out_path, format="WEBP", quality=92, method=6)
         counts["characters"] = counts.get("characters", 0) + 1
