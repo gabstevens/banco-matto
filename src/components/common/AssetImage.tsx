@@ -26,6 +26,7 @@ export function AssetImage({ src, fallback, alt = '', ...rest }: AssetImageProps
     <img
       src={resolved}
       alt={alt}
+      draggable={false}
       onError={() => {
         failedAssetUrls.add(resolved);
         setTick((t) => t + 1);

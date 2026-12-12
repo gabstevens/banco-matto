@@ -32,6 +32,7 @@ export function OpenStallSplash({
         src={assetUrl('/images/piazza-bg.webp')}
         alt=""
         aria-hidden="true"
+        draggable={false}
         className="absolute inset-0 w-full h-full object-cover object-center opacity-50"
       />
       <div
@@ -62,6 +63,7 @@ export function OpenStallSplash({
         <img
           src={assetUrl('/icons/icon-rounded.png')}
           alt="Banco Matto cat shopkeeper"
+          draggable={false}
           className="w-20 h-20 mx-auto mb-2.5 drop-shadow-md select-none"
         />
         <p className="text-xs font-extrabold uppercase tracking-widest text-[#C45D3E] mb-1">

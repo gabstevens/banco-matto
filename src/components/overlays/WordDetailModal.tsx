@@ -627,6 +627,7 @@ export function WordDetailModal({
                           alt={`Real photo of ${word.en} (${word.it})`}
                           loading="lazy"
                           decoding="async"
+                          draggable={false}
                           onError={() =>
                             setFailedPhotos((prev) => ({
                               ...prev,

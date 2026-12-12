@@ -46,6 +46,9 @@ body,
   background-color: #5E3A24;
   background-image: linear-gradient(180deg, #C45D3E 0%, #C45D3E 35%, #5E3A24 35%, #5E3A24 100%);
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -82,8 +85,21 @@ body {
   outline-offset: 2px;
 }
 
-/* Modal dialog scroll containment per modern-web-guidance */
+/* Modal dialog scroll containment & global selection behavior */
 @layer base {
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  img,
+  svg {
+    -webkit-user-drag: none;
+  }
+
   dialog:modal {
     overscroll-behavior: contain;
     top: calc(env(safe-area-inset-top, 0px) + var(--modal-margin));

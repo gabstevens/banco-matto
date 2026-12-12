@@ -74,6 +74,7 @@ export function SettingsView({ muted, onToggleMute, onBack }: SettingsViewProps)
             <img
               src={assetUrl('/icons/icon-rounded.png')}
               alt="Banco Matto icon"
+              draggable={false}
               className="w-12 h-12 rounded-2xl shrink-0 shadow-xs select-none"
             />
             <div className="min-w-0 flex-1">
