@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.3.3",
-  "releaseNotes": "Ground, resize, and shadow-blend Piazza del Sole decorations across all aspect ratios.",
+  "version": "0.3.4",
+  "releaseNotes": "Add AGENTS.md repository instructions and link GEMINI.md.",
   "type": "module",
   "scripts": {
     "dev": "vite",
