@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { ADJECTIVES_BY_ID, inflectAdjective } from '../../data/adjectives';
+import { getWrapTheme } from '../../data/upgrades';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
 import type { OrderQuantity, PrepSlotItem } from '../../types/game';
 import { AssetImage } from '../common/AssetImage';
@@ -12,6 +13,7 @@ interface PrepSlotParcelContentProps {
   quantity: OrderQuantity;
   adjectiveId?: string;
   isBoxed: boolean;
+  equippedWrap?: string;
   animateSketch?: boolean;
   dropHoverLabel?: 'Box!' | 'Stamp!' | null;
 }
@@ -22,6 +24,7 @@ export function PrepSlotParcelContent({
   quantity,
   adjectiveId,
   isBoxed,
+  equippedWrap = 'wrap-kraft',
   animateSketch = false,
   dropHoverLabel = null,
 }: PrepSlotParcelContentProps) {
@@ -60,24 +63,44 @@ export function PrepSlotParcelContent({
       sketchFallback
     );
 
+  const wrapTheme = getWrapTheme(equippedWrap);
+
   return (
     <>
       {isBoxed ? (
         <>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-3.5 border-b border-dashed border-[#6D4422]/45 bg-[#ECCEA6]/45"
+            className="pointer-events-none absolute inset-x-0 top-0 h-3.5 border-b border-dashed"
+            style={{
+              backgroundColor: wrapTheme.tapeBg,
+              borderColor: wrapTheme.ribbonBorder,
+            }}
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-2 bg-[#FFF6E5]/35 border-x border-[#8C583A]/30"
+            className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-2 border-x"
+            style={{
+              backgroundColor: wrapTheme.ribbonBg,
+              borderColor: wrapTheme.ribbonBorder,
+            }}
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 bg-[#FFF6E5]/28 border-y border-[#8C583A]/25"
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 border-y"
+            style={{
+              backgroundColor: wrapTheme.ribbonBg,
+              borderColor: wrapTheme.ribbonBorder,
+            }}
           />
 
-          <div className="relative z-10 w-[82%] h-[74%] rounded-lg bg-[#FDF5E4]/90 border border-[#7C522E]/55 p-1.5 flex items-center justify-center shadow-xs">
+          <div
+            className="relative z-10 w-[82%] h-[74%] rounded-lg border p-1.5 flex items-center justify-center shadow-xs"
+            style={{
+              backgroundColor: wrapTheme.innerBg,
+              borderColor: wrapTheme.innerBorder,
+            }}
+          >
             {visualContent}
           </div>
         </>
@@ -140,6 +163,7 @@ interface PaperSlipItemProps {
   item: PrepSlotItem;
   index: number;
   isBeingDragged: boolean;
+  equippedWrap?: string;
   isToolTarget?: boolean;
   isStampRejected?: boolean;
   rejectedSeq?: number;
@@ -157,6 +181,7 @@ export function PaperSlipItem({
   item,
   index,
   isBeingDragged,
+  equippedWrap = 'wrap-kraft',
   isToolTarget = false,
   isStampRejected = false,
   rejectedSeq = 0,
@@ -179,8 +204,15 @@ export function PaperSlipItem({
     ? inflectAdjective(adjSpec.id, word.gender, isPlural)
     : '';
 
-  const slipStyle: React.CSSProperties | undefined =
-    !item.isBoxed && adjSpec?.renderMode === 'visual' && adjSpec.paperTint
+  const wrapTheme = getWrapTheme(equippedWrap);
+  const slipStyle: React.CSSProperties | undefined = item.isBoxed
+    ? {
+        background: wrapTheme.boxBg,
+        ...(!dropHoverLabel && !isToolTarget
+          ? { borderColor: wrapTheme.borderColor }
+          : {}),
+      }
+    : adjSpec?.renderMode === 'visual' && adjSpec.paperTint
       ? adjSpec.id === 'bianco'
         ? { background: '#FFFFFF' }
         : adjSpec.id === 'vecchio'
@@ -250,6 +282,7 @@ export function PaperSlipItem({
         quantity={item.quantity}
         adjectiveId={item.adjectiveId}
         isBoxed={item.isBoxed}
+        equippedWrap={equippedWrap}
         animateSketch={item.isNewConjure}
         dropHoverLabel={dropHoverLabel}
       />

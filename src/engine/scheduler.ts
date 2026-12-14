@@ -135,6 +135,7 @@ export function computeInitialPatienceMs(
   >,
   isOnCounter: boolean,
   shiftNumber: number,
+  patienceMultiplier = 1,
 ): number {
   let ms = isOnCounter ? 38000 : 48000;
   if (order.levelAtArrival === 0 || order.adjectiveLevelAtArrival === 0) ms += 18000;
@@ -144,7 +145,7 @@ export function computeInitialPatienceMs(
   if (order.isMattoDaily) ms += 12000;
   if (shiftNumber <= 2) ms = Math.round(ms * 1.35);
   else if (shiftNumber <= 6) ms = Math.round(ms * 1.15);
-  return ms;
+  return Math.round(ms * patienceMultiplier);
 }
 
 export function computeShiftStars(

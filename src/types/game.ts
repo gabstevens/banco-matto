@@ -78,6 +78,32 @@ export interface WordProgress {
 export type PiazzaSlot = 'landmark' | 'seating' | 'detail';
 export type EquippedPiazzaDecorations = Partial<Record<PiazzaSlot, string>>;
 
+export type EquipmentTrackId = 'espresso' | 'patience' | 'combo' | 'audio' | 'twists';
+export type EquipmentLevel = 0 | 1 | 2 | 3;
+
+export interface EquipmentTierSpec {
+  id: string;
+  trackId: EquipmentTrackId;
+  tier: 1 | 2 | 3;
+  nameIt: string;
+  nameEn: string;
+  shortEffect: string;
+  description: string;
+  unlockChapter: number;
+  cost: number;
+  swatch: string;
+  accentSwatch?: string;
+  imageAssetPath: string;
+}
+
+export interface EquipmentTrackSpec {
+  id: EquipmentTrackId;
+  nameIt: string;
+  nameEn: string;
+  categoryTag: string;
+  tiers: [EquipmentTierSpec, EquipmentTierSpec, EquipmentTierSpec];
+}
+
 export interface PlayerProfile {
   id: string;
   coins: number;
@@ -88,7 +114,11 @@ export interface PlayerProfile {
   equippedAwning: string;
   equippedTiles: string;
   equippedWood: string;
+  equippedWrap: string;
+  equippedBell: string;
   equippedTrinket: string;
+  equippedSouvenir: string;
+  equipmentLevels: Record<EquipmentTrackId, EquipmentLevel>;
   lastMattoClaimedDate: string | null;
   shiftStars: Record<number, 1 | 2 | 3>;
   highestUnlockedShift: number;
@@ -211,6 +241,7 @@ export interface ActiveCustomer {
   coupleGlowRemainingMs: number | null;
   couplePartnerServed: boolean;
   coupleBonusTriggered?: boolean;
+  slowBellGraceUsed?: boolean;
   wrongAttempts: number;
   reactionMessage: string | null;
   reactionSubtext: string | null;
@@ -225,7 +256,14 @@ export interface MatchSuggestion {
   matchType: 'exact' | 'prefix' | 'word' | 'fuzzy';
 }
 
-export type UpgradeSlot = 'awning' | 'tiles' | 'wood' | 'trinket';
+export type UpgradeSlot =
+  | 'awning'
+  | 'tiles'
+  | 'wood'
+  | 'wrap'
+  | 'bell'
+  | 'trinket'
+  | 'souvenir';
 
 export type TryOnPreview =
   | { kind: 'banco'; slot: UpgradeSlot; upgradeId: string }
@@ -240,6 +278,8 @@ export interface StallUpgrade {
   description: string;
   swatch: string;
   accentSwatch?: string;
+  unlockChapter?: number;
+  isPrestige?: boolean;
   chapterFinaleReward?: number;
   imageAssetPath?: string;
 }
@@ -285,6 +325,7 @@ export interface DaySummary {
   awardedPostcardChapter?: number;
   awardedSouvenirId?: string;
   unlockedEndless?: boolean;
+  comboShieldUsed?: boolean;
   results: DayWordResult[];
 }
 

@@ -1,11 +1,20 @@
 import { motion } from 'motion/react';
+import { getBellTheme } from '../../data/upgrades';
 
 interface ComeBellProps {
   ringing: boolean;
+  equippedBell?: string;
   onRingSlow: () => void;
 }
 
-export function ComeBell({ ringing, onRingSlow }: ComeBellProps) {
+export function ComeBell({
+  ringing,
+  equippedBell = 'bell-brass',
+  onRingSlow,
+}: ComeBellProps) {
+  const theme = getBellTheme(equippedBell);
+  const gradId = `bellDome-${equippedBell}`;
+
   return (
     <motion.button
       type="button"
@@ -17,29 +26,52 @@ export function ComeBell({ ringing, onRingSlow }: ComeBellProps) {
       aria-label="Come? Replay Italian phrase slowly"
     >
       <svg viewBox="0 0 64 46" className="w-[54px] h-[38px] drop-shadow-sm" aria-hidden="true">
-        {/* Walnut wood base */}
+        {/* Base */}
         <rect
           x="5"
           y="33"
           width="54"
           height="10"
           rx="4"
-          fill="#5C3824"
-          stroke="#3B2316"
+          fill={theme.baseColor}
+          stroke={theme.strokeColor}
           strokeWidth="2.4"
         />
-        {/* Brass dome */}
+        {/* Bell dome */}
         <path
           d="M11 33 C11 16, 20 10, 32 10 C44 10, 53 16, 53 33 Z"
-          fill="url(#brassDome)"
-          stroke="#3B2316"
+          fill={`url(#${gradId})`}
+          stroke={theme.strokeColor}
           strokeWidth="2.4"
         />
         {/* Top plunger */}
-        <rect x="28" y="4" width="8" height="4" rx="2" fill="#D49A3A" stroke="#3B2316" strokeWidth="2" />
-        <line x1="32" y1="8" x2="32" y2="11" stroke="#3B2316" strokeWidth="2.4" />
+        <rect
+          x="28"
+          y="4"
+          width="8"
+          height="4"
+          rx="2"
+          fill={theme.plungerColor}
+          stroke={theme.strokeColor}
+          strokeWidth="2"
+        />
+        <line
+          x1="32"
+          y1="8"
+          x2="32"
+          y2="11"
+          stroke={theme.strokeColor}
+          strokeWidth="2.4"
+        />
         {/* Specular highlight */}
-        <path d="M18 22 C19 16, 23 14, 27 13" fill="none" stroke="#FFF6D6" strokeWidth="2.2" strokeLinecap="round" opacity="0.7" />
+        <path
+          d="M18 22 C19 16, 23 14, 27 13"
+          fill="none"
+          stroke={theme.highlightColor}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
         {/* Engraved "Come?" */}
         <text
           x="32"
@@ -48,15 +80,15 @@ export function ComeBell({ ringing, onRingSlow }: ComeBellProps) {
           fontFamily="Nunito, sans-serif"
           fontWeight="900"
           fontSize="10.5"
-          fill="#3B2316"
+          fill={theme.textColor}
         >
           Come?
         </text>
         <defs>
-          <linearGradient id="brassDome" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#F5D376" />
-            <stop offset="55%" stopColor="#D69B3A" />
-            <stop offset="100%" stopColor="#A97422" />
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={theme.domeTop} />
+            <stop offset="55%" stopColor={theme.domeMid} />
+            <stop offset="100%" stopColor={theme.domeBottom} />
           </linearGradient>
         </defs>
       </svg>

@@ -26,6 +26,7 @@ import {
   QUANTITY_STAMPS,
 } from '../../data/adjectives';
 import { computeShiftAdjectives, getPrepSlotCapacity } from '../../data/shifts';
+import { ECONOMY_CONFIG } from '../../data/economyConfig';
 import { formatWrongReaction, withDefinite, withIndefinite } from '../italian';
 import {
   filterRegisterWords,
@@ -991,7 +992,7 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
       previousHubView: 'map',
       profile: {
         ...DEFAULT_PROFILE,
-        coins: 200,
+        coins: 250,
       },
       prepSlots: [null],
     });
@@ -1003,12 +1004,12 @@ describe('multi-customer store triage, Stage 2/3 & typing grace', () => {
     expect(st.isPlayingShift).toBe(false);
     expect(st.activeView).toBe('map');
 
-    // Buying & equipping Carrara Marble countertop finish persists cleanly
-    await useGameStore.getState().buyOrEquipUpgrade('wood-marble');
+    // Buying & equipping Golden Olivewood countertop finish persists cleanly
+    await useGameStore.getState().buyOrEquipUpgrade('wood-olive');
     st = useGameStore.getState();
-    expect(st.profile.equippedWood).toBe('wood-marble');
-    expect(st.profile.unlockedUpgrades).toContain('wood-marble');
-    expect(st.profile.coins).toBe(40);
+    expect(st.profile.equippedWood).toBe('wood-olive');
+    expect(st.profile.unlockedUpgrades).toContain('wood-olive');
+    expect(st.profile.coins).toBe(250 - ECONOMY_CONFIG.stallUpgradePrices['wood-olive']);
 
     // Launching Shift 2 enters full-screen Play Mode and ticks customer timers
     useGameStore.getState().startShift(2, { skipComic: true });

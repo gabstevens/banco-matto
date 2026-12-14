@@ -17,9 +17,11 @@ import {
 } from '../data/campaign';
 import { COMIC_BEAT_BY_SHIFT_ID, COMIC_BEATS_BY_ID } from '../data/comics';
 import { ECONOMY_CONFIG } from '../data/economyConfig';
+import { DEFAULT_EQUIPMENT_LEVELS } from '../data/equipment';
 import {
   getPiazzaForChapter,
   getUnlockedPiazzaIdsForProfile,
+  isChapterUnlockedForProfile,
   isPiazzaUnlockedForProfile,
   PIAZZA_DECORATIONS_BY_ID,
   resolveGameplayPiazzaId,
@@ -34,6 +36,14 @@ import {
   saveWordProgress,
 } from '../db/database';
 import { soundEngine } from '../engine/audio';
+import {
+  type ActiveEconomyPerks,
+  computeActivePerks,
+  computeOrderPayout,
+  computeShiftCompletionBonus,
+  getEquipmentNextTier,
+  isUpgradeChapterUnlocked,
+} from '../engine/economy';
 import { formatWrongReaction } from '../engine/italian';
 import { getLocalDateKey, pickMattoWordOfTheDay } from '../engine/mattoDaily';
 import {
@@ -54,6 +64,7 @@ import type {
   DaySummary,
   DayWordResult,
   EndlessConfig,
+  EquipmentTrackId,
   OrderItemSpec,
   OrderQuantity,
   PiazzaSlot,
@@ -142,6 +153,7 @@ interface GameState {
   coinsEarnedToday: number;
   harmonyCountToday: number;
   coupleBonusCountToday: number;
+  comboShieldUsedToday: boolean;
   harmonyBannerText: string | null;
   dayResults: DayWordResult[];
   pendingSummaryAfterComic: DaySummary | null;
@@ -192,6 +204,7 @@ interface GameState {
   exitShiftToMap: () => void;
   startNextDay: () => void;
   buyOrEquipUpgrade: (upgradeId: string) => Promise<void>;
+  buyEquipmentTier: (trackId: EquipmentTrackId) => Promise<void>;
   buyOrEquipPiazzaDecoration: (
     piazzaId: string,
     slot: PiazzaSlot,
@@ -251,10 +264,16 @@ function createActiveCustomer(
   order: CustomerOrder,
   lane: 0 | 1 | 2,
   shiftNumber: number,
+  perks?: ActiveEconomyPerks,
 ): ActiveCustomer {
-  const maxPatienceMs = computeInitialPatienceMs(order, false, shiftNumber);
+  const maxPatienceMs = computeInitialPatienceMs(
+    order,
+    false,
+    shiftNumber,
+    1 + (perks?.patienceBonusPct ?? 0),
+  );
   const ferryMax = order.isFerryHorn
-    ? ECONOMY_CONFIG.twistBonuses.ferryHornTimerMs
+    ? ECONOMY_CONFIG.twistBonuses.ferryHornTimerMs + (perks?.ferryTimerBonusMs ?? 0)
     : null;
   return {
     order,
@@ -275,6 +294,7 @@ function createActiveCustomer(
     ferryPopMessage: null,
     coupleGlowRemainingMs: null,
     couplePartnerServed: false,
+    slowBellGraceUsed: false,
     wrongAttempts: 0,
     reactionMessage: null,
     reactionSubtext: null,
@@ -335,6 +355,7 @@ function spawnNextCustomers(
   activeCustomers: ActiveCustomer[],
   maxConcurrent: number,
   shiftNumber: number,
+  perks?: ActiveEconomyPerks,
 ): {
   spawned: ActiveCustomer[];
   adjustedActive: ActiveCustomer[];
@@ -375,8 +396,8 @@ function spawnNextCustomers(
 
       return {
         spawned: [
-          createActiveCustomer(partnerA, lanes[0], shiftNumber),
-          createActiveCustomer(partnerB, lanes[1], shiftNumber),
+          createActiveCustomer(partnerA, lanes[0], shiftNumber, perks),
+          createActiveCustomer(partnerB, lanes[1], shiftNumber, perks),
         ],
         adjustedActive,
         remainingQueue,
@@ -397,7 +418,7 @@ function spawnNextCustomers(
       ];
       const lane = chooseFreeLane(activeCustomers);
       return {
-        spawned: [createActiveCustomer(picked, lane, shiftNumber)],
+        spawned: [createActiveCustomer(picked, lane, shiftNumber, perks)],
         adjustedActive: activeCustomers,
         remainingQueue,
       };
@@ -419,7 +440,7 @@ function spawnNextCustomers(
   ];
   const lane = chooseFreeLane(activeCustomers);
   return {
-    spawned: [createActiveCustomer(picked, lane, shiftNumber)],
+    spawned: [createActiveCustomer(picked, lane, shiftNumber, perks)],
     adjustedActive: activeCustomers,
     remainingQueue,
   };
@@ -442,15 +463,13 @@ function completeShiftAndBuildSummary(state: GameState): {
     },
   );
 
-  let completionBonus = ECONOMY_CONFIG.shiftCompletionBonus[starsEarned];
-  if (shiftCfg.focus === 'ora_di_punta' || state.isEndlessRun) {
-    completionBonus = Math.round(
-      completionBonus * ECONOMY_CONFIG.oraDiPuntaCompletionMultiplier,
-    );
-  }
-  if (!state.isEndlessRun && shiftCfg.isFinale) {
-    completionBonus += ECONOMY_CONFIG.finaleBonusCoins;
-  }
+  const completionBonus = computeShiftCompletionBonus({
+    starsEarned,
+    chapterId: shiftCfg.chapterId,
+    focus: state.isEndlessRun ? 'endless' : shiftCfg.focus,
+    isFinale: shiftCfg.isFinale,
+    isEndless: state.isEndlessRun,
+  });
 
   let nextProfile: PlayerProfile = {
     ...state.profile,
@@ -561,6 +580,7 @@ function completeShiftAndBuildSummary(state: GameState): {
     awardedPostcardChapter,
     awardedSouvenirId,
     unlockedEndless,
+    comboShieldUsed: state.comboShieldUsedToday,
     results: state.dayResults,
   };
 
@@ -636,6 +656,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   coinsEarnedToday: 0,
   harmonyCountToday: 0,
   coupleBonusCountToday: 0,
+  comboShieldUsedToday: false,
   harmonyBannerText: null,
   dayResults: [],
   pendingSummaryAfterComic: null,
@@ -688,9 +709,10 @@ export const useGameStore = create<GameState>((set, get) => ({
           }
         : profile;
 
+    const perks = computeActivePerks(syncedProfile);
     const first = orders[0];
     const initialActive = first
-      ? [createActiveCustomer(first, 1, shiftNum)]
+      ? [createActiveCustomer(first, 1, shiftNum, perks)]
       : [];
 
     set({
@@ -715,6 +737,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       totalOrdersToday: orders.length,
       servedCountToday: 0,
       walkedOffCountToday: 0,
+      comboShieldUsedToday: false,
       spawnCooldownMs: 3600,
     });
   },
@@ -1120,6 +1143,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
     }
 
+    const perks = computeActivePerks(state.profile);
     const resolvedCount = state.servedCountToday + state.walkedOffCountToday;
     const maxConcurrent = state.isEndlessRun
       ? 3
@@ -1164,7 +1188,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         const drainRate = state.registerOpen
           ? c.order.levelAtArrival === 0 || c.order.adjectiveLevelAtArrival === 0
             ? 0
-            : 0.16
+            : perks.registerDrainRate
           : 1.0;
 
         let nextFerryTimer = c.ferryTimerMs;
@@ -1317,6 +1341,7 @@ export const useGameStore = create<GameState>((set, get) => ({
           nextCustomers,
           maxConcurrent,
           state.activeShiftNumber,
+          perks,
         );
         if (res.spawned.length > 0) {
           spawnedInTick = res.spawned;
@@ -1339,6 +1364,7 @@ export const useGameStore = create<GameState>((set, get) => ({
             nextCustomers,
             maxConcurrent,
             state.activeShiftNumber,
+            perks,
           );
           if (res.spawned.length > 0) {
             spawnedInTick = res.spawned;
@@ -1406,6 +1432,7 @@ export const useGameStore = create<GameState>((set, get) => ({
                   curr.servedCountToday + curr.walkedOffCountToday,
                 ),
             curr.activeShiftNumber,
+            computeActivePerks(curr.profile),
           );
           if (res.spawned.length > 0) {
             remainingActive = [...res.adjustedActive, ...res.spawned];
@@ -1477,8 +1504,31 @@ export const useGameStore = create<GameState>((set, get) => ({
       slow ? 'slow_bell' : 'bubble_tap',
     );
     if (slow) {
+      const perks = computeActivePerks(state.profile);
+      const canGrantBellGrace =
+        perks.slowBellGraceMs > 0 &&
+        !customer.slowBellGraceUsed &&
+        (customer.status === 'waiting' || customer.status === 'wrong');
       soundEngine.playBell();
-      set({ bellRinging: true });
+      set({
+        bellRinging: true,
+        ...(canGrantBellGrace
+          ? {
+              activeCustomers: state.activeCustomers.map((c) =>
+                c.order.orderId === customer.order.orderId
+                  ? {
+                      ...c,
+                      patienceMs: Math.min(
+                        c.maxPatienceMs,
+                        c.patienceMs + perks.slowBellGraceMs,
+                      ),
+                      slowBellGraceUsed: true,
+                    }
+                  : c,
+              ),
+            }
+          : {}),
+      });
       setTimeout(() => set({ bellRinging: false }), 420);
       setTimeout(() => speakOrder(customer.order, true), 240);
     } else {
@@ -1677,11 +1727,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       return;
     }
 
+    const perks = computeActivePerks(state.profile);
+
     // 2. Match base item among undelivered items
     const wordMatches = undelivered.filter((it) => it.wordId === deliveredWord.id);
     if (wordMatches.length === 0) {
       const requestedWord = CATALOG_BY_ID[undelivered[0].wordId];
       if (!requestedWord) return;
+      const shieldTriggered =
+        perks.comboMistakeShield && !state.comboShieldUsedToday && state.combo >= 2;
+      const comboAfterWrong = shieldTriggered ? Math.floor(state.combo / 2) : 0;
       telemetry.onDeliveryAttempt({
         customer,
         slot: deliveredSlot,
@@ -1691,7 +1746,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         result: 'wrong_word',
         isOrderCompleting: false,
         coinsEarned: 0,
-        comboAfter: 0,
+        comboAfter: comboAfterWrong,
         masteryBefore: null,
         masteryAfter: null,
         leveledUp: false,
@@ -1709,7 +1764,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       }, 150);
 
       set({
-        combo: 0,
+        combo: comboAfterWrong,
+        ...(shieldTriggered ? { comboShieldUsedToday: true } : {}),
         activeCustomers: state.activeCustomers.map((c) =>
           c.order.orderId === orderId
             ? {
@@ -1721,7 +1777,7 @@ export const useGameStore = create<GameState>((set, get) => ({
               }
             : c,
         ),
-        liveAnnouncement: `Wrong item: ${deliveredWord.en}. Customer asked for ${requestedWord.it}.`,
+        liveAnnouncement: `Wrong item: ${deliveredWord.en}. Customer asked for ${requestedWord.it}.${shieldTriggered ? ' Master Ledger protected half your combo!' : ''}`,
       });
       scheduleClearWrongReaction(get, set, orderId);
       return;
@@ -1878,71 +1934,58 @@ export const useGameStore = create<GameState>((set, get) => ({
         : 1
       : state.combo;
 
-    const payouts = ECONOMY_CONFIG.orderPayouts;
-    let itemCoins =
-      payouts.baseOrderCoins +
-      matchedItem.levelAtArrival * payouts.masteryLevelBonus +
-      (matchedItem.quantity > 1 ? payouts.pluralBonus : 0) +
-      (matchedItem.adjectiveId ? payouts.adjectiveBonus : 0) +
-      (requestedWord.kind === 'infinitive' ? payouts.infinitiveBonus : 0) +
-      (matchedItem.itemIndex === 1 ? payouts.dualSecondItemBonus : 0);
-
-    const noPeek =
-      (matchedItem.levelAtArrival >= 1 ||
-        (matchedItem.adjectiveLevelAtArrival ?? 0) >= 1) &&
-      !customer.peekedPicture &&
-      !customer.usedBubbleHint;
-    if (noPeek) itemCoins += payouts.noPeekBonus;
-    if (isOrderComplete) {
-      itemCoins += Math.min(Math.max(nextCombo - 1, 0), payouts.comboBonusCap) * payouts.comboPerStepBonus;
-    }
-
-    if (customer.order.isMattoDaily && matchedItem.wordId === state.mattoDailyWordId) {
-      itemCoins *= payouts.mattoDailyMultiplier;
-    }
-
-    let harmonyBonus = 0;
-    let comboHarmonyTriggered = false;
-    if (
+    const harmonyWindowMs =
+      ECONOMY_CONFIG.twistBonuses.comboHarmonyWindowMs + perks.harmonyWindowBonusMs;
+    const comboHarmonyTriggered = Boolean(
       isOrderComplete &&
-      items.length > 1 &&
-      state.activeMechanics.enableComboHarmony &&
-      customer.firstItemServedAt !== null &&
-      now - customer.firstItemServedAt <= ECONOMY_CONFIG.twistBonuses.comboHarmonyWindowMs
-    ) {
-      harmonyBonus = ECONOMY_CONFIG.twistBonuses.comboHarmonyBonusCoins;
-      comboHarmonyTriggered = true;
-    }
+        items.length > 1 &&
+        state.activeMechanics.enableComboHarmony &&
+        customer.firstItemServedAt !== null &&
+        now - customer.firstItemServedAt <= harmonyWindowMs,
+    );
 
-    let coupleBonus = 0;
-    let coupleBonusTriggered = false;
-    if (
+    const coupleBonusTriggered = Boolean(
       isOrderComplete &&
-      customer.order.couplePairId &&
-      customer.couplePartnerServed &&
-      (customer.coupleGlowRemainingMs ?? 0) > 0
-    ) {
-      coupleBonus = ECONOMY_CONFIG.twistBonuses.pairedCoupleBonusCoins;
-      coupleBonusTriggered = true;
-    }
+        customer.order.couplePairId &&
+        customer.couplePartnerServed &&
+        (customer.coupleGlowRemainingMs ?? 0) > 0,
+    );
 
-    let rawTotal = itemCoins + harmonyBonus + coupleBonus;
-    if (
-      isOrderComplete &&
-      customer.order.isFerryHorn &&
-      !customer.ferryHornMissed
-    ) {
-      rawTotal *= ECONOMY_CONFIG.twistBonuses.ferryHornMultiplier;
-    }
+    const ferryBonusEarned = Boolean(
+      isOrderComplete && customer.order.isFerryHorn && !customer.ferryHornMissed,
+    );
+    const isMattoDailyMatch =
+      customer.order.isMattoDaily && matchedItem.wordId === state.mattoDailyWordId;
+    const enabledEndlessTwistsCount = state.isEndlessRun
+      ? Object.values(state.endlessConfig.twists).filter(Boolean).length
+      : 0;
 
-    if (state.isEndlessRun) {
-      const enabledCount = Object.values(state.endlessConfig.twists).filter(Boolean).length;
-      rawTotal = Math.round(
-        rawTotal * (1 + enabledCount * ECONOMY_CONFIG.twistBonuses.endlessTwistMultiplierStep),
-      );
-    }
-
-    const coinsEarned = rawTotal;
+    const coinsEarned = computeOrderPayout({
+      levelAtArrival: matchedItem.levelAtArrival,
+      adjectiveLevelAtArrival: matchedItem.adjectiveLevelAtArrival,
+      quantity: matchedItem.quantity,
+      hasAdjective: Boolean(matchedItem.adjectiveId),
+      wordKind: requestedWord.kind ?? 'noun',
+      itemIndex: matchedItem.itemIndex,
+      isOrderComplete,
+      nextCombo,
+      correctFirstTry,
+      peekedPicture: customer.peekedPicture,
+      usedBubbleHint: customer.usedBubbleHint,
+      isVipAudioOnly: customer.order.isVipAudioOnly,
+      revealedVipText: customer.revealedVipText,
+      isRainSmudged: Boolean(customer.order.isRainSmudged),
+      smudgeWiped: customer.smudgeWiped,
+      patienceRatio: customer.patienceMs / Math.max(1, customer.maxPatienceMs),
+      characterId: customer.order.characterId,
+      isMattoDailyMatch,
+      comboHarmonyTriggered,
+      coupleBonusTriggered,
+      ferryBonusEarned,
+      isEndlessRun: state.isEndlessRun,
+      enabledEndlessTwistsCount,
+      perks,
+    });
     const todayKey = getLocalDateKey();
     const updatedProfile: PlayerProfile = {
       ...state.profile,
@@ -1972,9 +2015,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       void saveWordProgress(adjResult.next);
     }
 
-    const ferryBonusEarned = Boolean(
-      isOrderComplete && customer.order.isFerryHorn && !customer.ferryHornMissed,
-    );
     telemetry.onDeliveryAttempt({
       customer,
       slot: deliveredSlot,
@@ -2112,7 +2152,8 @@ export const useGameStore = create<GameState>((set, get) => ({
           return {
             ...c,
             couplePartnerServed: true,
-            coupleGlowRemainingMs: ECONOMY_CONFIG.twistBonuses.pairedCoupleGlowMs,
+            coupleGlowRemainingMs:
+              ECONOMY_CONFIG.twistBonuses.pairedCoupleGlowMs + perks.coupleGlowBonusMs,
           };
         }
         return c;
@@ -2145,6 +2186,7 @@ export const useGameStore = create<GameState>((set, get) => ({
                 curr.servedCountToday + curr.walkedOffCountToday,
               ),
           curr.activeShiftNumber,
+          computeActivePerks(curr.profile),
         );
         if (res.spawned.length > 0) {
           remainingActive = [...res.adjustedActive, ...res.spawned];
@@ -2262,9 +2304,10 @@ export const useGameStore = create<GameState>((set, get) => ({
         !updatedProfile.seenComicBeatIds.includes(beat.id),
     );
 
+    const perks = computeActivePerks(updatedProfile);
     const first = orders[0];
     const initialActive = first
-      ? [createActiveCustomer(first, 1, clampedShift)]
+      ? [createActiveCustomer(first, 1, clampedShift, perks)]
       : [];
 
     const durationMs = shiftCfg.durationSeconds * 1000;
@@ -2329,6 +2372,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       coinsEarnedToday: 0,
       harmonyCountToday: 0,
       coupleBonusCountToday: 0,
+      comboShieldUsedToday: false,
       harmonyBannerText: null,
       dayResults: [],
       daySummary: null,
@@ -2376,8 +2420,9 @@ export const useGameStore = create<GameState>((set, get) => ({
     };
     void saveProfile(updatedProfile);
 
+    const perks = computeActivePerks(updatedProfile);
     const first = orders[0];
-    const initialActive = first ? [createActiveCustomer(first, 1, 160)] : [];
+    const initialActive = first ? [createActiveCustomer(first, 1, 160, perks)] : [];
     const durationMs = config.mode === 'timed' ? 150_000 : 0;
     const piazzaId = resolveGameplayPiazzaId({
       isEndlessRun: true,
@@ -2443,6 +2488,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       coinsEarnedToday: 0,
       harmonyCountToday: 0,
       coupleBonusCountToday: 0,
+      comboShieldUsedToday: false,
       harmonyBannerText: null,
       dayResults: [],
       daySummary: null,
@@ -2503,6 +2549,11 @@ export const useGameStore = create<GameState>((set, get) => ({
       return;
     }
 
+    if (!isUnlocked && !isUpgradeChapterUnlocked(upgrade, state.profile)) {
+      soundEngine.playWrong();
+      return;
+    }
+
     if (!isUnlocked && state.profile.coins < upgrade.cost) {
       soundEngine.playWrong();
       return;
@@ -2520,8 +2571,41 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (upgrade.slot === 'awning') nextProfile.equippedAwning = upgradeId;
     if (upgrade.slot === 'tiles') nextProfile.equippedTiles = upgradeId;
     if (upgrade.slot === 'wood') nextProfile.equippedWood = upgradeId;
+    if (upgrade.slot === 'wrap') nextProfile.equippedWrap = upgradeId;
+    if (upgrade.slot === 'bell') nextProfile.equippedBell = upgradeId;
     if (upgrade.slot === 'trinket') nextProfile.equippedTrinket = upgradeId;
+    if (upgrade.slot === 'souvenir') nextProfile.equippedSouvenir = upgradeId;
 
+    await saveProfile(nextProfile);
+    set({ profile: nextProfile });
+  },
+
+  buyEquipmentTier: async (trackId) => {
+    const state = get();
+    const nextTier = getEquipmentNextTier(trackId, state.profile);
+    if (!nextTier) {
+      soundEngine.playWrong();
+      return;
+    }
+    if (!isChapterUnlockedForProfile(nextTier.unlockChapter, state.profile)) {
+      soundEngine.playWrong();
+      return;
+    }
+    if (state.profile.coins < nextTier.cost) {
+      soundEngine.playWrong();
+      return;
+    }
+
+    const nextProfile: PlayerProfile = {
+      ...state.profile,
+      coins: state.profile.coins - nextTier.cost,
+      equipmentLevels: {
+        ...DEFAULT_EQUIPMENT_LEVELS,
+        ...(state.profile.equipmentLevels ?? {}),
+        [trackId]: nextTier.tier,
+      },
+    };
+    soundEngine.playCoin(3);
     await saveProfile(nextProfile);
     set({ profile: nextProfile });
   },

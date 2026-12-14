@@ -18,10 +18,19 @@ import {
   PIAZZAS,
   PIAZZAS_BY_ID,
 } from '../../data/piazzas';
-import { getWoodTheme, STALL_UPGRADES } from '../../data/upgrades';
+import { getWoodTheme, getWrapTheme, STALL_UPGRADES } from '../../data/upgrades';
 import { soundEngine } from '../../engine/audio';
+import {
+  getShopAffordabilitySummary,
+  isUpgradeChapterUnlocked,
+} from '../../engine/economy';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
-import type { PiazzaSlot, PlayerProfile, TryOnPreview } from '../../types/game';
+import type {
+  EquipmentTrackId,
+  PiazzaSlot,
+  PlayerProfile,
+  TryOnPreview,
+} from '../../types/game';
 import { CustomizationModal } from '../overlays/CustomizationModal';
 import { AdjectiveBadge } from '../sketch/AdjectiveBadge';
 import { ComeBell } from '../stall/ComeBell';
@@ -37,6 +46,7 @@ interface BancoStudioViewProps {
   onTryOn: (preview: TryOnPreview | null) => void;
   onSelectPreviewPiazza: (piazzaId: string) => void;
   onBuyOrEquip: (upgradeId: string) => void;
+  onBuyEquipmentTier: (trackId: EquipmentTrackId) => void;
   onBuyOrEquipPiazzaDecoration: (
     piazzaId: string,
     slot: PiazzaSlot,
@@ -59,6 +69,7 @@ export function BancoStudioView({
   onTryOn,
   onSelectPreviewPiazza,
   onBuyOrEquip,
+  onBuyEquipmentTier,
   onBuyOrEquipPiazzaDecoration,
 }: BancoStudioViewProps) {
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -83,12 +94,26 @@ export function BancoStudioView({
     tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'wood'
       ? tryOnPreview.upgradeId
       : (profile.equippedWood ?? 'wood-walnut');
+  const displayedWrap =
+    tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'wrap'
+      ? tryOnPreview.upgradeId
+      : (profile.equippedWrap ?? 'wrap-kraft');
+  const displayedBell =
+    tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'bell'
+      ? tryOnPreview.upgradeId
+      : (profile.equippedBell ?? 'bell-brass');
   const displayedTrinket =
     tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'trinket'
       ? tryOnPreview.upgradeId
       : profile.equippedTrinket;
+  const displayedSouvenir =
+    tryOnPreview?.kind === 'banco' && tryOnPreview.slot === 'souvenir'
+      ? tryOnPreview.upgradeId
+      : (profile.equippedSouvenir ?? 'souvenir-none');
 
   const woodTheme = getWoodTheme(displayedWood);
+  const wrapTheme = getWrapTheme(displayedWrap);
+  const hasAffordable = getShopAffordabilitySummary(profile).affordableCount > 0;
 
   const tryOnInfo = (() => {
     if (!tryOnPreview) return null;
@@ -99,13 +124,16 @@ export function BancoStudioView({
       const isUnlocked =
         profile.unlockedUpgrades.includes(u.id) ||
         (isSouvenir && profile.unlockedSouvenirs.includes(u.id));
+      const chapterUnlocked = isUpgradeChapterUnlocked(u, profile);
       return {
         nameEn: u.nameEn,
         cost: u.cost,
         isSouvenir,
+        chapterLocked: !isSouvenir && !chapterUnlocked,
+        unlockChapter: u.unlockChapter ?? 1,
         chapterFinaleReward: u.chapterFinaleReward,
         isUnlocked,
-        canAfford: !isSouvenir && profile.coins >= u.cost,
+        canAfford: !isSouvenir && chapterUnlocked && profile.coins >= u.cost,
         actionLabel: 'Equip' as const,
         onCommit: () => onBuyOrEquip(u.id),
       };
@@ -119,6 +147,8 @@ export function BancoStudioView({
       nameEn: dec.nameEn,
       cost: dec.cost,
       isSouvenir: false,
+      chapterLocked: false,
+      unlockChapter: 1,
       chapterFinaleReward: undefined,
       isUnlocked,
       canAfford: profile.coins >= dec.cost,
@@ -318,10 +348,16 @@ export function BancoStudioView({
               setCustomizeOpen(true);
             }}
             aria-label="Customize Banco and Locations"
-            title="Customize Banco & Locations"
-            className="w-10 h-10 rounded-2xl bg-[#C45D3E] hover:bg-[#B24B2D] border-2 border-[#3B2316] text-[#FFF8E7] shadow-[0_3px_0_#3B2316] flex items-center justify-center active:translate-y-0.5 transition-all shrink-0"
+            title="Banco Shop"
+            className="relative w-10 h-10 rounded-2xl bg-[#C45D3E] hover:bg-[#B24B2D] border-2 border-[#3B2316] text-[#FFF8E7] shadow-[0_3px_0_#3B2316] flex items-center justify-center active:translate-y-0.5 transition-all shrink-0"
           >
             <Paintbrush className="w-5 h-5" aria-hidden="true" />
+            {hasAffordable && (
+              <span
+                aria-label="Affordable items available"
+                className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#E5A932] border-2 border-[#3B2316]"
+              />
+            )}
           </button>
         </div>
 
@@ -350,6 +386,11 @@ export function BancoStudioView({
                 <span className="rounded-xl bg-[#5E3A24] px-2 py-1 text-[11px] font-extrabold text-[#DECAB0] inline-flex items-center gap-1">
                   <Lock className="w-3 h-3" aria-hidden="true" />
                   <span>Ch.{tryOnInfo.chapterFinaleReward}</span>
+                </span>
+              ) : tryOnInfo.chapterLocked ? (
+                <span className="rounded-xl bg-[#5E3A24] px-2 py-1 text-[11px] font-extrabold text-[#DECAB0] inline-flex items-center gap-1">
+                  <Lock className="w-3 h-3" aria-hidden="true" />
+                  <span>Ch.{tryOnInfo.unlockChapter}</span>
                 </span>
               ) : tryOnInfo.canAfford ? (
                 <button
@@ -406,9 +447,16 @@ export function BancoStudioView({
             borderColor: woodTheme.borderColor,
           }}
         >
-          <ComeBell ringing={bellRinging} onRingSlow={triggerBellPreview} />
+          <ComeBell
+            ringing={bellRinging}
+            equippedBell={displayedBell}
+            onRingSlow={triggerBellPreview}
+          />
           <div className="flex-1" aria-hidden="true" />
-          <CounterTrinket equippedTrinket={displayedTrinket} />
+          <CounterTrinket
+            equippedTrinket={displayedTrinket}
+            equippedSouvenir={displayedSouvenir}
+          />
         </div>
 
         {/* Majolica Ceramic Tile Frieze */}
@@ -454,7 +502,15 @@ export function BancoStudioView({
                         key={slot.wordId}
                         type="button"
                         onClick={() => playShowcaseWord(slot.wordId)}
-                        style={{ transform: `rotate(${slot.tilt})` }}
+                        style={{
+                          transform: `rotate(${slot.tilt})`,
+                          ...(slot.isBoxed
+                            ? {
+                                background: wrapTheme.boxBg,
+                                borderColor: wrapTheme.borderColor,
+                              }
+                            : {}),
+                        }}
                         aria-label={
                           word
                             ? `Listen to ${word.articleDef}${word.it} (${word.en})`
@@ -462,7 +518,7 @@ export function BancoStudioView({
                         }
                         className={`relative overflow-hidden flex items-center justify-center rounded-xl border-2 p-1.5 w-full h-[84px] sm:h-[94px] active:scale-95 transition-transform ${
                           slot.isBoxed
-                            ? 'kraft-box-card border-[#3B2316]'
+                            ? 'kraft-box-card'
                             : 'paper-slip-card border-[#3B2316]/70'
                         }`}
                       >
@@ -471,6 +527,7 @@ export function BancoStudioView({
                           variantIndex={slot.variantIndex}
                           quantity={slot.quantity}
                           isBoxed={slot.isBoxed}
+                          equippedWrap={displayedWrap}
                         />
                       </button>
                     );
@@ -483,7 +540,7 @@ export function BancoStudioView({
                   className="grid grid-cols-2 gap-1.5 h-[42px] sm:h-[44px]"
                 >
                   <div className="rounded-xl border-2 border-[#3B2316] bg-[#F5E4C8] px-2 py-1 flex items-center justify-center gap-1.5 text-[#3B2316]">
-                    <BoxStationIcon className="w-6 h-5 shrink-0" />
+                    <BoxStationIcon className="w-6 h-5 shrink-0" equippedWrap={displayedWrap} />
                     <span className="text-xs font-black">Box</span>
                   </div>
                   <div className="rounded-xl border-2 border-[#3B2316] bg-[#4B2E1E] px-2 py-1 flex items-center justify-center gap-1.5 text-[#FFF3DC]">
@@ -521,6 +578,7 @@ export function BancoStudioView({
         onTryOn={onTryOn}
         onSelectPreviewPiazza={onSelectPreviewPiazza}
         onBuyOrEquip={onBuyOrEquip}
+        onBuyEquipmentTier={onBuyEquipmentTier}
         onBuyOrEquipPiazzaDecoration={onBuyOrEquipPiazzaDecoration}
       />
     </div>

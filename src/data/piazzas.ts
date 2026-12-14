@@ -47,6 +47,21 @@ export type PiazzaFallbackIconKind =
   | 'fireworks'
   | 'generic';
 
+export interface PiazzaCompletionPerk {
+  id: string;
+  labelEn: string;
+  shortBadge: string;
+  kind:
+    | 'all_tips_pct'
+    | 'infinitive_flat'
+    | 'harmony_window_ms'
+    | 'adjective_flat'
+    | 'patience_pct'
+    | 'ferry_timer_ms'
+    | 'couple_glow_ms';
+  value: number;
+}
+
 export interface PiazzaDecorationSpec {
   id: string;
   piazzaId: string;
@@ -72,6 +87,7 @@ export interface PiazzaSpec {
   baseAssetPath: string;
   postcardAssetPath: string;
   souvenirId: string;
+  completionPerk: PiazzaCompletionPerk;
   isNight?: boolean;
   isRainy?: boolean;
   fallbackSkyTop: string;
@@ -134,6 +150,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/piazza-del-sole_base.webp',
     postcardAssetPath: '/assets/postcards/ch1_piazza-del-sole_postcard.webp',
     souvenirId: 'souvenir-ch1-bell',
+    completionPerk: {
+      id: 'perk-piazza-del-sole',
+      labelEn: '+5% All Order Tips',
+      shortBadge: '+5% Tips',
+      kind: 'all_tips_pct',
+      value: 0.05,
+    },
     fallbackSkyTop: '#D9ECFA',
     fallbackSkyBottom: '#FAF0D9',
     fallbackGround: '#DEC69E',
@@ -152,20 +175,6 @@ export const PIAZZAS: PiazzaSpec[] = [
             groundShadow: { width: '96%', height: '16%', offsetX: '-4%', offsetY: '35%', opacity: 0.32 },
             filter: 'brightness(0.97) contrast(0.96) saturate(0.96)',
             style: { left: '55.5%', bottom: '39.2%', width: '24%', transform: 'translateX(-50%)', zIndex: 2 },
-          },
-        ],
-      }),
-      dec('piazza-del-sole', 'landmark', 'sun-sundial', {
-        nameIt: 'Meridiana Antica',
-        nameEn: 'Terracotta Sundial Pillar',
-        description: 'Carved travertine sundial marking market hours.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'clock',
-        pieces: [
-          {
-            assetPath: '/assets/piazzas/piazza-del-sole_landmark_sun-sundial.webp',
-            groundShadow: { width: '80%', height: '14%', offsetX: '-4%', offsetY: '35%', opacity: 0.28 },
-            style: { left: '55.5%', bottom: '39.5%', width: '15%', transform: 'translateX(-50%)', zIndex: 2 },
           },
         ],
       }),
@@ -191,20 +200,6 @@ export const PIAZZAS: PiazzaSpec[] = [
           },
         ],
       }),
-      dec('piazza-del-sole', 'seating', 'terracotta-bench', {
-        nameIt: 'Panchina al Sole',
-        nameEn: 'Sunlit Cafe Bench',
-        description: 'Warm wrought-iron and oak resting bench for regulars.',
-        swatch: '#C85A32',
-        fallbackIcon: 'bench',
-        pieces: [
-          {
-            assetPath: '/assets/piazzas/piazza-del-sole_seating_terracotta-bench.webp',
-            groundShadow: { width: '90%', height: '24%', offsetX: '-4%', offsetY: '32%', opacity: 0.28 },
-            style: { right: '8%', bottom: '40.5%', width: '18%', zIndex: 3 },
-          },
-        ],
-      }),
       dec('piazza-del-sole', 'detail', 'sleeping-tabby-cat', {
         nameIt: 'Gatto Tigrato',
         nameEn: 'Sleeping Tabby Cat',
@@ -221,20 +216,6 @@ export const PIAZZAS: PiazzaSpec[] = [
           },
         ],
       }),
-      dec('piazza-del-sole', 'detail', 'flower-cart', {
-        nameIt: 'Carretto di Fiori',
-        nameEn: 'Geranium Window Cart',
-        description: 'Wooden cart overflowing with red piazza geraniums.',
-        swatch: '#C85A32',
-        fallbackIcon: 'tables',
-        pieces: [
-          {
-            assetPath: '/assets/piazzas/piazza-del-sole_detail_flower-cart.webp',
-            groundShadow: { width: '90%', height: '24%', offsetX: '-4%', offsetY: '32%', opacity: 0.28 },
-            style: { left: '17%', bottom: '40%', width: '16%', zIndex: 4 },
-          },
-        ],
-      }),
     ],
   },
   {
@@ -247,6 +228,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/il-prato-del-tendone_base.webp',
     postcardAssetPath: '/assets/postcards/ch2_il-prato-del-tendone_postcard.webp',
     souvenirId: 'souvenir-ch2-pin',
+    completionPerk: {
+      id: 'perk-il-prato-del-tendone',
+      labelEn: '+2 C Action Tickets',
+      shortBadge: '+2 C Action',
+      kind: 'infinitive_flat',
+      value: 2,
+    },
     fallbackSkyTop: '#D6EBFA',
     fallbackSkyBottom: '#F7EBD2',
     fallbackGround: '#A2B878',
@@ -266,13 +254,6 @@ export const PIAZZAS: PiazzaSpec[] = [
           },
         ],
       }),
-      dec('il-prato-del-tendone', 'landmark', 'juggling-arch', {
-        nameIt: 'Arco del Circo',
-        nameEn: 'Painted Circus Arch',
-        description: 'Gilded wooden archway announcing tonight’s premiere.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'arch',
-      }),
       dec('il-prato-del-tendone', 'seating', 'painted-wagons', {
         nameIt: 'Carri Dipinti',
         nameEn: 'Painted Circus Wagons',
@@ -280,13 +261,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         swatch: '#2E5B88',
         fallbackIcon: 'wagons',
         isPrimarySignature: true,
-      }),
-      dec('il-prato-del-tendone', 'seating', 'hay-bales', {
-        nameIt: 'Balle di Fieno',
-        nameEn: 'Meadow Straw Bales',
-        description: 'Rustic straw bales dressed in striped picnic cloths.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'bench',
       }),
       dec('il-prato-del-tendone', 'detail', 'bunting-flags', {
         nameIt: 'Bandierine',
@@ -302,13 +276,6 @@ export const PIAZZAS: PiazzaSpec[] = [
           },
         ],
       }),
-      dec('il-prato-del-tendone', 'detail', 'popcorn-cart', {
-        nameIt: 'Carretto Dolce',
-        nameEn: 'Circus Treat Barrow',
-        description: 'Brass-trimmed wooden handcart for intermission sweets.',
-        swatch: '#C85A32',
-        fallbackIcon: 'tables',
-      }),
     ],
   },
   {
@@ -321,6 +288,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/piazzale-della-stazione_base.webp',
     postcardAssetPath: '/assets/postcards/ch3_piazzale-della-stazione_postcard.webp',
     souvenirId: 'souvenir-ch3-whistle',
+    completionPerk: {
+      id: 'perk-piazzale-della-stazione',
+      labelEn: '+1.5s Dual Speed Window',
+      shortBadge: '+1.5s Speed',
+      kind: 'harmony_window_ms',
+      value: 1500,
+    },
     fallbackSkyTop: '#CEDAE8',
     fallbackSkyBottom: '#EFE2C9',
     fallbackGround: '#BFA98D',
@@ -334,13 +308,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'clock',
         isPrimarySignature: true,
       }),
-      dec('piazzale-della-stazione', 'landmark', 'departure-board', {
-        nameIt: 'Tabellone Treni',
-        nameEn: 'Vintage Departure Board',
-        description: 'Click-flap timetable listing Florence, Rome, and Naples.',
-        swatch: '#5C3824',
-        fallbackIcon: 'arch',
-      }),
       dec('piazzale-della-stazione', 'seating', 'cast-iron-benches', {
         nameIt: 'Panchine in Ferro',
         nameEn: 'Cast-Iron Benches',
@@ -349,13 +316,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'bench',
         isPrimarySignature: true,
       }),
-      dec('piazzale-della-stazione', 'seating', 'luggage-rack', {
-        nameIt: 'Carrello Bagagli',
-        nameEn: 'Brass Porter Trolley',
-        description: 'Piled leather trunks ready for Platform 1.',
-        swatch: '#8C583A',
-        fallbackIcon: 'wagons',
-      }),
       dec('piazzale-della-stazione', 'detail', 'station-cat', {
         nameIt: 'Gatto del Binario',
         nameEn: 'Station Tuxedo Cat',
@@ -363,13 +323,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         swatch: '#2C1E16',
         fallbackIcon: 'cat',
         isPrimarySignature: true,
-      }),
-      dec('piazzale-della-stazione', 'detail', 'brass-lamppost', {
-        nameIt: 'Lampione Storico',
-        nameEn: 'Vintage Platform Lamp',
-        description: 'Warm amber glass lantern glowing beside the awning.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'lanterns',
       }),
     ],
   },
@@ -383,6 +336,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/la-terrazza-della-sagra_base.webp',
     postcardAssetPath: '/assets/postcards/ch4_la-terrazza-della-sagra_postcard.webp',
     souvenirId: 'souvenir-ch4-cruet',
+    completionPerk: {
+      id: 'perk-la-terrazza-della-sagra',
+      labelEn: '+2 C Adjective Orders',
+      shortBadge: '+2 C Adj',
+      kind: 'adjective_flat',
+      value: 2,
+    },
     fallbackSkyTop: '#F3CFA0',
     fallbackSkyBottom: '#FAEBD0',
     fallbackGround: '#D4B68A',
@@ -396,13 +356,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'fountain',
         isPrimarySignature: true,
       }),
-      dec('la-terrazza-della-sagra', 'landmark', 'olive-press', {
-        nameIt: 'Frantoio di Pietra',
-        nameEn: 'Vintage Olive Mill',
-        description: 'Carved millstone celebrating the village harvest.',
-        swatch: '#5B7A47',
-        fallbackIcon: 'arch',
-      }),
       dec('la-terrazza-della-sagra', 'seating', 'long-feast-tables', {
         nameIt: 'Tavoli della Festa',
         nameEn: 'Long Feast Tables',
@@ -411,13 +364,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'tables',
         isPrimarySignature: true,
       }),
-      dec('la-terrazza-della-sagra', 'seating', 'vineyard-pergola', {
-        nameIt: 'Pergolato d’Uva',
-        nameEn: 'Vineyard Pergola',
-        description: 'Sun-dappled grapevine trellis shading the terrace.',
-        swatch: '#5B7A47',
-        fallbackIcon: 'trees',
-      }),
       dec('la-terrazza-della-sagra', 'detail', 'paper-lanterns', {
         nameIt: 'Lanterne di Carta',
         nameEn: 'Warm Paper Lanterns',
@@ -425,13 +371,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         swatch: '#E2A83E',
         fallbackIcon: 'lanterns',
         isPrimarySignature: true,
-      }),
-      dec('la-terrazza-della-sagra', 'detail', 'herb-garland', {
-        nameIt: 'Ghirlanda di Erbe',
-        nameEn: 'Rosemary & Garlic Garlands',
-        description: 'Chef Lorenza’s fragrant kitchen herbs along the rail.',
-        swatch: '#5B7A47',
-        fallbackIcon: 'bunting',
       }),
     ],
   },
@@ -445,6 +384,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/il-portico-vecchio_base.webp',
     postcardAssetPath: '/assets/postcards/ch5_il-portico-vecchio_postcard.webp',
     souvenirId: 'souvenir-ch5-barometer',
+    completionPerk: {
+      id: 'perk-il-portico-vecchio',
+      labelEn: '+6% Customer Patience',
+      shortBadge: '+6% Patience',
+      kind: 'patience_pct',
+      value: 0.06,
+    },
     isRainy: true,
     fallbackSkyTop: '#6C8094',
     fallbackSkyBottom: '#B8C4CF',
@@ -459,13 +405,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'well',
         isPrimarySignature: true,
       }),
-      dec('il-portico-vecchio', 'landmark', 'brass-weathervane', {
-        nameIt: 'Segnavento d’Ottone',
-        nameEn: 'Zia Marta’s Weather Vane',
-        description: 'Polished brass weathercock spinning atop the stone arch.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'clock',
-      }),
       dec('il-portico-vecchio', 'seating', 'covered-bistro-tables', {
         nameIt: 'Tavolini al Coperto',
         nameEn: 'Covered Bistro Tables',
@@ -474,13 +413,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'tables',
         isPrimarySignature: true,
       }),
-      dec('il-portico-vecchio', 'seating', 'stone-alcove-bench', {
-        nameIt: 'Panca ad Arco',
-        nameEn: 'Warm Stone Alcove Bench',
-        description: 'Dry cushioned stone alcove where villagers wait out the storm.',
-        swatch: '#8C6B43',
-        fallbackIcon: 'bench',
-      }),
       dec('il-portico-vecchio', 'detail', 'brass-umbrella-stand', {
         nameIt: 'Portaombrelli',
         nameEn: 'Brass Umbrella Stand',
@@ -488,13 +420,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         swatch: '#E2A83E',
         fallbackIcon: 'umbrella',
         isPrimarySignature: true,
-      }),
-      dec('il-portico-vecchio', 'detail', 'wall-lanterns', {
-        nameIt: 'Lanterne a Muro',
-        nameEn: 'Glowing Sconce Lanterns',
-        description: 'Warm amber wall lanterns chasing away the storm clouds.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'lanterns',
       }),
     ],
   },
@@ -508,6 +433,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/il-molo-del-porto_base.webp',
     postcardAssetPath: '/assets/postcards/ch6_il-molo-del-porto_postcard.webp',
     souvenirId: 'souvenir-ch6-boat',
+    completionPerk: {
+      id: 'perk-il-molo-del-porto',
+      labelEn: '+2s Ferry Horn Timer',
+      shortBadge: '+2s Ferry',
+      kind: 'ferry_timer_ms',
+      value: 2000,
+    },
     fallbackSkyTop: '#B9E1F7',
     fallbackSkyBottom: '#EAF5FA',
     fallbackGround: '#C5A27B',
@@ -521,13 +453,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'lighthouse',
         isPrimarySignature: true,
       }),
-      dec('il-molo-del-porto', 'landmark', 'harbor-bell-post', {
-        nameIt: 'Campana del Molo',
-        nameEn: 'Regatta Bell & Buoy Post',
-        description: 'Brass harbor bell marking ferry departures.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'clock',
-      }),
       dec('il-molo-del-porto', 'seating', 'deck-chairs', {
         nameIt: 'Sdraio Marinare',
         nameEn: 'Blue-and-White Deck Chairs',
@@ -536,13 +461,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'chairs',
         isPrimarySignature: true,
       }),
-      dec('il-molo-del-porto', 'seating', 'rope-bollards', {
-        nameIt: 'Bitte con Cime',
-        nameEn: 'Mooring Bollards & Crates',
-        description: 'Weathered timber mooring posts coiled with hemp rope.',
-        swatch: '#8C583A',
-        fallbackIcon: 'bench',
-      }),
       dec('il-molo-del-porto', 'detail', 'pier-seagulls', {
         nameIt: 'Gabbiani del Molo',
         nameEn: 'Pier Seagulls',
@@ -550,13 +468,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         swatch: '#FAF3E3',
         fallbackIcon: 'seagulls',
         isPrimarySignature: true,
-      }),
-      dec('il-molo-del-porto', 'detail', 'fishing-nets', {
-        nameIt: 'Reti dei Pescatori',
-        nameEn: 'Drying Nets & Glass Floats',
-        description: 'Turquoise glass floats and neatly draped fishermen’s nets.',
-        swatch: '#4DA6D6',
-        fallbackIcon: 'bunting',
       }),
     ],
   },
@@ -570,6 +481,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/il-giardino-degli-ulivi_base.webp',
     postcardAssetPath: '/assets/postcards/ch7_il-giardino-degli-ulivi_postcard.webp',
     souvenirId: 'souvenir-ch7-confetti',
+    completionPerk: {
+      id: 'perk-il-giardino-degli-ulivi',
+      labelEn: '+2s Paired Couple Glow',
+      shortBadge: '+2s Pair',
+      kind: 'couple_glow_ms',
+      value: 2000,
+    },
     fallbackSkyTop: '#F7E0BC',
     fallbackSkyBottom: '#FBF2DE',
     fallbackGround: '#CBB894',
@@ -583,13 +501,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'arch',
         isPrimarySignature: true,
       }),
-      dec('il-giardino-degli-ulivi', 'landmark', 'ancient-olive-tree', {
-        nameIt: 'Ulivo Secolare',
-        nameEn: 'Ancient Ribboned Olive Tree',
-        description: 'Gnarled olive tree draped with cream satin wedding ribbons.',
-        swatch: '#5B7A47',
-        fallbackIcon: 'trees',
-      }),
       dec('il-giardino-degli-ulivi', 'seating', 'white-draped-tables', {
         nameIt: 'Tavoli degli Sposi',
         nameEn: 'White-Draped Café Tables',
@@ -598,13 +509,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'tables',
         isPrimarySignature: true,
       }),
-      dec('il-giardino-degli-ulivi', 'seating', 'stone-courtyard-bench', {
-        nameIt: 'Panca degli Ulivi',
-        nameEn: 'Carved Garden Bench',
-        description: 'Cushioned travertine bench nestled among potted olive saplings.',
-        swatch: '#C5B89E',
-        fallbackIcon: 'bench',
-      }),
       dec('il-giardino-degli-ulivi', 'detail', 'vintage-vespa', {
         nameIt: 'Vespa degli Sposi',
         nameEn: 'Vintage Vespa with Tin Cans',
@@ -612,13 +516,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         swatch: '#E2A83E',
         fallbackIcon: 'vespa',
         isPrimarySignature: true,
-      }),
-      dec('il-giardino-degli-ulivi', 'detail', 'fairy-lights', {
-        nameIt: 'Lucine d’Oro',
-        nameEn: 'Golden Reception String Lights',
-        description: 'Warm twinkling strands draped across the courtyard.',
-        swatch: '#E2A83E',
-        fallbackIcon: 'lanterns',
       }),
     ],
   },
@@ -632,6 +529,13 @@ export const PIAZZAS: PiazzaSpec[] = [
     baseAssetPath: '/assets/piazzas/piazza-delle-stelle_base.webp',
     postcardAssetPath: '/assets/postcards/ch8_piazza-delle-stelle_postcard.webp',
     souvenirId: 'souvenir-ch8-key',
+    completionPerk: {
+      id: 'perk-piazza-delle-stelle',
+      labelEn: '+10% All Order Tips',
+      shortBadge: '+10% Tips',
+      kind: 'all_tips_pct',
+      value: 0.1,
+    },
     isNight: true,
     fallbackSkyTop: '#1A2D49',
     fallbackSkyBottom: '#2E5B88',
@@ -646,13 +550,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'clock',
         isPrimarySignature: true,
       }),
-      dec('piazza-delle-stelle', 'landmark', 'starlight-fountain', {
-        nameIt: 'Fontana delle Stelle',
-        nameEn: 'Lantern-Lit Piazza Fountain',
-        description: 'Village fountain reflecting golden festival lights on the water.',
-        swatch: '#2E5B88',
-        fallbackIcon: 'fountain',
-      }),
       dec('piazza-delle-stelle', 'seating', 'lantern-bistro-tables', {
         nameIt: 'Tavoli sotto le Stelle',
         nameEn: 'Lantern Bistro Tables',
@@ -661,13 +558,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         fallbackIcon: 'tables',
         isPrimarySignature: true,
       }),
-      dec('piazza-delle-stelle', 'seating', 'velvet-festival-seating', {
-        nameIt: 'Palchetto Acustico',
-        nameEn: 'Acoustic Concert Benches',
-        description: 'Cozy seating circle set up for Beppe’s candlelit concert.',
-        swatch: '#C85A32',
-        fallbackIcon: 'bench',
-      }),
       dec('piazza-delle-stelle', 'detail', 'rooftop-fireworks', {
         nameIt: 'Fuochi d’Artificio',
         nameEn: 'Rooftop Fireworks',
@@ -675,13 +565,6 @@ export const PIAZZAS: PiazzaSpec[] = [
         swatch: '#E2A83E',
         fallbackIcon: 'fireworks',
         isPrimarySignature: true,
-      }),
-      dec('piazza-delle-stelle', 'detail', 'festoon-bulbs', {
-        nameIt: 'Fili di Lampadine',
-        nameEn: 'Festival Festoon Bulbs',
-        description: 'Warm amber bulb garlands crisscrossing the night sky.',
-        swatch: '#FAF3E3',
-        fallbackIcon: 'bunting',
       }),
     ],
   },

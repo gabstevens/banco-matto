@@ -145,7 +145,7 @@ describe('Campaign structure, decoupled vocabulary, Piazzas & comics', () => {
     }
   });
 
-  test('validates all 31 story vignettes (Ch. 1-2 enriched 3+ panels) and 8 Piazzas (48 decorations) + 8 Finale Souvenirs', () => {
+  test('validates all 31 story vignettes (Ch. 1-2 enriched 3+ panels) and 8 Piazzas (24 real-art decorations) + 8 Finale Souvenirs', () => {
     expect(COMIC_BEATS.length).toBe(31);
     for (const beat of COMIC_BEATS) {
       const shift = getShiftById(beat.triggerShiftId);
@@ -173,15 +173,20 @@ describe('Campaign structure, decoupled vocabulary, Piazzas & comics', () => {
       }
     }
 
+    const publicRoot = resolve(import.meta.dir, '../../../public');
     expect(PIAZZAS.length).toBe(8);
-    expect(ALL_PIAZZA_DECORATIONS.length).toBe(48);
+    expect(ALL_PIAZZA_DECORATIONS.length).toBe(24);
     for (const p of PIAZZAS) {
-      expect(p.decorations.length).toBe(6);
-      expect(p.decorations.filter((d) => d.slot === 'landmark').length).toBe(2);
-      expect(p.decorations.filter((d) => d.slot === 'seating').length).toBe(2);
-      expect(p.decorations.filter((d) => d.slot === 'detail').length).toBe(2);
+      expect(p.decorations.length).toBe(3);
+      expect(p.decorations.filter((d) => d.slot === 'landmark').length).toBe(1);
+      expect(p.decorations.filter((d) => d.slot === 'seating').length).toBe(1);
+      expect(p.decorations.filter((d) => d.slot === 'detail').length).toBe(1);
+      expect(p.completionPerk.id.length).toBeGreaterThan(0);
       for (const dec of p.decorations) {
         expect(ECONOMY_CONFIG.piazzaDecorationPrices[dec.id]).toBe(dec.cost);
+        for (const piece of dec.pieces) {
+          expect(existsSync(resolve(publicRoot, piece.assetPath.slice(1)))).toBe(true);
+        }
       }
     }
 
@@ -189,7 +194,7 @@ describe('Campaign structure, decoupled vocabulary, Piazzas & comics', () => {
     expect(souvenirs.length).toBe(8);
     for (const s of souvenirs) {
       expect(s.cost).toBe(0);
-      expect(s.slot).toBe('trinket');
+      expect(s.slot).toBe('souvenir');
     }
   });
 
@@ -921,7 +926,7 @@ describe('Piazza unlocks, Studio decoration purchases & Finale rewards', () => {
       stallOpened: true,
       profile: {
         ...DEFAULT_PROFILE,
-        coins: 600,
+        coins: 1200,
         highestUnlockedShift: 1,
         dayNumber: 1,
         unlockedPiazzas: ['piazza-del-sole'],
@@ -940,7 +945,7 @@ describe('Piazza unlocks, Studio decoration purchases & Finale rewards', () => {
       .getState()
       .buyOrEquipPiazzaDecoration('il-prato-del-tendone', 'landmark', ch2DecId);
     st = useGameStore.getState();
-    expect(st.profile.coins).toBe(600);
+    expect(st.profile.coins).toBe(1200);
     expect(st.profile.unlockedPiazzaDecorations).not.toContain(ch2DecId);
     expect(st.profile.equippedPiazzaDecorations['il-prato-del-tendone']?.landmark).toBeUndefined();
 
@@ -951,7 +956,7 @@ describe('Piazza unlocks, Studio decoration purchases & Finale rewards', () => {
       .getState()
       .buyOrEquipPiazzaDecoration('piazza-del-sole', 'landmark', decId);
     st = useGameStore.getState();
-    expect(st.profile.coins).toBe(600 - cost);
+    expect(st.profile.coins).toBe(1200 - cost);
     expect(st.profile.unlockedPiazzaDecorations).toContain(decId);
     expect(st.profile.equippedPiazzaDecorations['piazza-del-sole']?.landmark).toBe(decId);
 
@@ -960,7 +965,7 @@ describe('Piazza unlocks, Studio decoration purchases & Finale rewards', () => {
       .getState()
       .buyOrEquipPiazzaDecoration('piazza-del-sole', 'landmark', decId);
     st = useGameStore.getState();
-    expect(st.profile.coins).toBe(600 - cost);
+    expect(st.profile.coins).toBe(1200 - cost);
     expect(st.profile.unlockedPiazzaDecorations).toContain(decId);
     expect(st.profile.equippedPiazzaDecorations['piazza-del-sole']?.landmark).toBeUndefined();
 

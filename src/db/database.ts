@@ -1,4 +1,6 @@
 import Dexie, { type Table } from 'dexie';
+import { DEFAULT_EQUIPMENT_LEVELS } from '../data/equipment';
+import { PIAZZA_DECORATIONS_BY_ID } from '../data/piazzas';
 import type {
   CustomAudioRecord,
   CustomWordRecord,
@@ -23,12 +25,19 @@ export const DEFAULT_PROFILE: PlayerProfile = {
     'awning-terracotta',
     'tiles-stucco',
     'wood-walnut',
+    'wrap-kraft',
+    'bell-brass',
     'trinket-none',
+    'souvenir-none',
   ],
   equippedAwning: 'awning-terracotta',
   equippedTiles: 'tiles-stucco',
   equippedWood: 'wood-walnut',
+  equippedWrap: 'wrap-kraft',
+  equippedBell: 'bell-brass',
   equippedTrinket: 'trinket-none',
+  equippedSouvenir: 'souvenir-none',
+  equipmentLevels: { ...DEFAULT_EQUIPMENT_LEVELS },
   lastMattoClaimedDate: null,
   shiftStars: {},
   highestUnlockedShift: 1,
@@ -93,11 +102,31 @@ export async function loadOrInitState(): Promise<{
     await db.playerProfile.put(profile);
   } else {
     // Graceful backfill for existing IndexedDB profiles
-    const hasWoodDefault = profile.unlockedUpgrades?.includes('wood-walnut');
+    const requiredStarters = ['wood-walnut', 'wrap-kraft', 'bell-brass', 'souvenir-none'];
+    const missingStarters = requiredStarters.some(
+      (id) => !(profile!.unlockedUpgrades ?? []).includes(id),
+    );
+    const hasLegacySouvenirInTrinket = Boolean(
+      profile.equippedTrinket?.startsWith('souvenir-'),
+    );
+    const hasStalePiazzaDec = (profile.unlockedPiazzaDecorations ?? []).some(
+      (id) => !PIAZZA_DECORATIONS_BY_ID[id],
+    );
+    const hasStaleEquippedDec = Object.values(
+      profile.equippedPiazzaDecorations ?? {},
+    ).some((slots) =>
+      Object.values(slots ?? {}).some(
+        (id) => Boolean(id && !PIAZZA_DECORATIONS_BY_ID[id]),
+      ),
+    );
     const needsBackfill =
       profile.shiftStars === undefined ||
       profile.highestUnlockedShift === undefined ||
       profile.equippedWood === undefined ||
+      profile.equippedWrap === undefined ||
+      profile.equippedBell === undefined ||
+      profile.equippedSouvenir === undefined ||
+      profile.equipmentLevels === undefined ||
       profile.unlockedPiazzas === undefined ||
       profile.equippedPiazzaId === undefined ||
       profile.unlockedWordIds === undefined ||
@@ -107,16 +136,48 @@ export async function loadOrInitState(): Promise<{
       profile.unlockedSouvenirs === undefined ||
       profile.seenComicBeatIds === undefined ||
       profile.endlessUnlocked === undefined ||
-      !hasWoodDefault;
+      missingStarters ||
+      hasLegacySouvenirInTrinket ||
+      hasStalePiazzaDec ||
+      hasStaleEquippedDec;
 
     if (needsBackfill) {
+      const cleanedUnlockedDecs = (profile.unlockedPiazzaDecorations ?? []).filter((id) =>
+        Boolean(PIAZZA_DECORATIONS_BY_ID[id]),
+      );
+      const cleanedEquippedDecs = Object.fromEntries(
+        Object.entries(profile.equippedPiazzaDecorations ?? {}).map(([piazzaId, slots]) => [
+          piazzaId,
+          Object.fromEntries(
+            Object.entries(slots ?? {}).filter(
+              ([, decId]) => Boolean(decId && PIAZZA_DECORATIONS_BY_ID[decId]),
+            ),
+          ),
+        ]),
+      );
+
+      const migratedSouvenir = hasLegacySouvenirInTrinket
+        ? profile.equippedTrinket
+        : (profile.equippedSouvenir ?? 'souvenir-none');
+      const migratedTrinket = hasLegacySouvenirInTrinket
+        ? 'trinket-none'
+        : (profile.equippedTrinket ?? 'trinket-none');
+
       profile = {
         ...DEFAULT_PROFILE,
         ...profile,
         unlockedUpgrades: Array.from(
-          new Set([...(profile.unlockedUpgrades ?? []), 'wood-walnut']),
+          new Set([...(profile.unlockedUpgrades ?? []), ...requiredStarters]),
         ),
         equippedWood: profile.equippedWood ?? 'wood-walnut',
+        equippedWrap: profile.equippedWrap ?? 'wrap-kraft',
+        equippedBell: profile.equippedBell ?? 'bell-brass',
+        equippedTrinket: migratedTrinket,
+        equippedSouvenir: migratedSouvenir,
+        equipmentLevels: {
+          ...DEFAULT_EQUIPMENT_LEVELS,
+          ...(profile.equipmentLevels ?? {}),
+        },
         shiftStars: profile.shiftStars ?? {},
         highestUnlockedShift:
           profile.highestUnlockedShift ?? Math.max(1, profile.dayNumber),
@@ -125,8 +186,8 @@ export async function loadOrInitState(): Promise<{
           new Set(['piazza-del-sole', ...(profile.unlockedPiazzas ?? [])]),
         ),
         equippedPiazzaId: profile.equippedPiazzaId ?? 'piazza-del-sole',
-        unlockedPiazzaDecorations: profile.unlockedPiazzaDecorations ?? [],
-        equippedPiazzaDecorations: profile.equippedPiazzaDecorations ?? {},
+        unlockedPiazzaDecorations: cleanedUnlockedDecs,
+        equippedPiazzaDecorations: cleanedEquippedDecs,
         unlockedPostcards: profile.unlockedPostcards ?? [],
         unlockedSouvenirs: profile.unlockedSouvenirs ?? [],
         seenComicBeatIds: profile.seenComicBeatIds ?? [],

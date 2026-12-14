@@ -24,8 +24,9 @@ import {
   PIAZZAS_BY_ID,
   resolveGameplayPiazzaId,
 } from './data/piazzas';
-import { STALL_UPGRADES } from './data/upgrades';
+import { getWrapTheme, STALL_UPGRADES } from './data/upgrades';
 import { soundEngine } from './engine/audio';
+import { getShopAffordabilitySummary } from './engine/economy';
 import { isRushWave } from './engine/scheduler';
 import { telemetry } from './engine/telemetry';
 import { useAppUpdate } from './hooks/useAppUpdate';
@@ -105,6 +106,7 @@ export function App() {
     exitShiftToMap,
     startNextDay,
     buyOrEquipUpgrade,
+    buyEquipmentTier,
     buyOrEquipPiazzaDecoration,
     dismissComicBeat,
     openComicBeatReplay,
@@ -328,7 +330,13 @@ export function App() {
           ? latest.equippedTiles === upgradeId
           : upgrade.slot === 'wood'
             ? latest.equippedWood === upgradeId
-            : latest.equippedTrinket === upgradeId;
+            : upgrade.slot === 'wrap'
+              ? latest.equippedWrap === upgradeId
+              : upgrade.slot === 'bell'
+                ? latest.equippedBell === upgradeId
+                : upgrade.slot === 'souvenir'
+                  ? latest.equippedSouvenir === upgradeId
+                  : latest.equippedTrinket === upgradeId;
     if (equippedAfter) {
       setTryOnPreview((prev) =>
         prev?.kind === 'banco' && prev.slot === upgrade.slot ? null : prev,
@@ -409,6 +417,16 @@ export function App() {
     tryOnPreview.slot === 'awning'
       ? tryOnPreview.upgradeId
       : profile.equippedAwning;
+  const displayedWood =
+    isBancoActive &&
+    tryOnPreview?.kind === 'banco' &&
+    tryOnPreview.slot === 'wood'
+      ? tryOnPreview.upgradeId
+      : (profile.equippedWood ?? 'wood-walnut');
+  const hasAffordableBanco =
+    getShopAffordabilitySummary(profile).affordableCount > 0;
+  const equippedWrap = profile.equippedWrap ?? 'wrap-kraft';
+  const wrapTheme = getWrapTheme(equippedWrap);
   const basePiazzaDecorations = profile.equippedPiazzaDecorations?.[displayedPiazzaId];
   const displayedPiazzaDecorations =
     isBancoActive &&
@@ -458,6 +476,7 @@ export function App() {
       <CeramicWall
         piazzaId={displayedPiazzaId}
         equippedDecorations={displayedPiazzaDecorations}
+        equippedWood={displayedWood}
         progressRatio={progressRatio}
         counterFramed={isPlayingShift || activeView === 'banco'}
       />
@@ -522,7 +541,10 @@ export function App() {
             activeTooltip={activeTooltip}
             equippedTiles={profile.equippedTiles}
             equippedWood={profile.equippedWood ?? 'wood-walnut'}
+            equippedWrap={equippedWrap}
+            equippedBell={profile.equippedBell ?? 'bell-brass'}
             equippedTrinket={profile.equippedTrinket}
+            equippedSouvenir={profile.equippedSouvenir ?? 'souvenir-none'}
             bellRinging={bellRinging}
             registerOpen={registerOpen}
             onSelectQuantityStamp={selectQuantityStamp}
@@ -575,6 +597,7 @@ export function App() {
               onTryOn={handleTryOn}
               onSelectPreviewPiazza={handleSelectPreviewPiazza}
               onBuyOrEquip={(id) => void handleBuyOrEquipUpgrade(id)}
+              onBuyEquipmentTier={(trackId) => void buyEquipmentTier(trackId)}
               onBuyOrEquipPiazzaDecoration={(piazzaId, slot, decId) =>
                 void handleBuyOrEquipPiazzaDecoration(piazzaId, slot, decId)
               }
@@ -608,7 +631,11 @@ export function App() {
             />
           )}
 
-          <BottomNav activeView={activeView} onSelectView={setActiveView} />
+          <BottomNav
+            activeView={activeView}
+            hasAffordableBanco={hasAffordableBanco}
+            onSelectView={setActiveView}
+          />
         </>
       )}
 
@@ -621,12 +648,13 @@ export function App() {
             top: ghost.y,
             width: ghost.width,
             height: ghost.height,
-            borderColor: ghost.hoveredPrepSlotId ? '#FFE08A' : '#3B2316',
+            background: wrapTheme.boxBg,
+            borderColor: ghost.hoveredPrepSlotId ? '#FFE08A' : wrapTheme.borderColor,
             transform: 'scale(1.08) rotate(-4deg)',
           }}
           aria-hidden="true"
         >
-          <BoxStationIcon className="w-7 h-6" />
+          <BoxStationIcon className="w-7 h-6" equippedWrap={equippedWrap} />
           <span className="text-[9.5px] font-black uppercase tracking-wider text-[#3B2316]">
             Box
           </span>
@@ -691,13 +719,16 @@ export function App() {
               top: ghost.y,
               width: ghost.width,
               height: ghost.height,
+              ...(ghost.isBoxed ? { background: wrapTheme.boxBg } : {}),
               borderColor: ghost.hoveredTrash
                 ? '#E06D4B'
                 : ghost.hoveredOrderId
                   ? '#528A48'
-                  : ghostIsInfinitive && !ghost.isBoxed
-                    ? '#C85A32'
-                    : '#3B2316',
+                  : ghost.isBoxed
+                    ? wrapTheme.borderColor
+                    : ghostIsInfinitive
+                      ? '#C85A32'
+                      : '#3B2316',
               transform: 'scale(1.08) rotate(-2.5deg)',
             }}
             aria-hidden="true"
@@ -708,6 +739,7 @@ export function App() {
               quantity={ghost.quantity ?? 1}
               adjectiveId={ghost.adjectiveId}
               isBoxed={Boolean(ghost.isBoxed)}
+              equippedWrap={equippedWrap}
             />
           </div>
         );
@@ -756,6 +788,7 @@ export function App() {
       {/* End-of-Shift Summary Modal */}
       <DaySummaryDialog
         summary={daySummary}
+        profile={profile}
         onStartNextDay={startNextDay}
         onOpenBanco={() => {
           useGameStore.setState({

@@ -2,7 +2,7 @@ import type { StallUpgrade } from '../types/game';
 import { ECONOMY_CONFIG } from './economyConfig';
 
 export const STALL_UPGRADES: StallUpgrade[] = [
-  // Awnings
+  // Awnings (1 free + 10 paid)
   {
     id: 'awning-terracotta',
     slot: 'awning',
@@ -12,6 +12,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Sun-baked Roman stripes over the market counter.',
     swatch: '#C45D3E',
     accentSwatch: '#FFF8EC',
+    unlockChapter: 1,
   },
   {
     id: 'awning-amalfi',
@@ -22,6 +23,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Cheerful sunny citrus stripes with golden trim.',
     swatch: '#E0A11B',
     accentSwatch: '#FFFDF2',
+    unlockChapter: 1,
   },
   {
     id: 'awning-capri',
@@ -32,6 +34,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Breezy Mediterranean sky blue and cream linen.',
     swatch: '#3A7CA5',
     accentSwatch: '#F7FBFE',
+    unlockChapter: 1,
   },
   {
     id: 'awning-olive',
@@ -42,9 +45,88 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Rustic olive grove green with warm linen stripes.',
     swatch: '#4F774B',
     accentSwatch: '#FAF5E8',
+    unlockChapter: 1,
+  },
+  {
+    id: 'awning-circo',
+    slot: 'awning',
+    nameIt: 'Tenda Circo Cremisi',
+    nameEn: 'Crimson Circus Canopy',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['awning-circo'],
+    description: 'Playful big-top burgundy and warm buttercream stripes.',
+    swatch: '#9B2D30',
+    accentSwatch: '#FFEBC1',
+    unlockChapter: 2,
+  },
+  {
+    id: 'awning-stazione',
+    slot: 'awning',
+    nameIt: 'Tenda Espresso Ferroviario',
+    nameEn: 'Railway Express Canopy',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['awning-stazione'],
+    description: 'Slate iron-blue stripes trimmed in vintage parchment.',
+    swatch: '#3D5467',
+    accentSwatch: '#F5EAD5',
+    unlockChapter: 3,
+  },
+  {
+    id: 'awning-sagra',
+    slot: 'awning',
+    nameIt: 'Tenda Vigna d’Estate',
+    nameEn: 'Summer Vineyard Awning',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['awning-sagra'],
+    description: 'Deep Chianti wine stripes paired with soft champagne linen.',
+    swatch: '#7E2E42',
+    accentSwatch: '#FBF0D9',
+    unlockChapter: 4,
+  },
+  {
+    id: 'awning-portico',
+    slot: 'awning',
+    nameIt: 'Tenda Blu Tempesta',
+    nameEn: 'Storm Arcade Canopy',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['awning-portico'],
+    description: 'Deep midnight rain-blue and warm lantern cream.',
+    swatch: '#2C4257',
+    accentSwatch: '#F8E7C8',
+    unlockChapter: 5,
+  },
+  {
+    id: 'awning-porto',
+    slot: 'awning',
+    nameIt: 'Tenda Righe del Porto',
+    nameEn: 'Harbor Regatta Awning',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['awning-porto'],
+    description: 'Nautical navy and sun-bleached sailcloth canvas.',
+    swatch: '#1E466E',
+    accentSwatch: '#FFFDF7',
+    unlockChapter: 6,
+  },
+  {
+    id: 'awning-nozze',
+    slot: 'awning',
+    nameIt: 'Tenda Lino degli Sposi',
+    nameEn: 'Bridal Linen Canopy',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['awning-nozze'],
+    description: 'Sage olive and soft ivory linen woven for celebrations.',
+    swatch: '#6B8562',
+    accentSwatch: '#FFFBF2',
+    unlockChapter: 7,
+  },
+  {
+    id: 'awning-stelle',
+    slot: 'awning',
+    nameIt: 'Tenda Notte di Stelle',
+    nameEn: 'Starlight Prestige Canopy',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['awning-stelle'],
+    description: 'La Notte Bianca royal midnight and spun gold festival stripes.',
+    swatch: '#1B2D4B',
+    accentSwatch: '#F2C96B',
+    unlockChapter: 8,
+    isPrestige: true,
   },
 
-  // Ceramic Wall Tiles
+  // Ceramic Wall Tiles (1 free + 8 paid)
   {
     id: 'tiles-stucco',
     slot: 'tiles',
@@ -54,6 +136,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Traditional hand-painted terracotta and cobalt floral tiles.',
     swatch: '#C8603C',
     accentSwatch: '#3A7298',
+    unlockChapter: 1,
   },
   {
     id: 'tiles-vietri',
@@ -64,16 +147,29 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Hand-painted golden marigold ceramic tilework.',
     swatch: '#F3D27A',
     accentSwatch: '#C45D3E',
+    unlockChapter: 1,
   },
   {
-    id: 'tiles-positano',
+    id: 'tiles-circo',
     slot: 'tiles',
-    nameIt: 'Maioliche di Positano',
-    nameEn: 'Positano Majolica',
-    cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-positano'],
-    description: 'Classic cobalt & sea-glass coastal ceramic patterns.',
-    swatch: '#D4E9F4',
-    accentSwatch: '#2B6285',
+    nameIt: 'Arlecchino del Circo',
+    nameEn: 'Circus Harlequin Tiles',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-circo'],
+    description: 'Festive diamond-cut crimson, cobalt, and cream harlequin ceramic.',
+    swatch: '#B84438',
+    accentSwatch: '#2E5B88',
+    unlockChapter: 2,
+  },
+  {
+    id: 'tiles-stazione',
+    slot: 'tiles',
+    nameIt: 'Archi della Stazione',
+    nameEn: 'Liberty Station Arches',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-stazione'],
+    description: 'Art-nouveau arched railway tiles in brass and slate blue.',
+    swatch: '#3D5B78',
+    accentSwatch: '#E2A83E',
+    unlockChapter: 3,
   },
   {
     id: 'tiles-sicily',
@@ -81,12 +177,58 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     nameIt: 'Mosaico Siciliano',
     nameEn: 'Sicilian Citrus Mosaic',
     cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-sicily'],
-    description: 'Rich emerald, terracotta, and cream geometric tiles.',
+    description: 'Rich emerald, terracotta, and cream botanical tiles.',
     swatch: '#DCEAD7',
     accentSwatch: '#B84A32',
+    unlockChapter: 4,
+  },
+  {
+    id: 'tiles-portico',
+    slot: 'tiles',
+    nameIt: 'Pietra e Lanterna',
+    nameEn: 'Portico Arch Tiles',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-portico'],
+    description: 'Warm limestone arch reliefs lit with amber ceramic glazes.',
+    swatch: '#6C7D8E',
+    accentSwatch: '#E8B84B',
+    unlockChapter: 5,
+  },
+  {
+    id: 'tiles-positano',
+    slot: 'tiles',
+    nameIt: 'Onda di Positano',
+    nameEn: 'Positano Wave Majolica',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-positano'],
+    description: 'Coastal scallop waves in cobalt and sea-glass ceramic.',
+    swatch: '#D4E9F4',
+    accentSwatch: '#2B6285',
+    unlockChapter: 6,
+  },
+  {
+    id: 'tiles-ulivi',
+    slot: 'tiles',
+    nameIt: 'Foglie d’Ulivo',
+    nameEn: 'Olive Blossom Frieze',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-ulivi'],
+    description: 'Botanical olive-garland tiles in sage, ivory, and gold.',
+    swatch: '#5B7A47',
+    accentSwatch: '#FAF3E3',
+    unlockChapter: 7,
+  },
+  {
+    id: 'tiles-stelle',
+    slot: 'tiles',
+    nameIt: 'Costellazioni d’Oro',
+    nameEn: 'Starlight Gold Mosaic',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['tiles-stelle'],
+    description: 'Midnight indigo ceramic inlaid with shimmering golden stars.',
+    swatch: '#1B2D4B',
+    accentSwatch: '#F2C96B',
+    unlockChapter: 8,
+    isPrestige: true,
   },
 
-  // Wood & Marble Countertop Finishes
+  // Countertop Surfaces (1 free + 7 paid)
   {
     id: 'wood-walnut',
     slot: 'wood',
@@ -96,6 +238,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Warm seasoned Italian walnut grain behind the piazza stall.',
     swatch: '#8C583A',
     accentSwatch: '#5E3A24',
+    unlockChapter: 1,
   },
   {
     id: 'wood-olive',
@@ -106,6 +249,18 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Sun-warmed golden honey olivewood planks.',
     swatch: '#C58E4C',
     accentSwatch: '#8D5B2B',
+    unlockChapter: 1,
+  },
+  {
+    id: 'wood-circo',
+    slot: 'wood',
+    nameIt: 'Pino del Circo',
+    nameEn: 'Painted Circus Pine',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wood-circo'],
+    description: 'Warm caravan pine edged with festive crimson trim.',
+    swatch: '#C47E4D',
+    accentSwatch: '#9B2D30',
+    unlockChapter: 2,
   },
   {
     id: 'wood-espresso',
@@ -116,6 +271,29 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Deep roasted espresso bar oak with brass accents.',
     swatch: '#543220',
     accentSwatch: '#351D11',
+    unlockChapter: 3,
+  },
+  {
+    id: 'wood-pietra',
+    slot: 'wood',
+    nameIt: 'Pietra Serena',
+    nameEn: 'Tuscan Blue Slate',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wood-pietra'],
+    description: 'Cool honed Florentine sandstone from sheltered medieval arcades.',
+    swatch: '#6F7D89',
+    accentSwatch: '#4C5863',
+    unlockChapter: 5,
+  },
+  {
+    id: 'wood-porto',
+    slot: 'wood',
+    nameIt: 'Legno di Barca',
+    nameEn: 'Harbor Teak Deck',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wood-porto'],
+    description: 'Salt-weathered boatyard teak planked like a sailboat deck.',
+    swatch: '#9B7653',
+    accentSwatch: '#2E5B88',
+    unlockChapter: 6,
   },
   {
     id: 'wood-marble',
@@ -126,17 +304,202 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Cool luminous Tuscan white veined marble countertop.',
     swatch: '#EFECE6',
     accentSwatch: '#C6C0B6',
+    unlockChapter: 7,
+  },
+  {
+    id: 'wood-nero-oro',
+    slot: 'wood',
+    nameIt: 'Marmo Nero e Oro',
+    nameEn: 'Nero Marquina Prestige',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wood-nero-oro'],
+    description: 'Obsidian black Italian marble veined with burnished gold.',
+    swatch: '#232026',
+    accentSwatch: '#E5B94E',
+    unlockChapter: 8,
+    isPrestige: true,
   },
 
-  // Countertop Trinkets (Shop + 8 Chapter Finale Signature Souvenirs)
+  // Parcel Boxes & Wraps (1 free + 7 paid)
+  {
+    id: 'wrap-kraft',
+    slot: 'wrap',
+    nameIt: 'Carta Kraft Classica',
+    nameEn: 'Classic Kraft Parcel',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-kraft'],
+    description: 'Crisp brown market paper tied with natural twine.',
+    swatch: '#D4A974',
+    accentSwatch: '#FFF6E5',
+    unlockChapter: 1,
+  },
+  {
+    id: 'wrap-trattoria',
+    slot: 'wrap',
+    nameIt: 'Quadretti Trattoria',
+    nameEn: 'Red Checkered Wrap',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-trattoria'],
+    description: 'Classic red-and-cream trattoria gingham bakery box.',
+    swatch: '#C85A32',
+    accentSwatch: '#FFF8EB',
+    unlockChapter: 1,
+  },
+  {
+    id: 'wrap-circo',
+    slot: 'wrap',
+    nameIt: 'Scatola del Tendone',
+    nameEn: 'Circus Stripe Box',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-circo'],
+    description: 'Festive red-and-gold striped confectioner parcel.',
+    swatch: '#B23B26',
+    accentSwatch: '#FFE08A',
+    unlockChapter: 2,
+  },
+  {
+    id: 'wrap-postale',
+    slot: 'wrap',
+    nameIt: 'Pacco Posta Aerea',
+    nameEn: 'Vintage Air-Mail Box',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-postale'],
+    description: 'Traveler parcel edged with classic red-and-blue airmail chevrons.',
+    swatch: '#EFE2C6',
+    accentSwatch: '#2E5B88',
+    unlockChapter: 3,
+  },
+  {
+    id: 'wrap-sagra',
+    slot: 'wrap',
+    nameIt: 'Carta d’Ulivo e Oro',
+    nameEn: 'Feast Olive & Gold Box',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-sagra'],
+    description: 'Sage festival wrapping sealed with golden sagra ribbon.',
+    swatch: '#6F8B58',
+    accentSwatch: '#F2C96B',
+    unlockChapter: 4,
+  },
+  {
+    id: 'wrap-porto',
+    slot: 'wrap',
+    nameIt: 'Pacco del Marinaio',
+    nameEn: 'Harbor Rope Parcel',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-porto'],
+    description: 'Coastal blue-striped box bound with crisp sailor cord.',
+    swatch: '#4A7BA3',
+    accentSwatch: '#FAF3E3',
+    unlockChapter: 6,
+  },
+  {
+    id: 'wrap-nozze',
+    slot: 'wrap',
+    nameIt: 'Scatola dei Confetti',
+    nameEn: 'Wedding Satin Box',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-nozze'],
+    description: 'Ivory gift box finished with champagne silk ribbon.',
+    swatch: '#FAF3E3',
+    accentSwatch: '#D49A3A',
+    unlockChapter: 7,
+  },
+  {
+    id: 'wrap-stelle',
+    slot: 'wrap',
+    nameIt: 'Scrigno delle Stelle',
+    nameEn: 'Starlight Gold Box',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['wrap-stelle'],
+    description: 'Midnight festival keepsake box bound in shimmering gold.',
+    swatch: '#1E3150',
+    accentSwatch: '#F2C96B',
+    unlockChapter: 8,
+    isPrestige: true,
+  },
+
+  // Come? Counter Bells (1 free + 6 paid)
+  {
+    id: 'bell-brass',
+    slot: 'bell',
+    nameIt: 'Ottone Classico',
+    nameEn: 'Classic Brass Bell',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['bell-brass'],
+    description: 'Warm polished brass market counter bell.',
+    swatch: '#D69B3A',
+    accentSwatch: '#5C3824',
+    unlockChapter: 1,
+  },
+  {
+    id: 'bell-copper',
+    slot: 'bell',
+    nameIt: 'Rame Antico',
+    nameEn: 'Burnished Copper Bell',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['bell-copper'],
+    description: 'Rosy hand-hammered copper bell on seasoned oak.',
+    swatch: '#C46847',
+    accentSwatch: '#4B2C1B',
+    unlockChapter: 1,
+  },
+  {
+    id: 'bell-circo',
+    slot: 'bell',
+    nameIt: 'Smalto Cremisi',
+    nameEn: 'Circus Enamel Bell',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['bell-circo'],
+    description: 'Bright crimson enameled bell with a golden ring.',
+    swatch: '#B83B2E',
+    accentSwatch: '#FFE08A',
+    unlockChapter: 2,
+  },
+  {
+    id: 'bell-silver',
+    slot: 'bell',
+    nameIt: 'Argento Stazione',
+    nameEn: 'Railway Silver Bell',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['bell-silver'],
+    description: 'Crisp nickel-silver ticket-window bell on dark slate.',
+    swatch: '#CFD7DF',
+    accentSwatch: '#2E4052',
+    unlockChapter: 3,
+  },
+  {
+    id: 'bell-majolica',
+    slot: 'bell',
+    nameIt: 'Ceramica Dipinta',
+    nameEn: 'Painted Majolica Bell',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['bell-majolica'],
+    description: 'Hand-glazed cobalt and cream Amalfi porcelain bell.',
+    swatch: '#3A7298',
+    accentSwatch: '#FFF8E7',
+    unlockChapter: 4,
+  },
+  {
+    id: 'bell-bronze',
+    slot: 'bell',
+    nameIt: 'Bronzo di Nave',
+    nameEn: "Ship's Bronze Bell",
+    cost: ECONOMY_CONFIG.stallUpgradePrices['bell-bronze'],
+    description: 'Weathered harbor bronze bell mounted on teak wood.',
+    swatch: '#A77A44',
+    accentSwatch: '#2E5B88',
+    unlockChapter: 6,
+  },
+  {
+    id: 'bell-gold',
+    slot: 'bell',
+    nameIt: 'Campana d’Oro',
+    nameEn: 'Gilded Master Bell',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['bell-gold'],
+    description: 'Radiant 24k festival gold bell on midnight ebony.',
+    swatch: '#F5CB5C',
+    accentSwatch: '#1E2A42',
+    unlockChapter: 8,
+    isPrestige: true,
+  },
+
+  // Countertop Trinkets (1 free + 7 paid)
   {
     id: 'trinket-none',
     slot: 'trinket',
-    nameIt: 'Banco Libero',
-    nameEn: 'Tidy Counter',
+    nameIt: 'Angolo Libero',
+    nameEn: 'Clear Corner',
     cost: ECONOMY_CONFIG.stallUpgradePrices['trinket-none'],
-    description: 'Clean oak wood surface ready for paper slips.',
+    description: 'Leave the right counter corner clean and uncluttered.',
     swatch: '#8C583A',
+    unlockChapter: 1,
   },
   {
     id: 'trinket-basil',
@@ -147,6 +510,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Fragrant terracotta pot of fresh Italian basil.',
     swatch: '#4E8447',
     accentSwatch: '#C45D3E',
+    unlockChapter: 1,
   },
   {
     id: 'trinket-moka',
@@ -157,6 +521,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Polished aluminum moka pot whistling softly.',
     swatch: '#7B848C',
     accentSwatch: '#2C1D16',
+    unlockChapter: 1,
   },
   {
     id: 'trinket-lemons',
@@ -167,6 +532,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Woven basket overflowing with sunny southern lemons.',
     swatch: '#ECC233',
     accentSwatch: '#9E6E3B',
+    unlockChapter: 1,
   },
   {
     id: 'trinket-espresso',
@@ -177,12 +543,60 @@ export const STALL_UPGRADES: StallUpgrade[] = [
     description: 'Gleaming vintage brass bar espresso machine.',
     swatch: '#C9963B',
     accentSwatch: '#5C3A24',
+    unlockChapter: 4,
+  },
+  {
+    id: 'trinket-lantern',
+    slot: 'trinket',
+    nameIt: 'Lanterna d’Ottone',
+    nameEn: 'Warm Brass Lantern',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['trinket-lantern'],
+    description: 'Cozy glowing glass-and-brass storm lantern for rainy shifts.',
+    swatch: '#E2A83E',
+    accentSwatch: '#3F5D73',
+    unlockChapter: 5,
+    imageAssetPath: '/assets/trinkets/trinket-lantern.webp',
+  },
+  {
+    id: 'trinket-bouquet',
+    slot: 'trinket',
+    nameIt: 'Bouquet d’Ulivo',
+    nameEn: 'Olive & Rose Bouquet',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['trinket-bouquet'],
+    description: 'Hand-tied terracotta pitcher of white roses and olive sprigs.',
+    swatch: '#5B7A47',
+    accentSwatch: '#FAF3E3',
+    unlockChapter: 7,
+    imageAssetPath: '/assets/trinkets/trinket-bouquet.webp',
+  },
+  {
+    id: 'trinket-trophy',
+    slot: 'trinket',
+    nameIt: 'Trofeo del Banco',
+    nameEn: 'Grand Piazza Trophy',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['trinket-trophy'],
+    description: 'Starlit golden cup celebrating mastery of the piazza market.',
+    swatch: '#F2C96B',
+    accentSwatch: '#1B2D4B',
+    unlockChapter: 8,
+    isPrestige: true,
+    imageAssetPath: '/assets/trinkets/trinket-trophy.webp',
   },
 
-  // 8 Chapter Finale Signature Souvenirs (unlocked free upon clearing Ch. 1–8 Finales)
+  // Dedicated Souvenirs Slot (1 free hide + 8 Chapter Finale Signature Souvenirs)
+  {
+    id: 'souvenir-none',
+    slot: 'souvenir',
+    nameIt: 'Nessun Ricordo',
+    nameEn: 'Hide Souvenir',
+    cost: ECONOMY_CONFIG.stallUpgradePrices['souvenir-none'],
+    description: 'Keep your souvenir keepsake tucked safely in your album.',
+    swatch: '#8C583A',
+    unlockChapter: 1,
+  },
   {
     id: 'souvenir-ch1-bell',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Campanella del Mattino',
     nameEn: 'Brass Morning Bell',
     cost: 0,
@@ -194,7 +608,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
   },
   {
     id: 'souvenir-ch2-pin',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Birillo del Circo',
     nameEn: 'Mini Juggling Pin',
     cost: 0,
@@ -206,7 +620,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
   },
   {
     id: 'souvenir-ch3-whistle',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Fischietto d’Ottone',
     nameEn: 'Vintage Brass Whistle',
     cost: 0,
@@ -218,7 +632,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
   },
   {
     id: 'souvenir-ch4-cruet',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Oliera in Ceramica',
     nameEn: 'Ceramic Olive Oil Cruet',
     cost: 0,
@@ -230,7 +644,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
   },
   {
     id: 'souvenir-ch5-barometer',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Barometro d’Ottone',
     nameEn: 'Brass Barometer',
     cost: 0,
@@ -242,7 +656,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
   },
   {
     id: 'souvenir-ch6-boat',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Barchetta di Legno',
     nameEn: 'Carved Wooden Boat',
     cost: 0,
@@ -254,7 +668,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
   },
   {
     id: 'souvenir-ch7-confetti',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Ciotola dei Confetti',
     nameEn: 'Silver Confetti Bowl',
     cost: 0,
@@ -266,7 +680,7 @@ export const STALL_UPGRADES: StallUpgrade[] = [
   },
   {
     id: 'souvenir-ch8-key',
-    slot: 'trinket',
+    slot: 'souvenir',
     nameIt: 'Chiave d’Oro',
     nameEn: 'Golden Piazza Key',
     cost: 0,
@@ -289,6 +703,7 @@ export interface WoodThemePalette {
   ledgeBg: string;
   trayBg: string;
   skirtBg: string;
+  beamBg: string;
   borderColor: string;
   hintText: string;
   badgeText: string;
@@ -302,6 +717,7 @@ export const WOOD_THEMES: Record<string, WoodThemePalette> = {
     ledgeBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #B87B4B 0%, #9E6236 62%, #7D4A26 100%)`,
     trayBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #AA6D3E 0%, #8B532C 78%, #6D3F1E 100%)`,
     skirtBg: '#5E3A24',
+    beamBg: 'linear-gradient(90deg, #6E4126 0%, #8E5938 45%, #5C351E 100%)',
     borderColor: '#3B2316',
     hintText: '#EFE1C6',
     badgeText: '#FFF8E7',
@@ -310,16 +726,47 @@ export const WOOD_THEMES: Record<string, WoodThemePalette> = {
     ledgeBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #DFAC67 0%, #C58E4C 62%, #9F6B2F 100%)`,
     trayBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #D29B56 0%, #B47B3A 78%, #8F5C24 100%)`,
     skirtBg: '#7A4C1F',
+    beamBg: 'linear-gradient(90deg, #915E28 0%, #B87D3E 45%, #7A4C1F 100%)',
     borderColor: '#3B2316',
     hintText: '#FFF4DC',
     badgeText: '#FFF8E7',
+  },
+  'wood-circo': {
+    ledgeBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #D89460 0%, #BC7442 62%, #94522B 100%)`,
+    trayBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #C77E4C 0%, #A96032 78%, #81421E 100%)`,
+    skirtBg: '#7B2B29',
+    beamBg: 'linear-gradient(90deg, #7B2B29 0%, #9F3E38 45%, #65211F 100%)',
+    borderColor: '#3B1B18',
+    hintText: '#FFF4DC',
+    badgeText: '#FFE9AC',
   },
   'wood-espresso': {
     ledgeBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #6E452F 0%, #543220 62%, #3E2315 100%)`,
     trayBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #633D29 0%, #4A2C1B 78%, #341D11 100%)`,
     skirtBg: '#2B170D',
+    beamBg: 'linear-gradient(90deg, #3A2013 0%, #563220 45%, #2B170D 100%)',
     borderColor: '#1E0F08',
     hintText: '#E9D5B5',
+    badgeText: '#FFF8E7',
+  },
+  'wood-pietra': {
+    ledgeBg:
+      'repeating-linear-gradient(125deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 36px), linear-gradient(180deg, #8B98A4 0%, #6F7D89 62%, #55616C 100%)',
+    trayBg:
+      'repeating-linear-gradient(125deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 32px), linear-gradient(180deg, #7C8A96 0%, #616E79 78%, #48535D 100%)',
+    skirtBg: '#3D4750',
+    beamBg: 'linear-gradient(90deg, #48535D 0%, #65727E 45%, #3B444D 100%)',
+    borderColor: '#252D34',
+    hintText: '#EDF3F7',
+    badgeText: '#FFF8E7',
+  },
+  'wood-porto': {
+    ledgeBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #B6936F 0%, #997452 62%, #76563A 100%)`,
+    trayBg: `${WOOD_GRAIN_STRIPES}, linear-gradient(180deg, #A7835F 0%, #896444 78%, #67492E 100%)`,
+    skirtBg: '#27496C',
+    beamBg: 'linear-gradient(90deg, #27496C 0%, #37628D 45%, #1E3A56 100%)',
+    borderColor: '#1E2D3D',
+    hintText: '#F5EFE2',
     badgeText: '#FFF8E7',
   },
   'wood-marble': {
@@ -328,12 +775,227 @@ export const WOOD_THEMES: Record<string, WoodThemePalette> = {
     trayBg:
       'repeating-linear-gradient(125deg, rgba(168, 162, 152, 0.12) 0px, rgba(168, 162, 152, 0.12) 2px, transparent 2px, transparent 30px), linear-gradient(180deg, #F5F2EC 0%, #E3DDD3 78%, #CBC4B8 100%)',
     skirtBg: '#B8B0A2',
+    beamBg: 'linear-gradient(90deg, #C6BEB1 0%, #E7E1D7 45%, #B2AA9C 100%)',
     borderColor: '#4A433B',
     hintText: '#3B2316',
     badgeText: '#3B2316',
+  },
+  'wood-nero-oro': {
+    ledgeBg:
+      'repeating-linear-gradient(130deg, rgba(229, 185, 78, 0.18) 0px, rgba(229, 185, 78, 0.18) 1.5px, transparent 1.5px, transparent 38px), linear-gradient(180deg, #343039 0%, #242129 65%, #18161C 100%)',
+    trayBg:
+      'repeating-linear-gradient(130deg, rgba(229, 185, 78, 0.14) 0px, rgba(229, 185, 78, 0.14) 1.5px, transparent 1.5px, transparent 34px), linear-gradient(180deg, #2D2932 0%, #1F1C24 78%, #151318 100%)',
+    skirtBg: '#17151C',
+    beamBg: 'linear-gradient(90deg, #19161F 0%, #2D2835 45%, #141219 100%)',
+    borderColor: '#C59A38',
+    hintText: '#F4DF9E',
+    badgeText: '#FFE9AC',
   },
 };
 
 export function getWoodTheme(equippedWood: string): WoodThemePalette {
   return WOOD_THEMES[equippedWood] ?? WOOD_THEMES['wood-walnut'];
+}
+
+export interface WrapThemePalette {
+  boxBg: string;
+  tapeBg: string;
+  ribbonBg: string;
+  ribbonBorder: string;
+  borderColor: string;
+  innerBg: string;
+  innerBorder: string;
+  iconFill: string;
+  iconStripe: string;
+}
+
+export const WRAP_THEMES: Record<string, WrapThemePalette> = {
+  'wrap-kraft': {
+    boxBg:
+      'repeating-linear-gradient(135deg, rgba(92, 56, 36, 0.05) 0px, rgba(92, 56, 36, 0.05) 3px, transparent 3px, transparent 10px), linear-gradient(165deg, #E5C397 0%, #D4A974 60%, #C3925C 100%)',
+    tapeBg: 'rgba(236, 206, 166, 0.55)',
+    ribbonBg: 'rgba(255, 246, 229, 0.38)',
+    ribbonBorder: 'rgba(140, 88, 58, 0.32)',
+    borderColor: '#3B2316',
+    innerBg: 'rgba(253, 245, 228, 0.92)',
+    innerBorder: 'rgba(124, 82, 46, 0.55)',
+    iconFill: '#D6A46D',
+    iconStripe: '#FFF6E5',
+  },
+  'wrap-trattoria': {
+    boxBg:
+      'repeating-linear-gradient(90deg, rgba(196, 93, 62, 0.24) 0px, rgba(196, 93, 62, 0.24) 10px, transparent 10px, transparent 20px), repeating-linear-gradient(0deg, rgba(196, 93, 62, 0.2) 0px, rgba(196, 93, 62, 0.2) 10px, #FFF6E8 10px, #FFF6E8 20px)',
+    tapeBg: 'rgba(196, 93, 62, 0.25)',
+    ribbonBg: 'rgba(196, 93, 62, 0.72)',
+    ribbonBorder: 'rgba(59, 35, 22, 0.45)',
+    borderColor: '#7C2B1A',
+    innerBg: 'rgba(255, 252, 245, 0.94)',
+    innerBorder: 'rgba(178, 59, 38, 0.55)',
+    iconFill: '#E07A5F',
+    iconStripe: '#FFF8EB',
+  },
+  'wrap-circo': {
+    boxBg:
+      'repeating-linear-gradient(90deg, #C85038 0px, #C85038 12px, #FFF3D4 12px, #FFF3D4 24px)',
+    tapeBg: 'rgba(255, 224, 138, 0.55)',
+    ribbonBg: 'rgba(229, 169, 50, 0.85)',
+    ribbonBorder: 'rgba(59, 35, 22, 0.5)',
+    borderColor: '#691E18',
+    innerBg: 'rgba(255, 250, 238, 0.94)',
+    innerBorder: 'rgba(178, 59, 38, 0.6)',
+    iconFill: '#C85038',
+    iconStripe: '#FFE08A',
+  },
+  'wrap-postale': {
+    boxBg:
+      'repeating-linear-gradient(135deg, rgba(46, 91, 136, 0.16) 0px, rgba(46, 91, 136, 0.16) 6px, rgba(196, 93, 62, 0.14) 6px, rgba(196, 93, 62, 0.14) 12px, transparent 12px, transparent 18px), linear-gradient(165deg, #F6EDD8 0%, #E7D8B9 100%)',
+    tapeBg: 'rgba(46, 91, 136, 0.22)',
+    ribbonBg: 'rgba(46, 91, 136, 0.72)',
+    ribbonBorder: 'rgba(30, 58, 92, 0.45)',
+    borderColor: '#2E5B88',
+    innerBg: 'rgba(255, 252, 244, 0.94)',
+    innerBorder: 'rgba(46, 91, 136, 0.5)',
+    iconFill: '#E7D8B9',
+    iconStripe: '#2E5B88',
+  },
+  'wrap-sagra': {
+    boxBg:
+      'repeating-linear-gradient(135deg, rgba(226, 168, 62, 0.14) 0px, rgba(226, 168, 62, 0.14) 3px, transparent 3px, transparent 12px), linear-gradient(165deg, #98B17E 0%, #738F59 62%, #5C7644 100%)',
+    tapeBg: 'rgba(242, 201, 107, 0.4)',
+    ribbonBg: 'rgba(242, 201, 107, 0.85)',
+    ribbonBorder: 'rgba(59, 35, 22, 0.4)',
+    borderColor: '#3D522C',
+    innerBg: 'rgba(253, 249, 236, 0.94)',
+    innerBorder: 'rgba(91, 122, 71, 0.6)',
+    iconFill: '#738F59',
+    iconStripe: '#F2C96B',
+  },
+  'wrap-porto': {
+    boxBg:
+      'repeating-linear-gradient(90deg, #3D6D96 0px, #3D6D96 12px, #F4EFE4 12px, #F4EFE4 24px)',
+    tapeBg: 'rgba(250, 243, 227, 0.5)',
+    ribbonBg: 'rgba(235, 212, 174, 0.88)',
+    ribbonBorder: 'rgba(30, 58, 88, 0.48)',
+    borderColor: '#1E4367',
+    innerBg: 'rgba(252, 250, 245, 0.94)',
+    innerBorder: 'rgba(46, 91, 136, 0.55)',
+    iconFill: '#4A7BA3',
+    iconStripe: '#FAF3E3',
+  },
+  'wrap-nozze': {
+    boxBg:
+      'repeating-linear-gradient(45deg, rgba(212, 154, 58, 0.1) 0px, rgba(212, 154, 58, 0.1) 2px, transparent 2px, transparent 12px), linear-gradient(165deg, #FFFDF8 0%, #F7EEDB 65%, #EADBC0 100%)',
+    tapeBg: 'rgba(226, 168, 62, 0.25)',
+    ribbonBg: 'rgba(226, 168, 62, 0.78)',
+    ribbonBorder: 'rgba(138, 94, 24, 0.45)',
+    borderColor: '#9C732F',
+    innerBg: 'rgba(255, 253, 249, 0.96)',
+    innerBorder: 'rgba(212, 154, 58, 0.55)',
+    iconFill: '#FAF3E3',
+    iconStripe: '#D49A3A',
+  },
+  'wrap-stelle': {
+    boxBg:
+      'radial-gradient(circle at 20% 28%, rgba(242, 201, 107, 0.35) 1.5px, transparent 2px), radial-gradient(circle at 78% 72%, rgba(242, 201, 107, 0.35) 1.5px, transparent 2px), linear-gradient(165deg, #273E66 0%, #1C2E4E 62%, #132038 100%)',
+    tapeBg: 'rgba(242, 201, 107, 0.3)',
+    ribbonBg: 'rgba(242, 201, 107, 0.88)',
+    ribbonBorder: 'rgba(59, 35, 22, 0.55)',
+    borderColor: '#D49A3A',
+    innerBg: 'rgba(255, 249, 234, 0.95)',
+    innerBorder: 'rgba(212, 154, 58, 0.75)',
+    iconFill: '#1E3150',
+    iconStripe: '#F2C96B',
+  },
+};
+
+export function getWrapTheme(equippedWrap?: string): WrapThemePalette {
+  return (equippedWrap && WRAP_THEMES[equippedWrap]) || WRAP_THEMES['wrap-kraft'];
+}
+
+export interface BellThemePalette {
+  domeTop: string;
+  domeMid: string;
+  domeBottom: string;
+  baseColor: string;
+  plungerColor: string;
+  highlightColor: string;
+  textColor: string;
+  strokeColor: string;
+}
+
+export const BELL_THEMES: Record<string, BellThemePalette> = {
+  'bell-brass': {
+    domeTop: '#F5D376',
+    domeMid: '#D69B3A',
+    domeBottom: '#A97422',
+    baseColor: '#5C3824',
+    plungerColor: '#D49A3A',
+    highlightColor: '#FFF6D6',
+    textColor: '#3B2316',
+    strokeColor: '#3B2316',
+  },
+  'bell-copper': {
+    domeTop: '#ED9C7B',
+    domeMid: '#C46847',
+    domeBottom: '#8F3F26',
+    baseColor: '#4B2C1B',
+    plungerColor: '#DF8463',
+    highlightColor: '#FFE5D9',
+    textColor: '#2B140C',
+    strokeColor: '#3B2316',
+  },
+  'bell-circo': {
+    domeTop: '#E55B4A',
+    domeMid: '#B83B2E',
+    domeBottom: '#822219',
+    baseColor: '#3B1D1A',
+    plungerColor: '#FFE08A',
+    highlightColor: '#FFD6D0',
+    textColor: '#FFF8E7',
+    strokeColor: '#3B2316',
+  },
+  'bell-silver': {
+    domeTop: '#F3F7FA',
+    domeMid: '#C4CFD9',
+    domeBottom: '#8B9AA8',
+    baseColor: '#2E4052',
+    plungerColor: '#E1E8EF',
+    highlightColor: '#FFFFFF',
+    textColor: '#1E2A36',
+    strokeColor: '#24313E',
+  },
+  'bell-majolica': {
+    domeTop: '#6AA4C8',
+    domeMid: '#3A7298',
+    domeBottom: '#254F6D',
+    baseColor: '#FAF3E3',
+    plungerColor: '#E5A932',
+    highlightColor: '#E6F4FC',
+    textColor: '#FFFDF7',
+    strokeColor: '#233B4E',
+  },
+  'bell-bronze': {
+    domeTop: '#CEA165',
+    domeMid: '#9B6F3A',
+    domeBottom: '#6D4A22',
+    baseColor: '#244668',
+    plungerColor: '#D49A3A',
+    highlightColor: '#FBE8CA',
+    textColor: '#2A1A0C',
+    strokeColor: '#2C1D16',
+  },
+  'bell-gold': {
+    domeTop: '#FFF2A6',
+    domeMid: '#F2C34B',
+    domeBottom: '#BD861B',
+    baseColor: '#1B2840',
+    plungerColor: '#FFE885',
+    highlightColor: '#FFFFFF',
+    textColor: '#3B2316',
+    strokeColor: '#3B2316',
+  },
+};
+
+export function getBellTheme(equippedBell?: string): BellThemePalette {
+  return (equippedBell && BELL_THEMES[equippedBell]) || BELL_THEMES['bell-brass'];
 }

@@ -1,19 +1,40 @@
-import { Award, Check, Eye, Lock, Store, Trees, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import {
+  Award,
+  Check,
+  Eye,
+  Lock,
+  Sparkles,
+  Store,
+  Trees,
+  TrendingUp,
+  X,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { EQUIPMENT_TRACKS } from '../../data/equipment';
+import {
+  isChapterUnlockedForProfile,
   isPiazzaUnlockedForProfile,
   PIAZZAS,
   PIAZZAS_BY_ID,
 } from '../../data/piazzas';
-import { STALL_UPGRADES } from '../../data/upgrades';
+import { getBellTheme, getWrapTheme, STALL_UPGRADES } from '../../data/upgrades';
 import { soundEngine } from '../../engine/audio';
+import {
+  getEquipmentLevel,
+  getEquipmentNextTier,
+  isPiazzaCompleted,
+  isUpgradeChapterUnlocked,
+} from '../../engine/economy';
 import type {
+  EquipmentTrackId,
   PiazzaSlot,
   PlayerProfile,
   TryOnPreview,
   UpgradeSlot,
 } from '../../types/game';
 import { AssetImage } from '../common/AssetImage';
+import { SouvenirSvgFallback, TrinketSvgFallback } from '../stall/CounterTrinket';
+import { EquipmentIcon } from '../stall/EquipmentIcon';
 import { ModalDialog } from './ModalDialog';
 
 interface CustomizationModalProps {
@@ -25,6 +46,7 @@ interface CustomizationModalProps {
   onTryOn: (preview: TryOnPreview) => void;
   onSelectPreviewPiazza: (piazzaId: string) => void;
   onBuyOrEquip: (upgradeId: string) => void;
+  onBuyEquipmentTier: (trackId: EquipmentTrackId) => void;
   onBuyOrEquipPiazzaDecoration: (
     piazzaId: string,
     slot: PiazzaSlot,
@@ -32,20 +54,23 @@ interface CustomizationModalProps {
   ) => void;
 }
 
-type ModalTab = 'banco' | 'piazza';
+type ModalTab = 'banco' | 'upgrades' | 'piazza';
 
 const BANCO_SLOTS: { slot: UpgradeSlot; label: string }[] = [
   { slot: 'awning', label: 'Awnings' },
   { slot: 'tiles', label: 'Tiles' },
   { slot: 'wood', label: 'Counter' },
+  { slot: 'wrap', label: 'Boxes' },
+  { slot: 'bell', label: 'Bell' },
   { slot: 'trinket', label: 'Trinkets' },
+  { slot: 'souvenir', label: 'Souvenirs' },
 ];
 
-const PIAZZA_SLOTS: { slot: PiazzaSlot; label: string }[] = [
-  { slot: 'landmark', label: 'Landmark' },
-  { slot: 'seating', label: 'Seating' },
-  { slot: 'detail', label: 'Detail' },
-];
+const PIAZZA_SLOT_LABEL: Record<PiazzaSlot, string> = {
+  landmark: 'Landmark',
+  seating: 'Seating',
+  detail: 'Detail',
+};
 
 export function CustomizationModal({
   open,
@@ -56,11 +81,11 @@ export function CustomizationModal({
   onTryOn,
   onSelectPreviewPiazza,
   onBuyOrEquip,
+  onBuyEquipmentTier,
   onBuyOrEquipPiazzaDecoration,
 }: CustomizationModalProps) {
   const [activeTab, setActiveTab] = useState<ModalTab>('banco');
   const [activeBancoSlot, setActiveBancoSlot] = useState<UpgradeSlot>('awning');
-  const [activePiazzaSlot, setActivePiazzaSlot] = useState<PiazzaSlot>('landmark');
   const [inspectingPiazzaId, setInspectingPiazzaId] = useState<string>(previewPiazzaId);
 
   useEffect(() => {
@@ -73,7 +98,10 @@ export function CustomizationModal({
     profile.equippedAwning === id ||
     profile.equippedTiles === id ||
     (profile.equippedWood ?? 'wood-walnut') === id ||
-    profile.equippedTrinket === id;
+    (profile.equippedWrap ?? 'wrap-kraft') === id ||
+    (profile.equippedBell ?? 'bell-brass') === id ||
+    profile.equippedTrinket === id ||
+    (profile.equippedSouvenir ?? 'souvenir-none') === id;
 
   const inspectedPiazza =
     PIAZZAS_BY_ID[inspectingPiazzaId] ??
@@ -85,8 +113,44 @@ export function CustomizationModal({
   );
   const equippedDecs =
     profile.equippedPiazzaDecorations?.[inspectedPiazza.id] ?? {};
-  const slotDecorations = inspectedPiazza.decorations.filter(
-    (d) => d.slot === activePiazzaSlot,
+
+  const ownedPiazzaDecCount = inspectedPiazza.decorations.filter((d) =>
+    profile.unlockedPiazzaDecorations.includes(d.id),
+  ).length;
+  const inspectedPiazzaCompleted = isPiazzaCompleted(
+    inspectedPiazza.id,
+    profile.unlockedPiazzaDecorations,
+  );
+
+  const totalEquipmentLevels = EQUIPMENT_TRACKS.reduce(
+    (sum, t) => sum + getEquipmentLevel(t.id, profile),
+    0,
+  );
+
+  const hasAffordableBanco = STALL_UPGRADES.some(
+    (u) =>
+      u.chapterFinaleReward === undefined &&
+      u.cost > 0 &&
+      !profile.unlockedUpgrades.includes(u.id) &&
+      isUpgradeChapterUnlocked(u, profile) &&
+      profile.coins >= u.cost,
+  );
+  const hasAffordableEquipment = EQUIPMENT_TRACKS.some((t) => {
+    const next = getEquipmentNextTier(t.id, profile);
+    return (
+      next &&
+      isChapterUnlockedForProfile(next.unlockChapter, profile) &&
+      profile.coins >= next.cost
+    );
+  });
+  const hasAffordablePiazza = PIAZZAS.some(
+    (p) =>
+      isPiazzaUnlockedForProfile(p.id, profile) &&
+      p.decorations.some(
+        (d) =>
+          !profile.unlockedPiazzaDecorations.includes(d.id) &&
+          profile.coins >= d.cost,
+      ),
   );
 
   const handleSelectPiazzaChip = (piazzaId: string) => {
@@ -113,7 +177,7 @@ export function CustomizationModal({
               id="customization-modal-title"
               className="font-display font-bold text-lg leading-tight"
             >
-              Customize
+              Banco Shop
             </h1>
 
             <div className="flex items-center gap-2">
@@ -140,8 +204,8 @@ export function CustomizationModal({
 
           <div
             role="tablist"
-            aria-label="Customization category"
-            className="grid grid-cols-2 gap-1.5"
+            aria-label="Shop category"
+            className="grid grid-cols-3 gap-1.5"
           >
             <button
               type="button"
@@ -151,15 +215,46 @@ export function CustomizationModal({
                 soundEngine.playPickup();
                 setActiveTab('banco');
               }}
-              className={`rounded-xl py-1.5 px-2.5 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 border transition-transform active:scale-95 ${
+              className={`relative rounded-xl py-1.5 px-2 text-xs font-extrabold inline-flex items-center justify-center gap-1 border transition-transform active:scale-95 ${
                 activeTab === 'banco'
                   ? 'bg-[#FFE9AC] text-[#3B2316] border-[#3B2316]'
                   : 'bg-[#5E3A24] text-[#EFE1C6] border-transparent hover:bg-[#6E452C]'
               }`}
             >
-              <Store className="w-3.5 h-3.5" aria-hidden="true" />
+              <Store className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Banco</span>
+              {hasAffordableBanco && activeTab !== 'banco' && (
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 rounded-full bg-[#E5A932]"
+                />
+              )}
             </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'upgrades'}
+              onClick={() => {
+                soundEngine.playPickup();
+                setActiveTab('upgrades');
+              }}
+              className={`relative rounded-xl py-1.5 px-2 text-xs font-extrabold inline-flex items-center justify-center gap-1 border transition-transform active:scale-95 ${
+                activeTab === 'upgrades'
+                  ? 'bg-[#FFE9AC] text-[#3B2316] border-[#3B2316]'
+                  : 'bg-[#5E3A24] text-[#EFE1C6] border-transparent hover:bg-[#6E452C]'
+              }`}
+            >
+              <TrendingUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Upgrades</span>
+              {hasAffordableEquipment && activeTab !== 'upgrades' && (
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 rounded-full bg-[#E5A932]"
+                />
+              )}
+            </button>
+
             <button
               type="button"
               role="tab"
@@ -168,14 +263,20 @@ export function CustomizationModal({
                 soundEngine.playPickup();
                 setActiveTab('piazza');
               }}
-              className={`rounded-xl py-1.5 px-2.5 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 border transition-transform active:scale-95 ${
+              className={`relative rounded-xl py-1.5 px-2 text-xs font-extrabold inline-flex items-center justify-center gap-1 border transition-transform active:scale-95 ${
                 activeTab === 'piazza'
                   ? 'bg-[#FFE9AC] text-[#3B2316] border-[#3B2316]'
                   : 'bg-[#5E3A24] text-[#EFE1C6] border-transparent hover:bg-[#6E452C]'
               }`}
             >
-              <Trees className="w-3.5 h-3.5" aria-hidden="true" />
+              <Trees className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Locations</span>
+              {hasAffordablePiazza && activeTab !== 'piazza' && (
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 rounded-full bg-[#E5A932]"
+                />
+              )}
             </button>
           </div>
         </div>
@@ -185,12 +286,21 @@ export function CustomizationModal({
           {activeTab === 'banco' ? (
             <>
               <div
-                className="grid grid-cols-4 gap-1.5"
+                className="chip-scroller pb-0.5"
                 role="tablist"
                 aria-label="Stall categories"
               >
                 {BANCO_SLOTS.map(({ slot, label }) => {
                   const active = activeBancoSlot === slot;
+                  const slotHasAffordable = STALL_UPGRADES.some(
+                    (u) =>
+                      u.slot === slot &&
+                      u.chapterFinaleReward === undefined &&
+                      u.cost > 0 &&
+                      !profile.unlockedUpgrades.includes(u.id) &&
+                      isUpgradeChapterUnlocked(u, profile) &&
+                      profile.coins >= u.cost,
+                  );
                   return (
                     <button
                       key={slot}
@@ -201,21 +311,41 @@ export function CustomizationModal({
                         soundEngine.playPickup();
                         setActiveBancoSlot(slot);
                       }}
-                      className={`rounded-xl py-1.5 px-2 text-xs font-extrabold border-2 transition-transform active:scale-95 ${
+                      className={`rounded-xl py-1.5 px-2.5 text-xs font-extrabold border-2 inline-flex items-center gap-1 transition-transform active:scale-95 ${
                         active
                           ? 'bg-[#3B2316] text-[#FFF8E7] border-[#3B2316]'
                           : 'bg-[#FFFDF5] text-[#5C3824] border-[#DECAB0] hover:bg-[#FAF0DB]'
                       }`}
                     >
-                      {label}
+                      <span>{label}</span>
+                      {slotHasAffordable && !active && (
+                        <span
+                          aria-hidden="true"
+                          className="w-1.5 h-1.5 rounded-full bg-[#E5A932]"
+                        />
+                      )}
                     </button>
                   );
                 })}
               </div>
               <p className="text-[10.5px] font-semibold text-[#7A5B47] px-0.5">
-                Tap any item to try it on live
+                Tap any item to preview it live on your stall
               </p>
             </>
+          ) : activeTab === 'upgrades' ? (
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div>
+                <p className="text-xs font-extrabold text-[#3B2316]">
+                  Passive Stall Perks ({totalEquipmentLevels}/15)
+                </p>
+                <p className="text-[10.5px] font-semibold text-[#7A5B47]">
+                  Always active during shifts — zero counter clutter
+                </p>
+              </div>
+              <span className="rounded-full bg-[#EFE1C6] border border-[#CBB69D] px-2 py-0.5 text-[10px] font-black text-[#5C3824] shrink-0">
+                5 Tracks
+              </span>
+            </div>
           ) : (
             <>
               <div
@@ -227,9 +357,9 @@ export function CustomizationModal({
                   const unlocked = isPiazzaUnlockedForProfile(p.id, profile);
                   const isInspected = inspectedPiazza.id === p.id;
                   const isPreviewing = previewPiazzaId === p.id;
-                  const placedCount = Object.values(
-                    profile.equippedPiazzaDecorations?.[p.id] ?? {},
-                  ).filter(Boolean).length;
+                  const ownedCount = p.decorations.filter((d) =>
+                    profile.unlockedPiazzaDecorations.includes(d.id),
+                  ).length;
 
                   return (
                     <button
@@ -257,15 +387,17 @@ export function CustomizationModal({
                       <span className="text-[11px] font-extrabold whitespace-nowrap">
                         {p.chapterId}. {p.nameIt}
                       </span>
-                      {unlocked && placedCount > 0 && (
+                      {unlocked && ownedCount > 0 && (
                         <span
                           className={`rounded-full px-1.5 py-0 text-[9px] font-black ${
                             isInspected
                               ? 'bg-[#FFE08A]/20 text-[#FFE08A]'
-                              : 'bg-[#EFE1C6] text-[#5C3824]'
+                              : ownedCount >= 3
+                                ? 'bg-[#EBF5E6] text-[#2D5B26]'
+                                : 'bg-[#EFE1C6] text-[#5C3824]'
                           }`}
                         >
-                          {placedCount}/3
+                          {ownedCount}/3
                         </span>
                       )}
                     </button>
@@ -273,37 +405,28 @@ export function CustomizationModal({
                 })}
               </div>
 
-              <p className="text-[10.5px] font-semibold text-[#7A5B47] px-0.5">
-                Campaign uses each chapter&apos;s location · Tap unlocked items to try on live
-              </p>
-
               <div
-                className="grid grid-cols-3 gap-1.5"
-                role="tablist"
-                aria-label="Location decoration slots"
+                className={`rounded-xl border px-2.5 py-1.5 flex items-center justify-between gap-2 ${
+                  inspectedPiazzaCompleted
+                    ? 'bg-[#EBF5E6] border-[#528A48] text-[#2D5B26]'
+                    : 'bg-[#FFFDF7] border-[#DECAB0] text-[#5C3824]'
+                }`}
               >
-                {PIAZZA_SLOTS.map(({ slot, label }) => {
-                  const active = activePiazzaSlot === slot;
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => {
-                        soundEngine.playPickup();
-                        setActivePiazzaSlot(slot);
-                      }}
-                      className={`rounded-xl py-1.5 px-2 text-xs font-extrabold border-2 transition-transform active:scale-95 ${
-                        active
-                          ? 'bg-[#C45D3E] text-white border-[#3B2316]'
-                          : 'bg-[#FFFDF5] text-[#5C3824] border-[#DECAB0] hover:bg-[#FAF0DB]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+                <div className="min-w-0">
+                  <p className="text-[10.5px] font-black truncate">
+                    3/3 Set Bonus: {inspectedPiazza.completionPerk.labelEn}
+                  </p>
+                  <p className="text-[9.5px] font-semibold opacity-85 truncate">
+                    {inspectedPiazzaCompleted
+                      ? 'Active permanently across all chapters!'
+                      : `Unlock all 3 items (${ownedPiazzaDecCount}/3) to activate`}
+                  </p>
+                </div>
+                {inspectedPiazzaCompleted && (
+                  <span className="shrink-0 rounded-full bg-[#528A48] text-white px-2 py-0.5 text-[9px] font-black">
+                    Active
+                  </span>
+                )}
               </div>
             </>
           )}
@@ -312,7 +435,7 @@ export function CustomizationModal({
         {/* Scrollable item list */}
         <div
           data-modal-scroll=""
-          className="flex-1 min-h-0 px-3.5 pt-3 pb-4 space-y-2 bg-[#FBF2E1]"
+          className="flex-1 min-h-0 px-3.5 pt-3 pb-4 space-y-2.5 bg-[#FBF2E1]"
         >
           {activeTab === 'banco' ? (
             STALL_UPGRADES.filter((u) => u.slot === activeBancoSlot).map((u) => {
@@ -323,38 +446,94 @@ export function CustomizationModal({
               const equipped = isBancoItemEquipped(u.id);
               const isTryingOn =
                 tryOnPreview?.kind === 'banco' && tryOnPreview.upgradeId === u.id;
-              const canAfford = !isSouvenir && profile.coins >= u.cost;
+              const chapterUnlocked = isUpgradeChapterUnlocked(u, profile);
+              const canAfford =
+                !isSouvenir && chapterUnlocked && profile.coins >= u.cost;
 
-              const itemInfo = (
-                <>
-                  {u.imageAssetPath ? (
+              const previewBadge = (() => {
+                if (u.imageAssetPath) {
+                  return (
                     <div className="w-10 h-10 rounded-xl shrink-0 border border-[#3B2316]/25 bg-[#FAF3E3] p-0.5 flex items-center justify-center overflow-hidden">
                       <AssetImage
                         src={u.imageAssetPath}
                         alt=""
                         className="w-full h-full object-contain"
                         fallback={
-                          <span
-                            className="w-full h-full rounded-lg block"
-                            style={{ backgroundColor: u.swatch }}
-                          />
+                          isSouvenir ? (
+                            <SouvenirSvgFallback id={u.id} />
+                          ) : u.slot === 'trinket' ? (
+                            <TrinketSvgFallback id={u.id} />
+                          ) : (
+                            <span
+                              className="w-full h-full rounded-lg block"
+                              style={{ backgroundColor: u.swatch }}
+                            />
+                          )
                         }
                       />
                     </div>
-                  ) : (
+                  );
+                }
+
+                if (u.slot === 'trinket' && u.id !== 'trinket-none') {
+                  return (
+                    <div className="w-10 h-10 rounded-xl shrink-0 border border-[#3B2316]/25 bg-[#FAF3E3] p-1 flex items-center justify-center">
+                      <TrinketSvgFallback id={u.id} />
+                    </div>
+                  );
+                }
+
+                if (u.slot === 'wrap') {
+                  const wrapTheme = getWrapTheme(u.id);
+                  return (
                     <span
-                      className="w-10 h-10 rounded-xl shrink-0 border border-[#3B2316]/25"
+                      className="w-10 h-10 rounded-xl shrink-0 border-2"
                       style={{
-                        background: u.accentSwatch
-                          ? `linear-gradient(135deg, ${u.swatch} 55%, ${u.accentSwatch} 55%)`
-                          : u.swatch,
+                        background: wrapTheme.boxBg,
+                        borderColor: wrapTheme.borderColor,
                       }}
                       aria-hidden="true"
                     />
-                  )}
+                  );
+                }
+
+                if (u.slot === 'bell') {
+                  const bellTheme = getBellTheme(u.id);
+                  return (
+                    <span
+                      className="w-10 h-10 rounded-xl shrink-0 border border-[#3B2316]/25 flex items-center justify-center"
+                      style={{
+                        background: `linear-gradient(145deg, ${bellTheme.domeTop}, ${bellTheme.domeBottom})`,
+                      }}
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="w-5 h-1.5 rounded-full block mt-4"
+                        style={{ backgroundColor: bellTheme.baseColor }}
+                      />
+                    </span>
+                  );
+                }
+
+                return (
+                  <span
+                    className="w-10 h-10 rounded-xl shrink-0 border border-[#3B2316]/25"
+                    style={{
+                      background: u.accentSwatch
+                        ? `linear-gradient(135deg, ${u.swatch} 55%, ${u.accentSwatch} 55%)`
+                        : u.swatch,
+                    }}
+                    aria-hidden="true"
+                  />
+                );
+              })();
+
+              const itemInfo = (
+                <>
+                  {previewBadge}
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 flex-wrap">
                       <p className="font-display font-bold text-sm text-[#3B2316] truncate">
                         {u.nameEn}
                       </p>
@@ -362,6 +541,12 @@ export function CustomizationModal({
                         <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-[#FFE9AC] border border-[#D49A3A] px-1.5 py-0 text-[9px] font-black text-[#5C3824]">
                           <Award className="w-2.5 h-2.5" aria-hidden="true" />
                           Ch.{u.chapterFinaleReward}
+                        </span>
+                      )}
+                      {u.isPrestige && (
+                        <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-[#1B2D4B] px-1.5 py-0 text-[9px] font-black text-[#F2C96B]">
+                          <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
+                          Prestige
                         </span>
                       )}
                       {!equipped && isTryingOn && (
@@ -423,7 +608,7 @@ export function CustomizationModal({
                         ? 'bg-[#528A48] text-white'
                         : unlocked
                           ? 'bg-[#EFE1C6] hover:bg-[#E7D3AE] text-[#3B2316]'
-                          : isSouvenir
+                          : isSouvenir || !chapterUnlocked
                             ? 'bg-[#EFE6D8] text-[#9C826C]'
                             : canAfford
                               ? 'bg-[#E5A932] hover:bg-[#D89B24] text-[#3B2316] border border-[#3B2316]'
@@ -442,6 +627,11 @@ export function CustomizationModal({
                         <Lock className="w-3 h-3" aria-hidden="true" />
                         <span>Finale</span>
                       </>
+                    ) : !chapterUnlocked ? (
+                      <>
+                        <Lock className="w-3 h-3" aria-hidden="true" />
+                        <span>Ch.{u.unlockChapter}</span>
+                      </>
                     ) : (
                       <>
                         {!canAfford && <Lock className="w-3 h-3" aria-hidden="true" />}
@@ -449,6 +639,109 @@ export function CustomizationModal({
                       </>
                     )}
                   </button>
+                </div>
+              );
+            })
+          ) : activeTab === 'upgrades' ? (
+            EQUIPMENT_TRACKS.map((track) => {
+              const currentLevel = getEquipmentLevel(track.id, profile);
+              const nextTier = getEquipmentNextTier(track.id, profile);
+              const displayTier = nextTier ?? track.tiers[2];
+              const currentTierSpec =
+                currentLevel >= 1 ? track.tiers[currentLevel - 1] : null;
+              const isMaxed = currentLevel >= 3;
+              const chapterUnlocked = nextTier
+                ? isChapterUnlockedForProfile(nextTier.unlockChapter, profile)
+                : true;
+              const canAfford = Boolean(
+                nextTier && chapterUnlocked && profile.coins >= nextTier.cost,
+              );
+
+              return (
+                <div
+                  key={track.id}
+                  className={`rounded-2xl p-3 border-2 space-y-2 ${
+                    isMaxed
+                      ? 'bg-[#F3FAEE] border-[#528A48]'
+                      : 'bg-[#FFFDF5] border-[#DECAB0]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <EquipmentIcon tierId={displayTier.id} className="w-12 h-12" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="rounded-full bg-[#EFE1C6] text-[#5C3824] px-1.5 py-0 text-[9px] font-black uppercase tracking-wider">
+                            {track.categoryTag}
+                          </span>
+                          <div
+                            className="inline-flex items-center gap-0.5"
+                            aria-label={`Tier ${currentLevel} of 3`}
+                          >
+                            {[1, 2, 3].map((pip) => (
+                              <span
+                                key={pip}
+                                className={`w-3 h-1.5 rounded-full ${
+                                  pip <= currentLevel ? 'bg-[#528A48]' : 'bg-[#DFD2BE]'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        <p className="font-display font-bold text-sm text-[#3B2316] leading-tight mt-0.5">
+                          {isMaxed ? track.nameEn : nextTier!.nameEn}
+                        </p>
+                        <p className="text-[11px] font-bold text-[#9A5B14]">
+                          {isMaxed
+                            ? track.tiers[2].shortEffect
+                            : `Tier ${nextTier!.tier}: ${nextTier!.shortEffect}`}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isMaxed ? (
+                      <span className="shrink-0 rounded-xl bg-[#528A48] text-white px-2.5 py-1.5 text-xs font-extrabold inline-flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Maxed</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onBuyEquipmentTier(track.id)}
+                        disabled={!canAfford}
+                        className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold inline-flex items-center gap-1 active:scale-95 transition-transform ${
+                          !chapterUnlocked
+                            ? 'bg-[#EFE6D8] text-[#9C826C]'
+                            : canAfford
+                              ? 'bg-[#E5A932] hover:bg-[#D89B24] text-[#3B2316] border border-[#3B2316]'
+                              : 'bg-[#EFE6D8] text-[#A28D7B]'
+                        }`}
+                      >
+                        {!chapterUnlocked ? (
+                          <>
+                            <Lock className="w-3 h-3" aria-hidden="true" />
+                            <span>Ch.{nextTier!.unlockChapter}</span>
+                          </>
+                        ) : (
+                          <>
+                            {!canAfford && <Lock className="w-3 h-3" aria-hidden="true" />}
+                            <span>{nextTier!.cost} C</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="text-[11px] font-semibold text-[#6F5340] leading-snug">
+                    {isMaxed ? track.tiers[2].description : nextTier!.description}
+                  </p>
+
+                  {currentTierSpec && !isMaxed && (
+                    <div className="rounded-xl bg-[#EBF5E6] border border-[#528A48]/35 px-2.5 py-1 text-[10.5px] font-extrabold text-[#2D5B26] flex items-center justify-between gap-2">
+                      <span>Active (Tier {currentTierSpec.tier}): {currentTierSpec.shortEffect}</span>
+                      <Check className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    </div>
+                  )}
                 </div>
               );
             })
@@ -464,7 +757,7 @@ export function CustomizationModal({
                 </p>
               )}
 
-              {slotDecorations.map((dec) => {
+              {inspectedPiazza.decorations.map((dec) => {
                 const unlocked = profile.unlockedPiazzaDecorations.includes(dec.id);
                 const equipped = equippedDecs[dec.slot] === dec.id;
                 const isTryingOn =
@@ -491,7 +784,10 @@ export function CustomizationModal({
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span className="shrink-0 rounded-full bg-[#EFE1C6] text-[#5C3824] px-1.5 py-0 text-[9px] font-black uppercase tracking-wider">
+                          {PIAZZA_SLOT_LABEL[dec.slot]}
+                        </span>
                         <p className="font-display font-bold text-sm text-[#3B2316] truncate">
                           {dec.nameEn}
                         </p>

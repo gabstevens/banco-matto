@@ -7,7 +7,7 @@ import {
   QUANTITY_STAMPS,
 } from '../../data/adjectives';
 import type { ShiftMechanicsConfig } from '../../data/campaign';
-import { getWoodTheme } from '../../data/upgrades';
+import { getWoodTheme, getWrapTheme } from '../../data/upgrades';
 import type { ActiveTooltip } from '../../hooks/usePointerDrag';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
 import type {
@@ -22,12 +22,19 @@ import { CounterTrinket } from './CounterTrinket';
 import { MajolicaFrieze } from './MajolicaFrieze';
 import { PaperSlipItem } from './PaperSlipItem';
 
-export function BoxStationIcon({ className = 'w-7 h-6 shrink-0' }: { className?: string }) {
+export function BoxStationIcon({
+  className = 'w-7 h-6 shrink-0',
+  equippedWrap = 'wrap-kraft',
+}: {
+  className?: string;
+  equippedWrap?: string;
+}) {
+  const wrap = getWrapTheme(equippedWrap);
   return (
     <svg viewBox="0 0 32 28" className={className} aria-hidden="true">
       <path
         d="M5 10 L16 5 L27 10 L27 22 L16 26.5 L5 22 Z"
-        fill="#D6A46D"
+        fill={wrap.iconFill}
         stroke="#3B2316"
         strokeWidth="1.8"
         strokeLinejoin="round"
@@ -42,10 +49,10 @@ export function BoxStationIcon({ className = 'w-7 h-6 shrink-0' }: { className?:
       <line x1="16" y1="14.5" x2="16" y2="26.5" stroke="#3B2316" strokeWidth="1.6" />
       <path
         d="M11 7.2 L22 12.2"
-        stroke="#FFF6E5"
+        stroke={wrap.iconStripe}
         strokeWidth="2.6"
         strokeLinecap="round"
-        opacity="0.85"
+        opacity="0.9"
       />
     </svg>
   );
@@ -69,7 +76,10 @@ interface WoodenCounterProps {
   activeTooltip: ActiveTooltip | null;
   equippedTiles: string;
   equippedWood: string;
+  equippedWrap?: string;
+  equippedBell?: string;
   equippedTrinket: string;
+  equippedSouvenir?: string;
   bellRinging: boolean;
   registerOpen: boolean;
   onSelectQuantityStamp: (qty: StampQuantity) => void;
@@ -133,7 +143,10 @@ export function WoodenCounter({
   activeTooltip,
   equippedTiles,
   equippedWood,
+  equippedWrap = 'wrap-kraft',
+  equippedBell = 'bell-brass',
   equippedTrinket,
+  equippedSouvenir = 'souvenir-none',
   bellRinging,
   registerOpen,
   onSelectQuantityStamp,
@@ -207,7 +220,7 @@ export function WoodenCounter({
           borderColor: woodTheme.borderColor,
         }}
       >
-        <ComeBell ringing={bellRinging} onRingSlow={onRingSlowBell} />
+        <ComeBell ringing={bellRinging} equippedBell={equippedBell} onRingSlow={onRingSlowBell} />
 
         <div className="flex-1 min-w-0 flex items-center justify-center gap-2">
           {ordered.map((c) => {
@@ -280,7 +293,7 @@ export function WoodenCounter({
           })}
         </div>
 
-        <CounterTrinket equippedTrinket={equippedTrinket} />
+        <CounterTrinket equippedTrinket={equippedTrinket} equippedSouvenir={equippedSouvenir} />
       </div>
 
       {/* Majolica Ceramic Tile Frieze & Symmetrical 3-Column Assembly Workbench */}
@@ -452,6 +465,7 @@ export function WoodenCounter({
                             item={slot}
                             index={idx}
                             isBeingDragged={activeDragSlotId === slot.slotId}
+                            equippedWrap={equippedWrap}
                             isToolTarget={Boolean(armedTool)}
                             isStampRejected={rejectedStampSlotId === slot.slotId}
                             rejectedSeq={rejectedStampSeq}
@@ -487,7 +501,7 @@ export function WoodenCounter({
                           : 'bg-[#F5E4C8] border-[#3B2316] hover:bg-[#FCEFD9] text-[#3B2316]'
                       }`}
                     >
-                      <BoxStationIcon className="w-7 h-6 shrink-0" />
+                      <BoxStationIcon className="w-7 h-6 shrink-0" equippedWrap={equippedWrap} />
                       <span className="text-xs font-black text-[#3B2316]">Box</span>
                     </button>
 

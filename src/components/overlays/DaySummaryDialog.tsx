@@ -2,13 +2,15 @@ import { Award, Gift, Infinity as InfinityIcon, Map as MapIcon, Sparkles, Star, 
 import { getShiftByGlobalIndex } from '../../data/campaign';
 import { PIAZZAS_BY_ID } from '../../data/piazzas';
 import { STALL_UPGRADES } from '../../data/upgrades';
+import { getShopAffordabilitySummary } from '../../engine/economy';
 import { CATALOG_BY_ID } from '../../store/useGameStore';
-import type { DaySummary } from '../../types/game';
+import type { DaySummary, PlayerProfile } from '../../types/game';
 import { QuickDrawSvg } from '../sketch/QuickDrawSvg';
 import { ModalDialog } from './ModalDialog';
 
 interface DaySummaryDialogProps {
   summary: DaySummary | null;
+  profile?: PlayerProfile;
   onStartNextDay: () => void;
   onOpenBanco: () => void;
   onOpenMap: () => void;
@@ -16,10 +18,12 @@ interface DaySummaryDialogProps {
 
 export function DaySummaryDialog({
   summary,
+  profile,
   onStartNextDay,
   onOpenBanco,
   onOpenMap,
 }: DaySummaryDialogProps) {
+  const shopSummary = profile ? getShopAffordabilitySummary(profile) : null;
   const uniqueWords = summary
     ? Array.from(new Map(summary.results.map((r) => [r.wordId, r])).values())
     : [];
@@ -78,6 +82,29 @@ export function DaySummaryDialog({
           </div>
 
           <div data-modal-scroll="" className="flex-1 min-h-0 p-4 space-y-3.5">
+            {shopSummary &&
+              (shopSummary.affordableCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={onOpenBanco}
+                  className="w-full rounded-xl bg-[#FFF5D6] hover:bg-[#FFEBB3] border border-[#D49A3A] px-3 py-2 text-xs font-extrabold text-[#5C3824] flex items-center justify-between gap-2 transition-colors active:scale-[0.99]"
+                >
+                  <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                    <Store className="w-3.5 h-3.5 text-[#C45D3E] shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      {shopSummary.affordableCount}{' '}
+                      {shopSummary.affordableCount === 1 ? 'item' : 'items'} ready to buy in Banco!
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[#C45D3E]">Shop →</span>
+                </button>
+              ) : shopSummary.nextGoal && shopSummary.nextGoal.coinsNeeded <= 250 ? (
+                <div className="rounded-xl bg-[#FFFDF7] border border-[#DECAB0] px-3 py-1.5 text-[11px] font-bold text-[#7A5B47] text-center">
+                  {shopSummary.nextGoal.coinsNeeded} C away from{' '}
+                  <strong className="text-[#3B2316]">{shopSummary.nextGoal.nameEn}</strong>
+                </div>
+              ) : null)}
+
             {/* Stat pills */}
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-2xl bg-[#FFFDF7] border border-[#DECAB0] p-2.5">
@@ -139,7 +166,7 @@ export function DaySummaryDialog({
                   <p className="text-xs font-bold text-[#3B2316] flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#B87A14] shrink-0" aria-hidden="true" />
                     <span>
-                      Free Signature Souvenir: {awardedSouvenir.nameEn} (check Banco → Trinkets)!
+                      Free Signature Souvenir: {awardedSouvenir.nameEn} (check Banco → Souvenirs)!
                     </span>
                   </p>
                 )}
@@ -224,11 +251,17 @@ export function DaySummaryDialog({
             <button
               type="button"
               onClick={onOpenBanco}
-              className="rounded-2xl bg-[#FFFDF7] border-2 border-[#D49A3A] text-[#5C3824] font-extrabold text-xs py-3 px-3 inline-flex items-center justify-center gap-1 active:scale-95 transition-transform"
+              className="relative rounded-2xl bg-[#FFFDF7] border-2 border-[#D49A3A] text-[#5C3824] font-extrabold text-xs py-3 px-3 inline-flex items-center justify-center gap-1 active:scale-95 transition-transform"
               aria-label="Customize Banco Stall"
             >
               <Store className="w-4 h-4" aria-hidden="true" />
               <span>Banco</span>
+              {shopSummary && shopSummary.affordableCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="w-2 h-2 rounded-full bg-[#E5A932] border border-[#3B2316]"
+                />
+              )}
             </button>
             <button
               type="button"

@@ -3,6 +3,7 @@ import type { AppView, HubView } from '../../store/useGameStore';
 
 interface BottomNavProps {
   activeView: AppView;
+  hasAffordableBanco?: boolean;
   onSelectView: (view: HubView) => void;
 }
 
@@ -16,7 +17,11 @@ const TABS: Array<{
   { id: 'dictionary', label: 'Words', Icon: BookOpen },
 ];
 
-export function BottomNav({ activeView, onSelectView }: BottomNavProps) {
+export function BottomNav({
+  activeView,
+  hasAffordableBanco = false,
+  onSelectView,
+}: BottomNavProps) {
   return (
     <nav
       aria-label="Primary sections"
@@ -25,12 +30,13 @@ export function BottomNav({ activeView, onSelectView }: BottomNavProps) {
       <div className="grid grid-cols-3 gap-2 max-w-[400px] mx-auto">
         {TABS.map(({ id, label, Icon }) => {
           const active = activeView === id;
+          const showDot = id === 'banco' && hasAffordableBanco && !active;
           return (
             <button
               key={id}
               type="button"
               onClick={() => onSelectView(id)}
-              className={`flex flex-col items-center justify-center rounded-xl py-1.5 px-2 border-2 transition-transform active:scale-95 ${
+              className={`relative flex flex-col items-center justify-center rounded-xl py-1.5 px-2 border-2 transition-transform active:scale-95 ${
                 active
                   ? 'bg-[#FFE9AC] text-[#3B2316] border-[#3B2316] shadow-xs'
                   : 'bg-[#462918] text-[#EFE1C6] border-transparent hover:bg-[#52311E]'
@@ -40,6 +46,12 @@ export function BottomNav({ activeView, onSelectView }: BottomNavProps) {
               <span className="text-[11px] font-extrabold leading-none mt-1">
                 {label}
               </span>
+              {showDot && (
+                <span
+                  aria-label="Items ready to buy in Banco"
+                  className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#E5A932] border border-[#3B2316]"
+                />
+              )}
             </button>
           );
         })}

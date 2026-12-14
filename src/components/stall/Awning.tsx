@@ -36,6 +36,13 @@ export const AWNING_PALETTES: Record<
   'awning-amalfi': { main: '#C98A14', stripe: '#FFFDF4', trim: '#A16C09' },
   'awning-capri': { main: '#3A7CA5', stripe: '#F7FBFE', trim: '#275978' },
   'awning-olive': { main: '#4F774B', stripe: '#FAF5E8', trim: '#385735' },
+  'awning-circo': { main: '#9B2D30', stripe: '#FFEBC1', trim: '#701D20' },
+  'awning-stazione': { main: '#3D5467', stripe: '#F5EAD5', trim: '#273847' },
+  'awning-sagra': { main: '#7E2E42', stripe: '#FBF0D9', trim: '#591D2C' },
+  'awning-portico': { main: '#2C4257', stripe: '#F8E7C8', trim: '#1C2D3D' },
+  'awning-porto': { main: '#1E466E', stripe: '#FFFDF7', trim: '#13304D' },
+  'awning-nozze': { main: '#6B8562', stripe: '#FFFBF2', trim: '#4D6346' },
+  'awning-stelle': { main: '#1B2D4B', stripe: '#F2C96B', trim: '#101D33' },
 };
 
 function formatClock(ms: number): string {

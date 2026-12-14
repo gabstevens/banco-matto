@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.3.9",
-  "releaseNotes": "Add batch 2 generated visual assets",
+  "version": "0.4.0",
+  "releaseNotes": "Rebalance campaign economy, add passive Stall Equipment upgrades, Parcel/Bell/Souvenir slots, and Piazza completion perks",
   "type": "module",
   "scripts": {
     "dev": "vite",
