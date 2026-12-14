@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { CAST_BY_ID, getCharacterPortraitPath, type PortraitMood } from '../../data/cast';
 import type { CustomerAppearance } from '../../types/game';
 import { AssetImage } from '../common/AssetImage';
@@ -11,6 +11,7 @@ interface CharacterPortraitProps {
   isVipAudioOnly?: boolean;
   isDropHighlighted?: boolean;
   size?: 'stage' | 'lg' | 'md' | 'sm' | 'compact';
+  animateMotion?: boolean;
 }
 
 const PORTRAIT_SIZE_CLASSES: Record<NonNullable<CharacterPortraitProps['size']>, string> = {
@@ -28,7 +29,9 @@ export function CharacterPortrait({
   isVipAudioOnly = false,
   isDropHighlighted = false,
   size = 'lg',
+  animateMotion = true,
 }: CharacterPortraitProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const member = CAST_BY_ID[characterId];
   const portraitMood: PortraitMood =
     mood === 'happy'
@@ -58,105 +61,130 @@ export function CharacterPortrait({
 
   const hoverScale = isDropHighlighted ? 1.07 : 1;
 
+  const portraitBody = (
+    <div
+      className={`relative flex items-end justify-center ${
+        isCouple && size === 'stage'
+          ? 'w-[clamp(178px,48vw,224px)] h-[clamp(138px,21dvh,174px)]'
+          : isCouple && size !== 'compact'
+            ? 'w-[clamp(112px,30vw,144px)] h-[clamp(96px,13.5dvh,120px)]'
+            : PORTRAIT_SIZE_CLASSES[size]
+      }`}
+    >
+      <AssetImage
+        src={src}
+        alt={member?.nameIt ?? 'Customer'}
+        decoding="async"
+        className="w-full h-full object-contain object-bottom drop-shadow-[0_2px_3px_rgba(59,35,22,0.22)]"
+        fallback={fallbackEl}
+      />
+
+      {/* Eye-line VIP Sunglasses overlay (aligned to ~38-42% eye band per ART_STYLE_GUIDE) */}
+      {needsSvgVipOverlay && (
+        <svg
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute inset-0 w-full h-full"
+          aria-hidden="true"
+        >
+          <g transform="translate(0, -1)">
+            <rect
+              x="29"
+              y="35"
+              width="18"
+              height="11"
+              rx="3.5"
+              fill="#231B18"
+              stroke="#2C1E16"
+              strokeWidth="2"
+            />
+            <rect
+              x="53"
+              y="35"
+              width="18"
+              height="11"
+              rx="3.5"
+              fill="#231B18"
+              stroke="#2C1E16"
+              strokeWidth="2"
+            />
+            <path
+              d="M47 39h6M24 38l5 1M71 39l5-1"
+              stroke="#2C1E16"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M32 38h6M56 38h6"
+              stroke="#FAF3E3"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              opacity="0.6"
+            />
+          </g>
+        </svg>
+      )}
+    </div>
+  );
+
+  if (!animateMotion) {
+    return (
+      <div
+        className="relative flex items-end justify-center select-none pointer-events-none shrink-0 origin-bottom"
+        style={{ transformOrigin: 'bottom center' }}
+      >
+        {portraitBody}
+      </div>
+    );
+  }
+
   return (
     <motion.div
       className="relative flex items-end justify-center select-none pointer-events-none shrink-0 overflow-hidden origin-bottom"
       style={{ transformOrigin: 'bottom center' }}
       animate={
-        mood === 'happy'
+        prefersReducedMotion
           ? {
-              scaleX: [hoverScale, 0.97 * hoverScale, 1.02 * hoverScale, hoverScale],
-              scaleY: [hoverScale, 1.06 * hoverScale, 0.98 * hoverScale, hoverScale],
+              scaleX: hoverScale,
+              scaleY: hoverScale,
               y: 0,
             }
-          : mood === 'sad'
+          : mood === 'happy'
             ? {
-                scaleX: hoverScale,
-                scaleY: 0.96 * hoverScale,
-                y: 3,
-              }
-            : {
-                scaleX: hoverScale,
-                scaleY: [hoverScale, 1.018 * hoverScale, hoverScale],
+                scaleX: [hoverScale, 0.97 * hoverScale, 1.02 * hoverScale, hoverScale],
+                scaleY: [hoverScale, 1.06 * hoverScale, 0.98 * hoverScale, hoverScale],
                 y: 0,
               }
+            : mood === 'sad'
+              ? {
+                  scaleX: hoverScale,
+                  scaleY: 0.96 * hoverScale,
+                  y: 3,
+                }
+              : {
+                  scaleX: hoverScale,
+                  scaleY: [hoverScale, 1.018 * hoverScale, hoverScale],
+                  y: 0,
+                }
       }
-      transition={{
-        scaleY: {
-          repeat: mood === 'happy' ? 1 : mood === 'sad' ? 0 : Infinity,
-          duration: mood === 'happy' ? 0.35 : mood === 'sad' ? 0.25 : 2.8,
-          ease: 'easeInOut',
-        },
-        scaleX: {
-          repeat: mood === 'happy' ? 1 : 0,
-          duration: mood === 'happy' ? 0.35 : 0.16,
-          ease: 'easeInOut',
-        },
-        y: { duration: 0.25, ease: 'easeInOut' },
-      }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0.12 }
+          : {
+              scaleY: {
+                repeat: mood === 'happy' ? 1 : mood === 'sad' ? 0 : Infinity,
+                duration: mood === 'happy' ? 0.35 : mood === 'sad' ? 0.25 : 2.8,
+                ease: 'easeInOut',
+              },
+              scaleX: {
+                repeat: mood === 'happy' ? 1 : 0,
+                duration: mood === 'happy' ? 0.35 : 0.16,
+                ease: 'easeInOut',
+              },
+              y: { duration: 0.25, ease: 'easeInOut' },
+            }
+      }
     >
-      <div
-        className={`relative flex items-end justify-center ${
-          isCouple && size === 'stage'
-            ? 'w-[clamp(178px,48vw,224px)] h-[clamp(138px,21dvh,174px)]'
-            : isCouple && size !== 'compact'
-              ? 'w-[clamp(112px,30vw,144px)] h-[clamp(96px,13.5dvh,120px)]'
-              : PORTRAIT_SIZE_CLASSES[size]
-        }`}
-      >
-        <AssetImage
-          src={src}
-          alt={member?.nameIt ?? 'Customer'}
-          decoding="async"
-          className="w-full h-full object-contain object-bottom drop-shadow-[0_2px_3px_rgba(59,35,22,0.22)]"
-          fallback={fallbackEl}
-        />
-
-        {/* Eye-line VIP Sunglasses overlay (aligned to ~38-42% eye band per ART_STYLE_GUIDE) */}
-        {needsSvgVipOverlay && (
-          <svg
-            viewBox="0 0 100 100"
-            className="pointer-events-none absolute inset-0 w-full h-full"
-            aria-hidden="true"
-          >
-            <g transform="translate(0, -1)">
-              <rect
-                x="29"
-                y="35"
-                width="18"
-                height="11"
-                rx="3.5"
-                fill="#231B18"
-                stroke="#2C1E16"
-                strokeWidth="2"
-              />
-              <rect
-                x="53"
-                y="35"
-                width="18"
-                height="11"
-                rx="3.5"
-                fill="#231B18"
-                stroke="#2C1E16"
-                strokeWidth="2"
-              />
-              <path
-                d="M47 39h6M24 38l5 1M71 39l5-1"
-                stroke="#2C1E16"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M32 38h6M56 38h6"
-                stroke="#FAF3E3"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                opacity="0.6"
-              />
-            </g>
-          </svg>
-        )}
-      </div>
+      {portraitBody}
     </motion.div>
   );
 }

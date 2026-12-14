@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.4.0",
-  "releaseNotes": "Rebalance campaign economy, add passive Stall Equipment upgrades, Parcel/Bell/Souvenir slots, and Piazza completion perks",
+  "version": "0.4.1",
+  "releaseNotes": "Improve story vignette character animations with persistent staging, mood acting, and voice-synced motion",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -21,10 +21,11 @@ import {
 } from '../../data/comics';
 import { getPiazzaForChapter } from '../../data/piazzas';
 import { soundEngine, type SpeechSegment } from '../../engine/audio';
+import { getStageXPercent } from '../../engine/vignetteMotion';
 import type { EquippedPiazzaDecorations, Gender } from '../../types/game';
-import { CharacterPortrait } from '../customer/CharacterPortrait';
 import { PiazzaBackdrop } from '../stall/PiazzaBackdrop';
 import { ModalDialog } from './ModalDialog';
+import { VignetteCharacterStage } from './VignetteCharacterStage';
 
 export interface ComicBeatModalProps {
   beatId: string | null;
@@ -72,12 +73,15 @@ export function ComicBeatModal({
   onDismiss,
 }: ComicBeatModalProps) {
   const [panelIndex, setPanelIndex] = useState(0);
+  const [prevPanelIndex, setPrevPanelIndex] = useState<number | null>(null);
   const [prevBeatId, setPrevBeatId] = useState(beatId);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [showEnglish, setShowEnglish] = useState(false);
   const [activeAudioPhase, setActiveAudioPhase] = useState<'narrator' | 'dialogue' | null>(
     null,
   );
+  const [speechSpeed, setSpeechSpeed] = useState<'normal' | 'slow'>('normal');
+  const [speechReplayNonce, setSpeechReplayNonce] = useState(0);
   const prefersReducedMotion = Boolean(useReducedMotion());
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const primaryBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -85,9 +89,12 @@ export function ComicBeatModal({
   if (beatId !== prevBeatId) {
     setPrevBeatId(beatId);
     setPanelIndex(0);
+    setPrevPanelIndex(null);
     setDirection(1);
     setShowEnglish(false);
     setActiveAudioPhase(null);
+    setSpeechSpeed('normal');
+    setSpeechReplayNonce(0);
   }
 
   const beat = beatId ? COMIC_BEATS_BY_ID[beatId] : undefined;
@@ -161,8 +168,10 @@ export function ComicBeatModal({
       soundEngine.unlock();
       soundEngine.stopVoice();
       setActiveAudioPhase(null);
+      setPrevPanelIndex(clampedIndex);
       setDirection(bounded > clampedIndex ? 1 : -1);
       setShowEnglish(false);
+      setSpeechSpeed('normal');
       setPanelIndex(bounded);
     },
     [beat, clampedIndex],
@@ -202,6 +211,8 @@ export function ComicBeatModal({
     (slow = false) => {
       if (!beat || !panel || !activeSpeakerSpec) return;
       soundEngine.unlock();
+      setSpeechSpeed(slow ? 'slow' : 'normal');
+      setSpeechReplayNonce((n) => n + 1);
       const seg = buildDialogueSegment(beat.id, panel, activeSpeakerSpec.gender);
       void soundEngine.playSpeechSequence([seg], {
         slow,
@@ -251,13 +262,6 @@ export function ComicBeatModal({
       : mode === 'post-shift'
         ? 'Continue'
         : 'Done';
-
-  const tailPositionClass =
-    speakerSide === 'left'
-      ? 'left-[22%]'
-      : speakerSide === 'right'
-        ? 'right-[22%]'
-        : 'left-1/2 -translate-x-1/2';
 
   return (
     <ModalDialog
@@ -379,16 +383,35 @@ export function ComicBeatModal({
                 style={{ touchAction: 'pan-y' }}
                 className="relative h-[clamp(235px,37dvh,296px)] rounded-2xl border-[2.5px] border-[#3B2316] shadow-[0_3px_0_#3B2316] overflow-hidden bg-[#FAF3E3] select-none"
               >
-                <div
+                <motion.div
                   className="pointer-events-none absolute inset-0 z-0"
                   aria-hidden="true"
+                  initial={false}
+                  animate={
+                    prefersReducedMotion
+                      ? { x: 0, scale: 1 }
+                      : {
+                          x:
+                            speakerSide === 'left'
+                              ? 5
+                              : speakerSide === 'right'
+                                ? -5
+                                : 0,
+                          scale: 1.04,
+                        }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 120, damping: 24 }
+                  }
                 >
                   <PiazzaBackdrop
                     piazzaId={piazza.id}
                     equippedDecorations={equippedPiazzaDecorations}
                     focalY={0.47}
                   />
-                </div>
+                </motion.div>
 
                 {/* Subtle warm comic vignette scrim so foreground portraits pop */}
                 <div
@@ -397,109 +420,66 @@ export function ComicBeatModal({
                 />
 
                 {/* Top Narrator Ribbon */}
-                {panel.narratorIt && (
-                  <div className="absolute top-2.5 inset-x-2.5 z-20 flex items-start justify-center">
-                    <div
-                      className={`inline-flex items-center gap-1.5 max-w-full rounded-xl bg-[#FFF6DA]/96 border-2 border-[#3B2316] px-2.5 py-1 shadow-[0_2px_0_#3B2316] transition-shadow ${
-                        activeAudioPhase === 'narrator'
-                          ? 'ring-2 ring-[#E2A83E]'
-                          : ''
-                      }`}
+                <AnimatePresence mode="wait">
+                  {panel.narratorIt && (
+                    <motion.div
+                      key={`${beat.id}-${panel.id}-narrator`}
+                      initial={
+                        prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }
+                      }
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="absolute top-2.5 inset-x-2.5 z-20 flex items-start justify-center"
                     >
-                      <button
-                        type="button"
-                        onClick={toggleEnglish}
-                        className="text-left text-[11px] font-extrabold text-[#4B2C1A] leading-snug active:opacity-75"
-                        aria-label="Toggle narrator caption between Italian and English"
-                      >
-                        {showEnglish && panel.narratorEn
-                          ? panel.narratorEn
-                          : panel.narratorIt}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={playNarrator}
-                        className={`shrink-0 w-6 h-6 rounded-full border border-[#3B2316]/40 flex items-center justify-center transition-colors active:scale-90 ${
+                      <div
+                        className={`inline-flex items-center gap-1.5 max-w-full rounded-xl bg-[#FFF6DA]/96 border-2 border-[#3B2316] px-2.5 py-1 shadow-[0_2px_0_#3B2316] transition-shadow ${
                           activeAudioPhase === 'narrator'
-                            ? 'bg-[#E2A83E] text-[#3B2316]'
-                            : 'bg-[#FFFDF7] hover:bg-[#FFE9AC] text-[#3B2316]'
+                            ? 'ring-2 ring-[#E2A83E]'
+                            : ''
                         }`}
-                        aria-label="Replay Italian narrator voice"
                       >
-                        <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Animated Character Stage */}
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={`${beat.id}-${panel.id}`}
-                    initial={
-                      prefersReducedMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, x: direction * 18 }
-                    }
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={
-                      prefersReducedMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, x: direction * -18 }
-                    }
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className={`relative z-10 h-full flex items-end px-2 ${
-                      stageSlots.length === 1
-                        ? 'justify-center'
-                        : 'justify-between -mx-1'
-                    }`}
-                  >
-                    {stageSlots.map((slot) => {
-                      const castMember =
-                        CAST_BY_ID[slot.characterId] ?? CAST_BY_ID['nonna-rosa'];
-                      const portraitMood =
-                        slot.mood === 'happy'
-                          ? 'happy'
-                          : slot.mood === 'impatient'
-                            ? 'sad'
-                            : 'neutral';
-                      const isSpeaking = slot.isSpeaking;
-
-                      return (
-                        <motion.div
-                          key={`${slot.side}-${slot.characterId}`}
-                          className={`relative flex items-end justify-center origin-bottom ${
-                            isSpeaking ? 'z-10' : 'z-0'
-                          }`}
-                          animate={
-                            prefersReducedMotion
-                              ? { opacity: isSpeaking ? 1 : 0.56 }
-                              : {
-                                  opacity: isSpeaking ? 1 : 0.56,
-                                  scale: isSpeaking ? 1.04 : 0.9,
-                                  y: isSpeaking ? 0 : 6,
-                                }
-                          }
-                          transition={{ duration: 0.24, ease: 'easeOut' }}
-                          style={{
-                            filter: isSpeaking
-                              ? 'none'
-                              : 'brightness(0.84) saturate(0.72)',
-                          }}
+                        <button
+                          type="button"
+                          onClick={toggleEnglish}
+                          className="text-left text-[11px] font-extrabold text-[#4B2C1A] leading-snug active:opacity-75"
+                          aria-label="Toggle narrator caption between Italian and English"
                         >
-                          <CharacterPortrait
-                            characterId={slot.characterId}
-                            appearance={castMember.fallbackAppearance}
-                            mood={portraitMood}
-                            isVipAudioOnly={slot.mood === 'vip-shades'}
-                            size="stage"
-                          />
-                        </motion.div>
-                      );
-                    })}
-                  </motion.div>
+                          {showEnglish && panel.narratorEn
+                            ? panel.narratorEn
+                            : panel.narratorIt}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={playNarrator}
+                          className={`shrink-0 w-6 h-6 rounded-full border border-[#3B2316]/40 flex items-center justify-center transition-colors active:scale-90 ${
+                            activeAudioPhase === 'narrator'
+                              ? 'bg-[#E2A83E] text-[#3B2316]'
+                              : 'bg-[#FFFDF7] hover:bg-[#FFE9AC] text-[#3B2316]'
+                          }`}
+                          aria-label="Replay Italian narrator voice"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
                 </AnimatePresence>
+
+                {/* Persistent Animated Character Stage */}
+                <VignetteCharacterStage
+                  key={beat.id}
+                  beat={beat}
+                  panelIndex={clampedIndex}
+                  prevPanelIndex={prevPanelIndex}
+                  activeAudioPhase={activeAudioPhase}
+                  speechSpeed={speechSpeed}
+                  speechReplayNonce={speechReplayNonce}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
               </div>
             </div>
 
@@ -513,12 +493,23 @@ export function ComicBeatModal({
                 }`}
               >
                 {/* Pointer tail aimed at the speaking character */}
-                <div
+                <motion.div
                   aria-hidden="true"
-                  className={`absolute -top-[7px] ${tailPositionClass} w-3 h-3 rotate-45 border-t-2 border-l-2 border-[#3B2316] transition-colors ${
-                    showEnglish ? 'bg-[#FFF6E3]' : 'bg-[#FFFDF7]'
-                  }`}
-                />
+                  className="pointer-events-none absolute -top-[7px] inset-x-0 flex justify-center"
+                  initial={false}
+                  animate={{ x: getStageXPercent(speakerSide) }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0.1 }
+                      : { type: 'spring', stiffness: 320, damping: 26 }
+                  }
+                >
+                  <div
+                    className={`w-3 h-3 rotate-45 border-t-2 border-l-2 border-[#3B2316] transition-colors ${
+                      showEnglish ? 'bg-[#FFF6E3]' : 'bg-[#FFFDF7]'
+                    }`}
+                  />
+                </motion.div>
 
                 {/* Top row: Speaker + Voice controls (sibling buttons, never nested) */}
                 <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-1">
@@ -570,9 +561,26 @@ export function ComicBeatModal({
                       : 'Showing Italian caption. Tap to switch to English.'
                   }
                 >
-                  <p className="font-display font-bold text-[15px] text-[#2C1D16] leading-snug">
-                    “{showEnglish ? panel.englishTranslation : panel.italianLine}”
-                  </p>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.p
+                      key={`${beat.id}-${panel.id}-${showEnglish ? 'en' : 'it'}`}
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, x: direction * 8 }
+                      }
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, x: direction * -6 }
+                      }
+                      transition={{ duration: 0.14, ease: 'easeOut' }}
+                      className="font-display font-bold text-[15px] text-[#2C1D16] leading-snug"
+                    >
+                      “{showEnglish ? panel.englishTranslation : panel.italianLine}”
+                    </motion.p>
+                  </AnimatePresence>
                   <div className="mt-1.5 flex items-center gap-1 text-[10px] font-extrabold text-[#7A5B47]">
                     <Languages className="w-3 h-3 shrink-0 text-[#C45D3E]" aria-hidden="true" />
                     <span>

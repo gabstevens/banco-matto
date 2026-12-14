@@ -59,6 +59,8 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private activeVoiceSources: AudioBufferSourceNode[] = [];
   private activeVoiceStopHandlers: Array<() => void> = [];
+  private voiceAnalyser: AnalyserNode | null = null;
+  private voiceAnalyserBuf: Uint8Array<ArrayBuffer> | null = null;
   private bufferCache = new Map<string, AudioBuffer>();
   private pendingDecodes = new Map<string, Promise<AudioBuffer | null>>();
   private visibilityBound = false;
@@ -132,7 +134,27 @@ class SoundEngine {
     this.stopActiveVoice();
   }
 
+  hasLiveVoiceAnalyser(): boolean {
+    return Boolean(this.voiceAnalyser && this.voiceAnalyserBuf);
+  }
+
+  getVoiceEnergy(): number {
+    if (!this.voiceAnalyser || !this.voiceAnalyserBuf) {
+      return 0;
+    }
+    this.voiceAnalyser.getByteTimeDomainData(this.voiceAnalyserBuf);
+    let sumSq = 0;
+    for (let i = 0; i < this.voiceAnalyserBuf.length; i++) {
+      const normalized = (this.voiceAnalyserBuf[i] - 128) / 128;
+      sumSq += normalized * normalized;
+    }
+    const rms = Math.sqrt(sumSq / this.voiceAnalyserBuf.length);
+    const gated = Math.max(0, rms - 0.015) * 4.2;
+    return Math.min(1, gated);
+  }
+
   private stopActiveVoice(): void {
+    this.voiceAnalyser = null;
     const handlers = this.activeVoiceStopHandlers.splice(0);
     for (const stopHandler of handlers) {
       try {
@@ -308,11 +330,43 @@ class SoundEngine {
       source.playbackRate.value = rate;
       const gain = ctx.createGain();
       gain.gain.value = 0.95;
-      source.connect(gain).connect(ctx.destination);
+
+      let analyser: AnalyserNode | null = null;
+      try {
+        analyser = typeof ctx.createAnalyser === 'function' ? ctx.createAnalyser() : null;
+        if (analyser) {
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.5;
+          source.connect(gain);
+          gain.connect(analyser);
+          analyser.connect(ctx.destination);
+          this.voiceAnalyser = analyser;
+          if (!this.voiceAnalyserBuf || this.voiceAnalyserBuf.length !== analyser.fftSize) {
+            this.voiceAnalyserBuf = new Uint8Array(new ArrayBuffer(analyser.fftSize));
+          }
+        } else {
+          source.connect(gain).connect(ctx.destination);
+        }
+      } catch {
+        if (this.voiceAnalyser === analyser) {
+          this.voiceAnalyser = null;
+        }
+        analyser = null;
+        try {
+          source.disconnect();
+          gain.disconnect();
+        } catch {
+          // Ignore disconnect errors while falling back
+        }
+        source.connect(gain).connect(ctx.destination);
+      }
 
       const finish = () => {
         if (settled) return;
         settled = true;
+        if (analyser && this.voiceAnalyser === analyser) {
+          this.voiceAnalyser = null;
+        }
         const srcIdx = this.activeVoiceSources.indexOf(source);
         if (srcIdx >= 0) this.activeVoiceSources.splice(srcIdx, 1);
         const hIdx = this.activeVoiceStopHandlers.indexOf(finish);
@@ -320,6 +374,7 @@ class SoundEngine {
         try {
           source.disconnect();
           gain.disconnect();
+          analyser?.disconnect();
         } catch {
           // Ignore disconnect errors
         }

@@ -13,7 +13,7 @@ import {
   CHAPTERS,
   getShiftById,
 } from '../../data/campaign';
-import { CAST_BY_ID } from '../../data/cast';
+import { CAST_BY_ID, CAST_MEMBERS, type PortraitMood } from '../../data/cast';
 import {
   buildComicAudioSrc,
   COMIC_BEATS,
@@ -32,6 +32,7 @@ import { CATALOG, CATALOG_BY_ID, INFINITIVE_CATALOG, NOUN_CATALOG } from '../../
 import { DEFAULT_PROFILE } from '../../db/database';
 import { useGameStore } from '../../store/useGameStore';
 import type { ActiveCustomer, CustomerOrder, OrderQuantity, WordProgress } from '../../types/game';
+import { soundEngine } from '../audio';
 import { parseQuantityAndQuery, resolveExactOrBest } from '../matcher';
 import {
   computeShiftStars,
@@ -40,6 +41,15 @@ import {
   generateEndlessQueue,
   generateTimedRefillOrders,
 } from '../scheduler';
+import {
+  CHARACTER_MOTION_PROFILES,
+  collectBeatPortraitPaths,
+  computeFallbackSpeechEnergy,
+  computeVoiceTransform,
+  getBeatGestureKeyframes,
+  getCharacterMotionProfile,
+  resolveStageTransitions,
+} from '../vignetteMotion';
 import {
   computeCampaignUnlocksUpToShift,
   selectEndlessWordPool,
@@ -374,6 +384,114 @@ describe('Campaign structure, decoupled vocabulary, Piazzas & comics', () => {
     expect(useGameStore.getState().replayingComicBeatId).toBe('comic-1-1');
     useGameStore.getState().closeComicBeatReplay();
     expect(useGameStore.getState().replayingComicBeatId).toBeNull();
+  });
+
+  test('computes persistent vignette stage transitions, cast motion profiles, grounded gestures, voice clamps & portrait assets', () => {
+    const beat11 = COMIC_BEATS_BY_ID['comic-1-1']!;
+    const p0 = resolveStageTransitions(beat11, 0, null);
+    expect(p0).toHaveLength(1);
+    expect(p0[0]).toMatchObject({
+      slot: { characterId: 'nonna-rosa', side: 'center', isSpeaking: true },
+      wasOnStage: false,
+      becameSpeaker: true,
+    });
+
+    const p0To1 = resolveStageTransitions(beat11, 1, 0);
+    expect(p0To1).toHaveLength(2);
+    expect(p0To1[0]).toMatchObject({
+      slot: { characterId: 'nonna-rosa', side: 'left', mood: 'neutral', isSpeaking: false },
+      wasOnStage: true,
+      prevSide: 'center',
+      prevMood: 'impatient',
+      moodChanged: true,
+      becameSpeaker: false,
+      stayedSpeaker: false,
+    });
+    expect(p0To1[1]).toMatchObject({
+      slot: { characterId: 'marco-il-postino', side: 'right', isSpeaking: true },
+      wasOnStage: false,
+      entranceSide: 'right',
+      becameSpeaker: true,
+    });
+
+    const beat13 = COMIC_BEATS_BY_ID['comic-1-3']!;
+    const p1To2 = resolveStageTransitions(beat13, 2, 1);
+    expect(p1To2[0]).toMatchObject({
+      slot: { characterId: 'la-sindaca-bernardi', mood: 'happy', isSpeaking: false },
+      moodChanged: true,
+      prevMood: 'impatient',
+    });
+    expect(p1To2[1]).toMatchObject({
+      slot: { characterId: 'nonna-rosa', isSpeaking: true },
+      stayedSpeaker: true,
+    });
+
+    // Every cast member has a distinct motion profile with positive energy & breathing cadence
+    expect(CAST_MEMBERS).toHaveLength(11);
+    for (const member of CAST_MEMBERS) {
+      const profile = CHARACTER_MOTION_PROFILES[member.id];
+      expect(profile).toBeDefined();
+      expect(profile.energy).toBeGreaterThan(0);
+      expect(profile.breathPeriod).toBeGreaterThan(0);
+      expect(getCharacterMotionProfile(member.id)).toEqual(profile);
+    }
+
+    // Grounded beat gesture & voice transform bounds across moods, characters, and extreme energies
+    const moods: PortraitMood[] = ['neutral', 'happy', 'impatient', 'vip-shades'];
+    const allMetas = [...p0, ...p0To1, ...p1To2];
+    for (const member of CAST_MEMBERS) {
+      const profile = getCharacterMotionProfile(member.id);
+      for (const meta of allMetas) {
+        const kf = getBeatGestureKeyframes(meta, profile);
+        for (const y of kf.y) {
+          expect(y).toBeGreaterThanOrEqual(-4.5);
+        }
+        for (const r of kf.rotate) {
+          expect(Math.abs(r)).toBeLessThanOrEqual(2.4);
+        }
+      }
+      for (const mood of moods) {
+        for (const energy of [0, 0.5, 1, 2]) {
+          for (const t of [0, 0.17, 0.43, 1.25]) {
+            const vt = computeVoiceTransform(energy, t, mood, profile, 'left');
+            expect(vt.y).toBeGreaterThanOrEqual(-3.5);
+            expect(vt.y).toBeLessThanOrEqual(0);
+            expect(vt.scaleY).toBeLessThanOrEqual(1.05);
+            expect(vt.scaleY).toBeGreaterThanOrEqual(1);
+            expect(vt.scaleX).toBeGreaterThanOrEqual(0.965);
+            expect(vt.scaleX).toBeLessThanOrEqual(1);
+            expect(Math.abs(vt.rotate)).toBeLessThanOrEqual(2.4);
+          }
+        }
+      }
+    }
+
+    // Fallback speech cadence yields finite [0, 1] values
+    for (const mood of moods) {
+      for (const slow of [false, true]) {
+        for (let t = 0; t <= 4.5; t += 0.25) {
+          const val = computeFallbackSpeechEnergy(t, mood, slow);
+          expect(Number.isFinite(val)).toBe(true);
+          expect(val).toBeGreaterThanOrEqual(0);
+          expect(val).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+
+    // Deduplicated beat portrait paths all resolve to real WebP assets under public/
+    const publicRoot = resolve(import.meta.dir, '../../../public');
+    for (const beat of COMIC_BEATS) {
+      const paths = collectBeatPortraitPaths(beat);
+      expect(paths.length).toBeGreaterThan(0);
+      expect(new Set(paths).size).toBe(paths.length);
+      for (const p of paths) {
+        expect(existsSync(resolve(publicRoot, p.slice(1)))).toBe(true);
+      }
+    }
+
+    // Idle voice analyser queries cleanly return false / 0
+    expect(soundEngine.hasLiveVoiceAnalyser()).toBe(false);
+    expect(soundEngine.getVoiceEnergy()).toBe(0);
   });
 });
 
