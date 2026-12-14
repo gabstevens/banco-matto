@@ -1,8 +1,8 @@
 {
   "name": "banco-matto",
   "private": true,
-  "version": "0.3.8",
-  "releaseNotes": "Add Chapter 6 Il Molo del Porto piazza base backdrop",
+  "version": "0.3.9",
+  "releaseNotes": "Add batch 2 generated visual assets",
   "type": "module",
   "scripts": {
     "dev": "vite",
